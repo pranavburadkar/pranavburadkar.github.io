@@ -1,614 +1,154 @@
-<!DOCTYPE html>
-<html lang="en" dir="auto" data-theme="auto">
-
-<head><meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<meta name="robots" content="index, follow">
-<title>Mastering NVIDIA Omniverse Kit SDK: From App Templates to Custom Extensions | Pranav Buradkar</title>
-<meta name="keywords" content="Omniverse, Kit SDK, OpenUSD, Extensions, 3D Development">
-<meta name="description" content="An in-depth developer guide to building modular 3D applications, microservices, and custom UI extensions using the NVIDIA Omniverse Kit SDK.">
-<meta name="author" content="Pranav Buradkar">
-<link rel="canonical" href="https://pranavburadkar.github.io/posts/omniverse-kit-sdk/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.01de0cf7a606abfce8ed6089ab89e1538996376aac8ff05d3c7d2340f377b07c.css" integrity="sha256-Ad4M96YGq/zo7WCJq4nhU4mWN2qsj/BdPH0jQPN3sHw=" rel="preload stylesheet" as="style">
-<link rel="icon" href="https://pranavburadkar.github.io/favicon.ico">
-<link rel="icon" type="image/png" sizes="16x16" href="https://pranavburadkar.github.io/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="https://pranavburadkar.github.io/favicon-32x32.png">
-<link rel="apple-touch-icon" href="https://pranavburadkar.github.io/apple-touch-icon.png">
-<link rel="mask-icon" href="https://pranavburadkar.github.io/safari-pinned-tab.svg">
-<meta name="theme-color" content="#2e2e33">
-<meta name="msapplication-TileColor" content="#2e2e33">
-<link rel="alternate" hreflang="en" href="https://pranavburadkar.github.io/posts/omniverse-kit-sdk/">
-<noscript>
-    <style>
-        #theme-toggle,
-        .top-link {
-            display: none;
-        }
-
-    </style>
-    <style>
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --theme: rgb(29, 30, 32);
-                --entry: rgb(46, 46, 51);
-                --primary: rgb(218, 218, 219);
-                --secondary: rgb(155, 156, 157);
-                --tertiary: rgb(65, 66, 68);
-                --content: rgb(196, 196, 197);
-                --code-block-bg: rgb(46, 46, 51);
-                --code-bg: rgb(55, 56, 62);
-                --border: rgb(51, 51, 51);
-                color-scheme: dark;
-            }
-
-            .list {
-                background: var(--theme);
-            }
-
-            .toc {
-                background: var(--entry);
-            }
-        }
-
-        @media (prefers-color-scheme: light) {
-            .list::-webkit-scrollbar-thumb {
-                border-color: var(--code-bg);
-            }
-        }
-
-    </style>
-</noscript>
-<script>
-    if (localStorage.getItem("pref-theme") === "dark") {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else if (localStorage.getItem("pref-theme") === "light") {
-       document.querySelector("html").dataset.theme = 'light';
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else {
-        document.querySelector("html").dataset.theme = 'light';
-    }
-
-</script><script type="module">
-  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs';
-  mermaid.initialize({ startOnLoad: true, theme: 'default' });
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const mermaidBlocks = document.querySelectorAll('.language-mermaid');
-    mermaidBlocks.forEach((block, index) => {
-      
-      const div = document.createElement('div');
-      div.className = 'mermaid';
-      div.textContent = block.textContent;
-      
-      
-      const pre = block.parentNode;
-      pre.parentNode.replaceChild(div, pre);
-    });
-    
-    mermaid.run();
-  });
-</script>
-<meta property="og:url" content="https://pranavburadkar.github.io/posts/omniverse-kit-sdk/">
-  <meta property="og:site_name" content="Pranav Buradkar">
-  <meta property="og:title" content="Mastering NVIDIA Omniverse Kit SDK: From App Templates to Custom Extensions">
-  <meta property="og:description" content="An in-depth developer guide to building modular 3D applications, microservices, and custom UI extensions using the NVIDIA Omniverse Kit SDK.">
-  <meta property="og:locale" content="en-us">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="posts">
-    <meta property="article:published_time" content="2026-06-14T11:00:00+05:30">
-    <meta property="article:modified_time" content="2026-06-14T11:00:00+05:30">
-    <meta property="article:tag" content="Omniverse">
-    <meta property="article:tag" content="Kit SDK">
-    <meta property="article:tag" content="OpenUSD">
-    <meta property="article:tag" content="Extensions">
-    <meta property="article:tag" content="3D Development">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Mastering NVIDIA Omniverse Kit SDK: From App Templates to Custom Extensions">
-<meta name="twitter:description" content="An in-depth developer guide to building modular 3D applications, microservices, and custom UI extensions using the NVIDIA Omniverse Kit SDK.">
-
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position":  1 ,
-      "name": "Posts",
-      "item": "https://pranavburadkar.github.io/posts/"
-    }, 
-    {
-      "@type": "ListItem",
-      "position":  2 ,
-      "name": "Mastering NVIDIA Omniverse Kit SDK: From App Templates to Custom Extensions",
-      "item": "https://pranavburadkar.github.io/posts/omniverse-kit-sdk/"
-    }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "Mastering NVIDIA Omniverse Kit SDK: From App Templates to Custom Extensions",
-  "name": "Mastering NVIDIA Omniverse Kit SDK: From App Templates to Custom Extensions",
-  "description": "An in-depth developer guide to building modular 3D applications, microservices, and custom UI extensions using the NVIDIA Omniverse Kit SDK.",
-  "keywords": [
-    "Omniverse", "Kit SDK", "OpenUSD", "Extensions", "3D Development"
-  ],
-  "articleBody": "In the rapidly evolving landscape of 3D simulation, spatial computing, and digital twins, developers need more than just a graphics renderer. They need an extensible, robust engine capable of processing complex physical scenes, orchestrating workflows, and rendering photorealistic environments in real-time.\nEnter the NVIDIA Omniverse Kit SDK.\nOmniverse Kit is the foundational toolkit used to build all official NVIDIA Omniverse applications (such as USD Composer, USD Explorer, and Isaac Sim). It is designed to be a highly modular, runtime-extensible framework that makes it easy to construct specialized tools for manipulating OpenUSD (Universal Scene Description) environments.\nIn this comprehensive guide, we will dive deep into the architecture of the Omniverse Kit SDK, explore how to define custom applications using .kit files, compare the predefined application templates, and walk through creating and registering a custom Python extension.\n📸 SCREENSHOT PLACEHOLDER 1: Omniverse Kit Architecture Diagram Insert a graphic or diagram depicting the Omniverse Kit stack: the hardware layer at the bottom, the Kit Kernel runtime, the core C++/Python extensions (omni.ui, omni.usd, omni.kit.commands) in the middle, and custom applications/extensions sitting on top.\nWhat is the Omniverse Kit SDK? At its core, Omniverse Kit is a lightweight runtime engine that does almost nothing by itself. Instead, it relies on a micro-frontend/micro-service style architecture of Extensions.\nAn Extension is the basic building block in Kit. Everything—from the viewport renderer, file browsers, and physics engine to the main menu bar and window layouts—is implemented as an individual extension. By combining different subsets of extensions, you can build anything from a headless REST microservice that processes USD files on a server to a fully featured CAD application.\nCore Runtime Principles: The Kit Kernel: Written in C++ for maximum performance, the Kernel handles the core application loop, plugin loading, python scripting integration, and event dispatching. The Update Loop: Kit runs on a standard engine update loop. Extensions can register callbacks at different stages of the frame (e.g., Early, Physics, Rendering, Present) to coordinate logic execution. OpenUSD Integration: Kit is built from the ground up for OpenUSD. The scene state is represented as a USD Stage, and changes are driven asynchronously by extensions communicating through events. Options for Defining Kit Applications To build a custom application, you do not write a monolithic C++ main function. Instead, you create a declarative application manifest using a .kit file.\nA .kit file is written in TOML format. It instructs the Kit Kernel which extensions to download and load, what directories to search, and what settings to apply on startup.\nThe Structure of a .kit File: A typical .kit file contains three primary sections:\n[package]: Contains metadata like the application name, version, author, and description. [dependencies]: Declares the list of extensions that the application requires. When the app starts, Kit automatically resolves, downloads, and loads these extensions and their transient dependencies. [settings]: A global configuration registry. Here, you can configure window sizes, layout options, default USD renderers, search paths for assets, or override settings for specific extensions. Here is a simplified example of a custom .kit application definition:\n[package] title = \"My Custom USD Layout Editor\" version = \"1.0.0\" description = \"A custom lightweight editor for organizing USD scenes.\" [dependencies] # Core Kit UI and Windowing \"omni.kit.uiapp\" = {} \"omni.kit.renderer.init\" = {} \"omni.kit.viewport.window\" = {} # Menu and Stage navigation \"omni.kit.menu.utils\" = {} \"omni.usd\" = {} # Our custom extension (more on this below!) \"company.usd.layout_helper\" = {} [settings] # Configure default window sizes app.window.width = 1280 app.window.height = 720 # Configure render settings rtx.post.aa.op = 3 # Enable FXAA To run this application, you pass it to the Kit executable:\n./kit/omni.app.exe path/to/my_app.kit Predefined Application Templates Starting a new project from scratch can be daunting. To simplify setup, NVIDIA provides the Omniverse Kit App Template (kit-app-template) repository.\nBy running the interactive wizard via ./repo.sh template new (or repo.bat on Windows), you can initialize a template project. The SDK provides several pre-built configurations tailored for different workflows:\n📸 SCREENSHOT PLACEHOLDER 2: Interactive Template Wizard Insert a screenshot of the command-line interface running ./repo.sh template new. Highlight the interactive prompt showing the available template types (Kit Service, Kit Base Editor, USD Composer, etc.) to illustrate the project startup process.\nTemplate Name Graphical UI? Primary Target Use Case Key Included Extensions Kit Service Headless (No) Microservices, headless USD automation, data ingestion pipelines, and HTTP/REST endpoints. omni.services.core, omni.services.transport.http Kit Base Editor Yes Lightweight, custom CAD/3D editors, viewport tooling, and minimal USD layouts. omni.ui, omni.kit.viewport.window, omni.kit.menu.utils USD Composer Yes Complex USD layout editing, high-fidelity lighting setups, physics/particle simulations, and rendering. omni.physx, omni.rtx.shadercache, omni.kit.tool.asset_importer USD Explorer Yes Presentation, design reviews, lightweight layout inspection, and multi-user collaboration. omni.kit.collaboration.presence, omni.kit.search.files USD Viewer Yes (Minimal) Viewport-only streaming, remote rendering, and high-performance WebRTC browser interaction. omni.services.stream.webrtc, omni.kit.livestream.native Step-by-Step: Adding a Custom Extension to a Kit App Let’s walk through how to build a custom Python extension and integrate it into your custom Kit application. We will create a simple extension that adds a custom panel with a button to our UI.\nStep 1: Generate the Extension Scaffold Navigate to your cloned kit-app-template directory and run the wizard:\n# On Linux ./repo.sh template new # On Windows .\\repo.bat template new Select Extension when prompted. Enter the extension name: company.usd.layout_helper. Provide a display name: USD Layout Helper. The wizard will create a scaffold directory under source/extensions/company.usd.layout_helper/. 📸 SCREENSHOT PLACEHOLDER 3: Extension Directory Layout Insert a screenshot of an IDE (e.g., VS Code) showing the file explorer containing the newly created extension folder. Highlight the config/extension.toml and company/usd/layout_helper/extension.py files.\nStep 2: Configure the Extension Manifest (config/extension.toml) Inside the extension’s configuration folder, you will find extension.toml. This file defines metadata and dependencies specifically for this extension.\n[package] title = \"USD Layout Helper\" description = \"Adds simple alignment and layout shortcuts to the viewport.\" version = \"1.0.0\" authors = [\"Your Name\"] # Define dependencies on other extensions [dependencies] \"omni.ui\" = {} \"omni.usd\" = {} # Define Python Module to load [[python.module]] name = \"company.usd.layout_helper\" Step 3: Implement the Extension Logic (extension.py) Open the entrypoint python file (e.g., source/extensions/company.usd.layout_helper/company/usd/layout_helper/extension.py). Every Kit extension implements a lifecycle class that inherits from omni.ext.IExt.\nWe will implement on_startup to build a UI window and on_shutdown to clean it up.\nimport omni.ext import omni.ui as ui import omni.usd class LayoutHelperExtension(omni.ext.IExt): # This is called when the extension is loaded/activated def on_startup(self, ext_id): print(\"[company.usd.layout_helper] Starting Layout Helper Extension\") # Create a UI Window self._window = ui.Window(\"Layout Helper Panel\", width=300, height=200) with self._window.frame: with ui.VStack(spacing=10): ui.Label(\"USD Scene Tools\", style={\"font_size\": 18}, alignment=ui.Alignment.CENTER) # Add a button ui.Button(\"Center Selected Asset\", clicked_fn=self._on_center_button_clicked) def _on_center_button_clicked(self): # Get active USD stage ctx = omni.usd.get_context() stage = ctx.get_stage() selection = ctx.get_selection().get_selected_prim_paths() if not selection: print(\"No prim selected to center!\") return print(f\"Centering selection: {selection}\") # Custom logic to modify USD transform attributes would go here... # This is called when the extension is disabled or application exits def on_shutdown(self): print(\"[company.usd.layout_helper] Shutting down Layout Helper Extension\") if self._window: self._window.destroy() self._window = None Step 4: Register the Extension in Your .kit App To load your extension automatically when your application starts, open your application’s .kit file (e.g., apps/my_app.kit) and add your extension under [dependencies]:\n[dependencies] # ... other core dependencies \"company.usd.layout_helper\" = {} Step 5: Build and Launch Sync the project dependencies and run your custom application:\n# Compile and build extensions ./repo.sh build # Launch the app ./repo.sh launch Your application will open, loading your custom layout helper extension and displaying your custom panel with the button inside the layout!\n📸 SCREENSHOT PLACEHOLDER 4: Custom UI Panel in the Viewport Insert a screenshot of the launched Kit Base Editor showing the running application interface. Place a red box/callout highlighting the “Layout Helper Panel” window with the “Center Selected Asset” button, showcasing how the custom python extension renders inside the UI.\nPackaging and Distribution Once your custom application is complete, you need to distribute it. Omniverse Kit SDK provides packaging scripts that bundle all dependencies and the runtime environment.\nWhen building a distribution bundle via ./repo.sh package, you can choose between two main modes:\nFat Packages: Contains all dependencies, external Python packages, and asset files embedded inside the folder. Pros: Completely self-contained. Can run in offline/air-gapped environments without downloading external assets. Cons: Massive file size (often several gigabytes). Thin Packages: Contains only your custom application configs and custom extensions. All external NVIDIA dependencies and libraries are downloaded dynamically on first run. Pros: Small distribution size, quick to upload/download. Cons: Requires active internet connection during initialization. Wrap Up \u0026 Next Steps The NVIDIA Omniverse Kit SDK represents a paradigm shift in 3D tool development. By moving away from rigid, monolithic software designs and embracing a modular, extension-based framework, Kit allows developers to assemble tailored OpenUSD tools with speed and precision.\nTo take your learning further:\nCheck out the Official Kit App Template Guide. Browse the source code of the NVIDIA Kit App Template GitHub Repository. Experiment by building UI extensions using the rich widgets provided by the omni.ui module. This post is part of the Omniverse Guides series. Got questions about building custom USD extensions? Leave a comment below!\n",
-  "wordCount" : "1502",
-  "inLanguage": "en",
-  "datePublished": "2026-06-14T11:00:00+05:30",
-  "dateModified": "2026-06-14T11:00:00+05:30",
-  "author":{
-    "@type": "Person",
-    "name": "Pranav Buradkar"
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://pranavburadkar.github.io/posts/omniverse-kit-sdk/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Pranav Buradkar",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://pranavburadkar.github.io/favicon.ico"
-    }
-  }
-}
-</script>
-</head>
-<body id="top">
-    <header class="header">
-    <nav class="nav">
-        <div class="logo">
-            <a href="https://pranavburadkar.github.io/" accesskey="h" title="Pranav Buradkar (Alt + H)">Pranav Buradkar</a>
-            <div class="logo-switches">
-                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
-                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <ul id="menu">
-            <li>
-                <a href="https://pranavburadkar.github.io/posts/" title="Posts">
-                    <span>Posts</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://pranavburadkar.github.io/projects/" title="Projects">
-                    <span>Projects</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://pranavburadkar.github.io/search/" title="Search (Alt &#43; /)" accesskey=/>
-                    <span>Search</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://pranavburadkar.github.io/tags/" title="Tags">
-                    <span>Tags</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://pranavburadkar.github.io/about/" title="About">
-                    <span>About</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
-</header>
-<main class="main">
-
-<article class="post-single">
-  <header class="post-header">
-    
-    <h1 class="post-title entry-hint-parent">
-      Mastering NVIDIA Omniverse Kit SDK: From App Templates to Custom Extensions
-    </h1>
-    <div class="post-description">
-      An in-depth developer guide to building modular 3D applications, microservices, and custom UI extensions using the NVIDIA Omniverse Kit SDK.
-    </div>
-    <div class="post-meta"><span title='2026-06-14 11:00:00 +0530 IST'>June 14, 2026</span>&nbsp;·&nbsp;<span>8 min</span>&nbsp;·&nbsp;<span>Pranav Buradkar</span>
-
-</div>
-  </header> 
-  <div class="post-content"><p>In the rapidly evolving landscape of 3D simulation, spatial computing, and digital twins, developers need more than just a graphics renderer. They need an extensible, robust engine capable of processing complex physical scenes, orchestrating workflows, and rendering photorealistic environments in real-time.</p>
-<p>Enter the <strong>NVIDIA Omniverse Kit SDK</strong>.</p>
-<p>Omniverse Kit is the foundational toolkit used to build all official NVIDIA Omniverse applications (such as USD Composer, USD Explorer, and Isaac Sim). It is designed to be a highly modular, runtime-extensible framework that makes it easy to construct specialized tools for manipulating OpenUSD (Universal Scene Description) environments.</p>
-<p>In this comprehensive guide, we will dive deep into the architecture of the Omniverse Kit SDK, explore how to define custom applications using <code>.kit</code> files, compare the predefined application templates, and walk through creating and registering a custom Python extension.</p>
-<hr>
-<blockquote>
-<p><strong>📸 SCREENSHOT PLACEHOLDER 1: Omniverse Kit Architecture Diagram</strong>
-<em>Insert a graphic or diagram depicting the Omniverse Kit stack: the hardware layer at the bottom, the Kit Kernel runtime, the core C++/Python extensions (omni.ui, omni.usd, omni.kit.commands) in the middle, and custom applications/extensions sitting on top.</em></p>
-</blockquote>
-<hr>
-<h3 id="what-is-the-omniverse-kit-sdk">What is the Omniverse Kit SDK?<a hidden class="anchor" aria-hidden="true" href="#what-is-the-omniverse-kit-sdk">#</a></h3>
-<p>At its core, Omniverse Kit is a lightweight runtime engine that does almost nothing by itself. Instead, it relies on a <strong>micro-frontend/micro-service style architecture of Extensions</strong>.</p>
-<p>An <strong>Extension</strong> is the basic building block in Kit. Everything—from the viewport renderer, file browsers, and physics engine to the main menu bar and window layouts—is implemented as an individual extension. By combining different subsets of extensions, you can build anything from a headless REST microservice that processes USD files on a server to a fully featured CAD application.</p>
-<h4 id="core-runtime-principles">Core Runtime Principles:<a hidden class="anchor" aria-hidden="true" href="#core-runtime-principles">#</a></h4>
-<ol>
-<li><strong>The Kit Kernel</strong>: Written in C++ for maximum performance, the Kernel handles the core application loop, plugin loading, python scripting integration, and event dispatching.</li>
-<li><strong>The Update Loop</strong>: Kit runs on a standard engine update loop. Extensions can register callbacks at different stages of the frame (e.g., <em>Early</em>, <em>Physics</em>, <em>Rendering</em>, <em>Present</em>) to coordinate logic execution.</li>
-<li><strong>OpenUSD Integration</strong>: Kit is built from the ground up for OpenUSD. The scene state is represented as a USD Stage, and changes are driven asynchronously by extensions communicating through events.</li>
-</ol>
-<hr>
-<h3 id="options-for-defining-kit-applications">Options for Defining Kit Applications<a hidden class="anchor" aria-hidden="true" href="#options-for-defining-kit-applications">#</a></h3>
-<p>To build a custom application, you do not write a monolithic C++ main function. Instead, you create a declarative application manifest using a <strong><code>.kit</code> file</strong>.</p>
-<p>A <code>.kit</code> file is written in TOML format. It instructs the Kit Kernel which extensions to download and load, what directories to search, and what settings to apply on startup.</p>
-<h4 id="the-structure-of-a-kit-file">The Structure of a <code>.kit</code> File:<a hidden class="anchor" aria-hidden="true" href="#the-structure-of-a-kit-file">#</a></h4>
-<p>A typical <code>.kit</code> file contains three primary sections:</p>
-<ol>
-<li><strong><code>[package]</code></strong>: Contains metadata like the application name, version, author, and description.</li>
-<li><strong><code>[dependencies]</code></strong>: Declares the list of extensions that the application requires. When the app starts, Kit automatically resolves, downloads, and loads these extensions and their transient dependencies.</li>
-<li><strong><code>[settings]</code></strong>: A global configuration registry. Here, you can configure window sizes, layout options, default USD renderers, search paths for assets, or override settings for specific extensions.</li>
-</ol>
-<p>Here is a simplified example of a custom <code>.kit</code> application definition:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span>[<span style="color:#a6e22e">package</span>]
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">title</span> = <span style="color:#e6db74">&#34;My Custom USD Layout Editor&#34;</span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">version</span> = <span style="color:#e6db74">&#34;1.0.0&#34;</span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">description</span> = <span style="color:#e6db74">&#34;A custom lightweight editor for organizing USD scenes.&#34;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>[<span style="color:#a6e22e">dependencies</span>]
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># Core Kit UI and Windowing</span>
-</span></span><span style="display:flex;"><span><span style="color:#e6db74">&#34;omni.kit.uiapp&#34;</span> = {}
-</span></span><span style="display:flex;"><span><span style="color:#e6db74">&#34;omni.kit.renderer.init&#34;</span> = {}
-</span></span><span style="display:flex;"><span><span style="color:#e6db74">&#34;omni.kit.viewport.window&#34;</span> = {}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># Menu and Stage navigation</span>
-</span></span><span style="display:flex;"><span><span style="color:#e6db74">&#34;omni.kit.menu.utils&#34;</span> = {}
-</span></span><span style="display:flex;"><span><span style="color:#e6db74">&#34;omni.usd&#34;</span> = {}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># Our custom extension (more on this below!)</span>
-</span></span><span style="display:flex;"><span><span style="color:#e6db74">&#34;company.usd.layout_helper&#34;</span> = {}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>[<span style="color:#a6e22e">settings</span>]
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># Configure default window sizes</span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">app</span>.<span style="color:#a6e22e">window</span>.<span style="color:#a6e22e">width</span> = <span style="color:#ae81ff">1280</span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">app</span>.<span style="color:#a6e22e">window</span>.<span style="color:#a6e22e">height</span> = <span style="color:#ae81ff">720</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># Configure render settings</span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">rtx</span>.<span style="color:#a6e22e">post</span>.<span style="color:#a6e22e">aa</span>.<span style="color:#a6e22e">op</span> = <span style="color:#ae81ff">3</span> <span style="color:#75715e"># Enable FXAA</span>
-</span></span></code></pre></div><p>To run this application, you pass it to the Kit executable:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>./kit/omni.app.exe path/to/my_app.kit
-</span></span></code></pre></div><hr>
-<h3 id="predefined-application-templates">Predefined Application Templates<a hidden class="anchor" aria-hidden="true" href="#predefined-application-templates">#</a></h3>
-<p>Starting a new project from scratch can be daunting. To simplify setup, NVIDIA provides the <strong>Omniverse Kit App Template</strong> (<code>kit-app-template</code>) repository.</p>
-<p>By running the interactive wizard via <code>./repo.sh template new</code> (or <code>repo.bat</code> on Windows), you can initialize a template project. The SDK provides several pre-built configurations tailored for different workflows:</p>
-<hr>
-<blockquote>
-<p><strong>📸 SCREENSHOT PLACEHOLDER 2: Interactive Template Wizard</strong>
-<em>Insert a screenshot of the command-line interface running <code>./repo.sh template new</code>. Highlight the interactive prompt showing the available template types (Kit Service, Kit Base Editor, USD Composer, etc.) to illustrate the project startup process.</em></p>
-</blockquote>
-<hr>
-<table>
-	<thead>
-			<tr>
-					<th style="text-align: left">Template Name</th>
-					<th style="text-align: center">Graphical UI?</th>
-					<th style="text-align: left">Primary Target Use Case</th>
-					<th style="text-align: left">Key Included Extensions</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td style="text-align: left"><strong>Kit Service</strong></td>
-					<td style="text-align: center">Headless (No)</td>
-					<td style="text-align: left">Microservices, headless USD automation, data ingestion pipelines, and HTTP/REST endpoints.</td>
-					<td style="text-align: left"><code>omni.services.core</code>, <code>omni.services.transport.http</code></td>
-			</tr>
-			<tr>
-					<td style="text-align: left"><strong>Kit Base Editor</strong></td>
-					<td style="text-align: center">Yes</td>
-					<td style="text-align: left">Lightweight, custom CAD/3D editors, viewport tooling, and minimal USD layouts.</td>
-					<td style="text-align: left"><code>omni.ui</code>, <code>omni.kit.viewport.window</code>, <code>omni.kit.menu.utils</code></td>
-			</tr>
-			<tr>
-					<td style="text-align: left"><strong>USD Composer</strong></td>
-					<td style="text-align: center">Yes</td>
-					<td style="text-align: left">Complex USD layout editing, high-fidelity lighting setups, physics/particle simulations, and rendering.</td>
-					<td style="text-align: left"><code>omni.physx</code>, <code>omni.rtx.shadercache</code>, <code>omni.kit.tool.asset_importer</code></td>
-			</tr>
-			<tr>
-					<td style="text-align: left"><strong>USD Explorer</strong></td>
-					<td style="text-align: center">Yes</td>
-					<td style="text-align: left">Presentation, design reviews, lightweight layout inspection, and multi-user collaboration.</td>
-					<td style="text-align: left"><code>omni.kit.collaboration.presence</code>, <code>omni.kit.search.files</code></td>
-			</tr>
-			<tr>
-					<td style="text-align: left"><strong>USD Viewer</strong></td>
-					<td style="text-align: center">Yes (Minimal)</td>
-					<td style="text-align: left">Viewport-only streaming, remote rendering, and high-performance WebRTC browser interaction.</td>
-					<td style="text-align: left"><code>omni.services.stream.webrtc</code>, <code>omni.kit.livestream.native</code></td>
-			</tr>
-	</tbody>
-</table>
-<hr>
-<h3 id="step-by-step-adding-a-custom-extension-to-a-kit-app">Step-by-Step: Adding a Custom Extension to a Kit App<a hidden class="anchor" aria-hidden="true" href="#step-by-step-adding-a-custom-extension-to-a-kit-app">#</a></h3>
-<p>Let&rsquo;s walk through how to build a custom Python extension and integrate it into your custom Kit application. We will create a simple extension that adds a custom panel with a button to our UI.</p>
-<h4 id="step-1-generate-the-extension-scaffold">Step 1: Generate the Extension Scaffold<a hidden class="anchor" aria-hidden="true" href="#step-1-generate-the-extension-scaffold">#</a></h4>
-<p>Navigate to your cloned <code>kit-app-template</code> directory and run the wizard:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e"># On Linux</span>
-</span></span><span style="display:flex;"><span>./repo.sh template new
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># On Windows</span>
-</span></span><span style="display:flex;"><span>.<span style="color:#ae81ff">\r</span>epo.bat template new
-</span></span></code></pre></div><ol>
-<li>Select <strong>Extension</strong> when prompted.</li>
-<li>Enter the extension name: <code>company.usd.layout_helper</code>.</li>
-<li>Provide a display name: <code>USD Layout Helper</code>.</li>
-<li>The wizard will create a scaffold directory under <code>source/extensions/company.usd.layout_helper/</code>.</li>
-</ol>
-<hr>
-<blockquote>
-<p><strong>📸 SCREENSHOT PLACEHOLDER 3: Extension Directory Layout</strong>
-<em>Insert a screenshot of an IDE (e.g., VS Code) showing the file explorer containing the newly created extension folder. Highlight the <code>config/extension.toml</code> and <code>company/usd/layout_helper/extension.py</code> files.</em></p>
-</blockquote>
-<hr>
-<h4 id="step-2-configure-the-extension-manifest-configextensiontoml">Step 2: Configure the Extension Manifest (<code>config/extension.toml</code>)<a hidden class="anchor" aria-hidden="true" href="#step-2-configure-the-extension-manifest-configextensiontoml">#</a></h4>
-<p>Inside the extension&rsquo;s configuration folder, you will find <code>extension.toml</code>. This file defines metadata and dependencies specifically for <em>this</em> extension.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span>[<span style="color:#a6e22e">package</span>]
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">title</span> = <span style="color:#e6db74">&#34;USD Layout Helper&#34;</span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">description</span> = <span style="color:#e6db74">&#34;Adds simple alignment and layout shortcuts to the viewport.&#34;</span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">version</span> = <span style="color:#e6db74">&#34;1.0.0&#34;</span>
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">authors</span> = [<span style="color:#e6db74">&#34;Your Name&#34;</span>]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># Define dependencies on other extensions</span>
-</span></span><span style="display:flex;"><span>[<span style="color:#a6e22e">dependencies</span>]
-</span></span><span style="display:flex;"><span><span style="color:#e6db74">&#34;omni.ui&#34;</span> = {}
-</span></span><span style="display:flex;"><span><span style="color:#e6db74">&#34;omni.usd&#34;</span> = {}
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># Define Python Module to load</span>
-</span></span><span style="display:flex;"><span>[[<span style="color:#a6e22e">python</span>.<span style="color:#a6e22e">module</span>]]
-</span></span><span style="display:flex;"><span><span style="color:#a6e22e">name</span> = <span style="color:#e6db74">&#34;company.usd.layout_helper&#34;</span>
-</span></span></code></pre></div><h4 id="step-3-implement-the-extension-logic-extensionpy">Step 3: Implement the Extension Logic (<code>extension.py</code>)<a hidden class="anchor" aria-hidden="true" href="#step-3-implement-the-extension-logic-extensionpy">#</a></h4>
-<p>Open the entrypoint python file (e.g., <code>source/extensions/company.usd.layout_helper/company/usd/layout_helper/extension.py</code>). Every Kit extension implements a lifecycle class that inherits from <code>omni.ext.IExt</code>.</p>
-<p>We will implement <code>on_startup</code> to build a UI window and <code>on_shutdown</code> to clean it up.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> omni.ext
-</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> omni.ui <span style="color:#66d9ef">as</span> ui
-</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> omni.usd
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">LayoutHelperExtension</span>(omni<span style="color:#f92672">.</span>ext<span style="color:#f92672">.</span>IExt):
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># This is called when the extension is loaded/activated</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">on_startup</span>(self, ext_id):
-</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">&#34;[company.usd.layout_helper] Starting Layout Helper Extension&#34;</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># Create a UI Window</span>
-</span></span><span style="display:flex;"><span>        self<span style="color:#f92672">.</span>_window <span style="color:#f92672">=</span> ui<span style="color:#f92672">.</span>Window(<span style="color:#e6db74">&#34;Layout Helper Panel&#34;</span>, width<span style="color:#f92672">=</span><span style="color:#ae81ff">300</span>, height<span style="color:#f92672">=</span><span style="color:#ae81ff">200</span>)
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">with</span> self<span style="color:#f92672">.</span>_window<span style="color:#f92672">.</span>frame:
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">with</span> ui<span style="color:#f92672">.</span>VStack(spacing<span style="color:#f92672">=</span><span style="color:#ae81ff">10</span>):
-</span></span><span style="display:flex;"><span>                ui<span style="color:#f92672">.</span>Label(<span style="color:#e6db74">&#34;USD Scene Tools&#34;</span>, style<span style="color:#f92672">=</span>{<span style="color:#e6db74">&#34;font_size&#34;</span>: <span style="color:#ae81ff">18</span>}, alignment<span style="color:#f92672">=</span>ui<span style="color:#f92672">.</span>Alignment<span style="color:#f92672">.</span>CENTER)
-</span></span><span style="display:flex;"><span>                
-</span></span><span style="display:flex;"><span>                <span style="color:#75715e"># Add a button</span>
-</span></span><span style="display:flex;"><span>                ui<span style="color:#f92672">.</span>Button(<span style="color:#e6db74">&#34;Center Selected Asset&#34;</span>, clicked_fn<span style="color:#f92672">=</span>self<span style="color:#f92672">.</span>_on_center_button_clicked)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">_on_center_button_clicked</span>(self):
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># Get active USD stage</span>
-</span></span><span style="display:flex;"><span>        ctx <span style="color:#f92672">=</span> omni<span style="color:#f92672">.</span>usd<span style="color:#f92672">.</span>get_context()
-</span></span><span style="display:flex;"><span>        stage <span style="color:#f92672">=</span> ctx<span style="color:#f92672">.</span>get_stage()
-</span></span><span style="display:flex;"><span>        selection <span style="color:#f92672">=</span> ctx<span style="color:#f92672">.</span>get_selection()<span style="color:#f92672">.</span>get_selected_prim_paths()
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> <span style="color:#f92672">not</span> selection:
-</span></span><span style="display:flex;"><span>            print(<span style="color:#e6db74">&#34;No prim selected to center!&#34;</span>)
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span>
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;Centering selection: </span><span style="color:#e6db74">{</span>selection<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
-</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># Custom logic to modify USD transform attributes would go here...</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#75715e"># This is called when the extension is disabled or application exits</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">on_shutdown</span>(self):
-</span></span><span style="display:flex;"><span>        print(<span style="color:#e6db74">&#34;[company.usd.layout_helper] Shutting down Layout Helper Extension&#34;</span>)
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> self<span style="color:#f92672">.</span>_window:
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>_window<span style="color:#f92672">.</span>destroy()
-</span></span><span style="display:flex;"><span>            self<span style="color:#f92672">.</span>_window <span style="color:#f92672">=</span> <span style="color:#66d9ef">None</span>
-</span></span></code></pre></div><h4 id="step-4-register-the-extension-in-your-kit-app">Step 4: Register the Extension in Your <code>.kit</code> App<a hidden class="anchor" aria-hidden="true" href="#step-4-register-the-extension-in-your-kit-app">#</a></h4>
-<p>To load your extension automatically when your application starts, open your application&rsquo;s <code>.kit</code> file (e.g., <code>apps/my_app.kit</code>) and add your extension under <code>[dependencies]</code>:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span>[<span style="color:#a6e22e">dependencies</span>]
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># ... other core dependencies</span>
-</span></span><span style="display:flex;"><span><span style="color:#e6db74">&#34;company.usd.layout_helper&#34;</span> = {}
-</span></span></code></pre></div><h4 id="step-5-build-and-launch">Step 5: Build and Launch<a hidden class="anchor" aria-hidden="true" href="#step-5-build-and-launch">#</a></h4>
-<p>Sync the project dependencies and run your custom application:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e"># Compile and build extensions</span>
-</span></span><span style="display:flex;"><span>./repo.sh build
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># Launch the app</span>
-</span></span><span style="display:flex;"><span>./repo.sh launch
-</span></span></code></pre></div><p>Your application will open, loading your custom layout helper extension and displaying your custom panel with the button inside the layout!</p>
-<hr>
-<blockquote>
-<p><strong>📸 SCREENSHOT PLACEHOLDER 4: Custom UI Panel in the Viewport</strong>
-<em>Insert a screenshot of the launched Kit Base Editor showing the running application interface. Place a red box/callout highlighting the &ldquo;Layout Helper Panel&rdquo; window with the &ldquo;Center Selected Asset&rdquo; button, showcasing how the custom python extension renders inside the UI.</em></p>
-</blockquote>
-<hr>
-<h3 id="packaging-and-distribution">Packaging and Distribution<a hidden class="anchor" aria-hidden="true" href="#packaging-and-distribution">#</a></h3>
-<p>Once your custom application is complete, you need to distribute it. Omniverse Kit SDK provides packaging scripts that bundle all dependencies and the runtime environment.</p>
-<p>When building a distribution bundle via <code>./repo.sh package</code>, you can choose between two main modes:</p>
-<ol>
-<li><strong>Fat Packages</strong>:
-<ul>
-<li>Contains all dependencies, external Python packages, and asset files embedded inside the folder.</li>
-<li><strong>Pros</strong>: Completely self-contained. Can run in offline/air-gapped environments without downloading external assets.</li>
-<li><strong>Cons</strong>: Massive file size (often several gigabytes).</li>
-</ul>
-</li>
-<li><strong>Thin Packages</strong>:
-<ul>
-<li>Contains only your custom application configs and custom extensions. All external NVIDIA dependencies and libraries are downloaded dynamically on first run.</li>
-<li><strong>Pros</strong>: Small distribution size, quick to upload/download.</li>
-<li><strong>Cons</strong>: Requires active internet connection during initialization.</li>
-</ul>
-</li>
-</ol>
-<hr>
-<h3 id="wrap-up--next-steps">Wrap Up &amp; Next Steps<a hidden class="anchor" aria-hidden="true" href="#wrap-up--next-steps">#</a></h3>
-<p>The NVIDIA Omniverse Kit SDK represents a paradigm shift in 3D tool development. By moving away from rigid, monolithic software designs and embracing a modular, extension-based framework, Kit allows developers to assemble tailored OpenUSD tools with speed and precision.</p>
-<p>To take your learning further:</p>
-<ul>
-<li>Check out the <a href="https://docs.omniverse.nvidia.com/kit/docs/kit-app-template/latest/docs/intro.html">Official Kit App Template Guide</a>.</li>
-<li>Browse the source code of the <a href="https://github.com/NVIDIA-Omniverse/kit-app-template">NVIDIA Kit App Template GitHub Repository</a>.</li>
-<li>Experiment by building UI extensions using the rich widgets provided by the <code>omni.ui</code> module.</li>
-</ul>
-<hr>
-<p><em>This post is part of the <a href="/series/omniverse-guides/">Omniverse Guides</a> series. Got questions about building custom USD extensions? Leave a comment below!</em></p>
-
-
-  </div>
-
-  <footer class="post-footer">
-    <ul class="post-tags">
-      <li><a href="https://pranavburadkar.github.io/tags/omniverse/">Omniverse</a></li>
-      <li><a href="https://pranavburadkar.github.io/tags/kit-sdk/">Kit SDK</a></li>
-      <li><a href="https://pranavburadkar.github.io/tags/openusd/">OpenUSD</a></li>
-      <li><a href="https://pranavburadkar.github.io/tags/extensions/">Extensions</a></li>
-      <li><a href="https://pranavburadkar.github.io/tags/3d-development/">3D Development</a></li>
-    </ul>
-  </footer>
-</article>
-    </main>
-    
-<footer class="footer">
-        <span>&copy; 2026 <a href="https://pranavburadkar.github.io/">Pranav Buradkar</a></span> · 
-
-    <span>
-        Powered by
-        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
-        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
-    </span>
-</footer>
-<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
-        <path d="M12 6H0l6-6z" />
-    </svg>
-</a>
-
-<script>
-    let menu = document.getElementById('menu');
-    if (menu) {
-        
-        const scrollPosition = localStorage.getItem("menu-scroll-position");
-        if (scrollPosition) {
-            menu.scrollLeft = parseInt(scrollPosition, 10);
-        }
-        
-        menu.onscroll = function () {
-            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
-        }
-    }
-
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener("click", function (e) {
-            e.preventDefault();
-            var id = this.getAttribute("href").substr(1);
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
-                    behavior: "smooth"
-                });
-            } else {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
-            }
-            if (id === "top") {
-                history.replaceState(null, null, " ");
-            } else {
-                history.pushState(null, null, `#${id}`);
-            }
-        });
-    });
-
-</script>
-<script>
-    var mybutton = document.getElementById("top-link");
-    window.onscroll = function () {
-        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
-            mybutton.style.visibility = "visible";
-            mybutton.style.opacity = "1";
-        } else {
-            mybutton.style.visibility = "hidden";
-            mybutton.style.opacity = "0";
-        }
-    };
-
-</script>
-<script>
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-        const html = document.querySelector("html");
-        if (html.dataset.theme === "dark") {
-            html.dataset.theme = 'light';
-            localStorage.setItem("pref-theme", 'light');
-        } else {
-            html.dataset.theme = 'dark';
-            localStorage.setItem("pref-theme", 'dark');
-        }
-    })
-
-</script>
-<script>
-    document.querySelectorAll('pre > code').forEach((codeblock) => {
-        const container = codeblock.parentNode.parentNode;
-
-        const copybutton = document.createElement('button');
-        copybutton.classList.add('copy-code');
-        copybutton.innerHTML = 'copy';
-
-        function copyingDone() {
-            copybutton.innerHTML = 'copied!';
-            setTimeout(() => {
-                copybutton.innerHTML = 'copy';
-            }, 2000);
-        }
-
-        copybutton.addEventListener('click', (cb) => {
-            if ('clipboard' in navigator) {
-                navigator.clipboard.writeText(codeblock.textContent);
-                copyingDone();
-                return;
-            }
-
-            const range = document.createRange();
-            range.selectNodeContents(codeblock);
-            const selection = window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
-            try {
-                document.execCommand('copy');
-                copyingDone();
-            } catch (e) { };
-            selection.removeRange(range);
-        });
-
-        if (container.classList.contains("highlight")) {
-            container.appendChild(copybutton);
-        } else if (container.parentNode.firstChild == container) {
-            
-        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
-            
-            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
-        } else {
-            
-            codeblock.parentNode.appendChild(copybutton);
-        }
-    });
-</script>
-</body>
-
-</html>
+<!doctype html><html lang=en-US><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=color-scheme content="light dark"><script>try{var s=localStorage.getItem("color-scheme");(s==="light"||s==="dark")&&(document.querySelector('meta[name="color-scheme"]').content=s)}catch{}</script><title>Mastering NVIDIA Omniverse Kit SDK: From App Templates to Custom Extensions | Pranav Buradkar</title><meta name=description content="An in-depth developer guide to building modular 3D applications, microservices, and custom UI extensions using the NVIDIA Omniverse Kit SDK."><meta name=author content="Pranav Buradkar"><link rel=canonical href=https://pranavburadkar.github.io/posts/omniverse-kit-sdk/><meta property="og:site_name" content="Pranav Buradkar"><meta property="og:locale" content="en_US"><meta property="og:title" content="Mastering NVIDIA Omniverse Kit SDK: From App Templates to Custom Extensions"><meta property="og:description" content="An in-depth developer guide to building modular 3D applications, microservices, and custom UI extensions using the NVIDIA Omniverse Kit SDK."><meta property="og:url" content="https://pranavburadkar.github.io/posts/omniverse-kit-sdk/"><meta property="og:type" content="article"><meta property="og:image" content="https://pranavburadkar.github.io/avatar.jpg"><meta property="article:published_time" content="2026-06-14T11:00:00+05:30"><meta property="article:modified_time" content="2026-06-14T11:00:00+05:30"><meta property="article:tag" content="Omniverse"><meta property="article:tag" content="Kit SDK"><meta property="article:tag" content="OpenUSD"><meta property="article:tag" content="Extensions"><meta property="article:tag" content="3D Development"><meta name=twitter:card content="summary_large_image"><meta name=twitter:title content="Mastering NVIDIA Omniverse Kit SDK: From App Templates to Custom Extensions"><meta name=twitter:description content="An in-depth developer guide to building modular 3D applications, microservices, and custom UI extensions using the NVIDIA Omniverse Kit SDK."><meta name=twitter:image content="https://pranavburadkar.github.io/avatar.jpg"><link rel=alternate type=application/rss+xml href=https://pranavburadkar.github.io/index.xml title="Pranav Buradkar RSS Feed"><link rel=icon href=/assets/favicon.ico sizes=any><link rel=icon type=image/png sizes=16x16 href=/assets/favicon-16x16.png><link rel=icon type=image/png sizes=32x32 href=/assets/favicon-32x32.png><link rel=apple-touch-icon sizes=180x180 href=/assets/apple-touch-icon.png><link rel=preconnect href=https://fonts.googleapis.com><link rel=preconnect href=https://fonts.gstatic.com crossorigin><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"><link rel=stylesheet href=/css/tensor-lab.min.aee13359deb7a8eb9c5583281176159cfd7f087cfad7333ccf11314913cbb35d.css integrity="sha256-ruEzWd63qOucVYMoEXYVnP1/CHz61zM8zxExSRPLs10=" crossorigin=anonymous></head><body class="is-single section-posts"><a class=skip-link href=#main-content>Skip to content</a><div id=reading-progress class=reading-progress aria-hidden=true></div><header class=site-header><div class="container header-inner"><a class=site-brand href=/><span class=brand-mark aria-hidden=true><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 20.5 7.25 20.5 16.75 12 21.5 3.5 16.75 3.5 7.25 12 2.5"/><line x1="12" y1="2.5" x2="12" y2="12"/><line x1="20.5" y1="7.25" x2="12" y2="12"/><line x1="3.5" y1="7.25" x2="12" y2="12"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+</span><span class=brand-name>Pranav Buradkar</span>
+<span class=brand-tag>~/lab</span></a><nav class=site-nav aria-label=Primary><ul class=nav-list><li><a class="nav-link is-active" href=/posts/ aria-current=page>Posts</a></li><li><a class=nav-link href=/series/>Series</a></li><li><a class=nav-link href=/projects/>Projects</a></li><li><a class=nav-link href=/now/>Now</a></li><li><a class=nav-link href=/uses/>Uses</a></li><li><a class=nav-link href=/about/>About</a></li></ul></nav><div class=header-actions><button type=button class=cmd-trigger id=cmd-open-btn data-open-cmd aria-label="Open command palette">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.35" y2="16.35"/></svg>
+<span class=cmd-trigger-label>Search</span>
+<kbd class=kbd>⌘K</kbd>
+</button>
+<button type=button class="icon-btn theme-toggle" id=theme-toggle>
+<span class="theme-state-dark theme-icon-to-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<span class=sr-only>Switch to dark theme</span>
+</span><span class="theme-state-light theme-icon-to-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"/></svg>
+<span class=sr-only>Switch to light theme</span>
+</span></button>
+<button type=button class="icon-btn mobile-menu-btn" id=mobile-menu-btn aria-expanded=false aria-controls=mobile-drawer aria-label="Toggle navigation menu">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button></div></div></header><dialog id=mobile-drawer class=mobile-drawer closedby=any aria-labelledby=mobile-drawer-title><div class=mobile-drawer-header><h2 id=mobile-drawer-title class=mobile-drawer-title>Navigation // ~/lab</h2><button type=button class="icon-btn mobile-drawer-close" data-drawer-close aria-label="Close navigation menu">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><nav class=mobile-drawer-nav aria-label="Mobile navigation"><ul class=mobile-drawer-list><li><a class=mobile-drawer-link href=/><span>Home</span>
+<span class="mono muted" aria-hidden=true>~/</span></a></li><li><a class=mobile-drawer-link href=/posts/ aria-current=page><span>Posts</span>
+<span class="mono muted" aria-hidden=true>&rarr;</span></a></li><li><a class=mobile-drawer-link href=/series/><span>Series</span>
+<span class="mono muted" aria-hidden=true>&rarr;</span></a></li><li><a class=mobile-drawer-link href=/projects/><span>Projects</span>
+<span class="mono muted" aria-hidden=true>&rarr;</span></a></li><li><a class=mobile-drawer-link href=/now/><span>Now</span>
+<span class="mono muted" aria-hidden=true>&rarr;</span></a></li><li><a class=mobile-drawer-link href=/uses/><span>Uses</span>
+<span class="mono muted" aria-hidden=true>&rarr;</span></a></li><li><a class=mobile-drawer-link href=/about/><span>About</span>
+<span class="mono muted" aria-hidden=true>&rarr;</span></a></li><li><a class=mobile-drawer-link href=/tags/><span>Tags</span>
+<span class="mono muted" aria-hidden=true>#</span></a></li><li><a class=mobile-drawer-link href=/search/><span>Search</span>
+<span class="mono muted" aria-hidden=true>/</span></a></li></ul></nav><div class=mobile-drawer-footer><div class=hero-socials><a class=social-link href=https://github.com/pranavburadkar aria-label=GitHub title=GitHub target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37.0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44.0 0020 4.77 5.07 5.07.0 0019.91 1S18.73.65 16 2.48a13.38 13.38.0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07.0 005 4.77 5.44 5.44.0 003.5 8.55c0 5.42 3.3 6.61 6.44 7A3.37 3.37.0 009 18.13V22"/></svg></a><a class=social-link href=https://www.youtube.com/@omniverselab aria-label=YouTube title=YouTube target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78.0 00-1.94-2C18.88 4 12 4 12 4s-6.88.0-8.6.46a2.78 2.78.0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78.0 003.4 19c1.72.46 8.6.46 8.6.46s6.88.0 8.6-.46a2.78 2.78.0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a><a class=social-link href=https://linkedin.com/in/pranavburadkar aria-label=LinkedIn title=LinkedIn target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a></div></div></dialog><main id=main-content tabindex=-1><article class="article-page container"><header class=article-header><nav class=article-breadcrumbs aria-label=Breadcrumb><a href=/>Home</a>
+<span aria-hidden=true>/</span>
+<a href=/posts/>Posts</a><span aria-hidden=true>/</span>
+<a href=/series/omniverse-guides/>Omniverse Guides</a></nav><div class=article-meta-top><a class=badge-category href=/categories/technology/>Technology</a><a class=badge-series href=/series/omniverse-guides/>Omniverse Guides</a></div><h1 class=article-title>Mastering NVIDIA Omniverse Kit SDK: From App Templates to Custom Extensions</h1><p class=article-summary>An in-depth developer guide to building modular 3D applications, microservices, and custom UI extensions using the NVIDIA Omniverse Kit SDK.</p><div class=article-meta-bar><div class=article-meta-items><a class=article-author-mini href=/about/><img src=/avatar.jpg alt="Pranav Buradkar" width=28 height=28 decoding=async>
+<span>Pranav Buradkar</span>
+</a><span class=article-meta-item><time datetime=2026-06-14>Jun 14, 2026</time>
+</span><span class=article-meta-item>&#183; 8 min read</span>
+<span class=article-meta-item>&#183; 1502 words</span></div><button type=button class=copy-link-btn data-copy-url=https://pranavburadkar.github.io/posts/omniverse-kit-sdk/ aria-label="Copy article link">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+<span class=copy-url-label>Copy link</span></button></div></header><details class=series-box><summary class=series-box-summary><span class=series-box-label><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+<span>Series: <strong>Omniverse Guides</strong></span>
+</span><span class=series-box-progress><span>Part 1 of 1</span>
+<svg class="series-chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></summary><div class=series-box-body><ol class=series-box-list><li class="series-box-item is-current"><span class=series-step>01</span>
+<span class=series-item-title aria-current=page>Mastering NVIDIA Omniverse Kit SDK: From App Templates to Custom Extensions <span class=series-current-pill>Reading</span></span></li></ol><div class=series-box-footer><div class=series-nav-links></div><a class=series-track-link href=/series/omniverse-guides/>Full track &rarr;</a></div></div></details><details class=toc-mobile><summary class=toc-mobile-summary><span class=toc-mobile-label>On this page</span>
+<svg class="toc-chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary><div class=toc-mobile-body><nav id=TableOfContentsMobile><ul><li><ul><li><a href=#what-is-the-omniverse-kit-sdk>What is the Omniverse Kit SDK?</a></li><li><a href=#options-for-defining-kit-applications>Options for Defining Kit Applications</a></li><li><a href=#predefined-application-templates>Predefined Application Templates</a></li><li><a href=#step-by-step-adding-a-custom-extension-to-a-kit-app>Step-by-Step: Adding a Custom Extension to a Kit App</a></li><li><a href=#packaging-and-distribution>Packaging and Distribution</a></li><li><a href=#wrap-up--next-steps>Wrap Up & Next Steps</a></li></ul></li></ul></nav></div></details><div class=article-layout><div class="article-main prose"><p>In the rapidly evolving landscape of 3D simulation, spatial computing, and digital twins, developers need more than just a graphics renderer. They need an extensible, robust engine capable of processing complex physical scenes, orchestrating workflows, and rendering photorealistic environments in real-time.</p><p>Enter the <strong>NVIDIA Omniverse Kit SDK</strong>.</p><p>Omniverse Kit is the foundational toolkit used to build all official NVIDIA Omniverse applications (such as USD Composer, USD Explorer, and Isaac Sim). It is designed to be a highly modular, runtime-extensible framework that makes it easy to construct specialized tools for manipulating OpenUSD (Universal Scene Description) environments.</p><p>In this comprehensive guide, we will dive deep into the architecture of the Omniverse Kit SDK, explore how to define custom applications using <code>.kit</code> files, compare the predefined application templates, and walk through creating and registering a custom Python extension.</p><hr><blockquote><p><strong>📸 SCREENSHOT PLACEHOLDER 1: Omniverse Kit Architecture Diagram</strong>
+<em>Insert a graphic or diagram depicting the Omniverse Kit stack: the hardware layer at the bottom, the Kit Kernel runtime, the core C++/Python extensions (omni.ui, omni.usd, omni.kit.commands) in the middle, and custom applications/extensions sitting on top.</em></p></blockquote><hr><h3 id=what-is-the-omniverse-kit-sdk>What is the Omniverse Kit SDK?<a class=heading-anchor href=#what-is-the-omniverse-kit-sdk aria-label="Anchor link to What is the Omniverse Kit SDK?">#</a></h3><p>At its core, Omniverse Kit is a lightweight runtime engine that does almost nothing by itself. Instead, it relies on a <strong>micro-frontend/micro-service style architecture of Extensions</strong>.</p><p>An <strong>Extension</strong> is the basic building block in Kit. Everything—from the viewport renderer, file browsers, and physics engine to the main menu bar and window layouts—is implemented as an individual extension. By combining different subsets of extensions, you can build anything from a headless REST microservice that processes USD files on a server to a fully featured CAD application.</p><h4 id=core-runtime-principles>Core Runtime Principles:<a class=heading-anchor href=#core-runtime-principles aria-label="Anchor link to Core Runtime Principles:">#</a></h4><ol><li><strong>The Kit Kernel</strong>: Written in C++ for maximum performance, the Kernel handles the core application loop, plugin loading, python scripting integration, and event dispatching.</li><li><strong>The Update Loop</strong>: Kit runs on a standard engine update loop. Extensions can register callbacks at different stages of the frame (e.g., <em>Early</em>, <em>Physics</em>, <em>Rendering</em>, <em>Present</em>) to coordinate logic execution.</li><li><strong>OpenUSD Integration</strong>: Kit is built from the ground up for OpenUSD. The scene state is represented as a USD Stage, and changes are driven asynchronously by extensions communicating through events.</li></ol><hr><h3 id=options-for-defining-kit-applications>Options for Defining Kit Applications<a class=heading-anchor href=#options-for-defining-kit-applications aria-label="Anchor link to Options for Defining Kit Applications">#</a></h3><p>To build a custom application, you do not write a monolithic C++ main function. Instead, you create a declarative application manifest using a <strong><code>.kit</code> file</strong>.</p><p>A <code>.kit</code> file is written in TOML format. It instructs the Kit Kernel which extensions to download and load, what directories to search, and what settings to apply on startup.</p><h4 id=the-structure-of-a-kit-file>The Structure of a <code>.kit</code> File:<a class=heading-anchor href=#the-structure-of-a-kit-file aria-label="Anchor link to The Structure of a .kit File:">#</a></h4><p>A typical <code>.kit</code> file contains three primary sections:</p><ol><li><strong><code>[package]</code></strong>: Contains metadata like the application name, version, author, and description.</li><li><strong><code>[dependencies]</code></strong>: Declares the list of extensions that the application requires. When the app starts, Kit automatically resolves, downloads, and loads these extensions and their transient dependencies.</li><li><strong><code>[settings]</code></strong>: A global configuration registry. Here, you can configure window sizes, layout options, default USD renderers, search paths for assets, or override settings for specific extensions.</li></ol><p>Here is a simplified example of a custom <code>.kit</code> application definition:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-toml data-lang=toml><span class=line><span class=cl><span class=p>[</span><span class=nx>package</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=nx>title</span> <span class=p>=</span> <span class=s2>&#34;My Custom USD Layout Editor&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>version</span> <span class=p>=</span> <span class=s2>&#34;1.0.0&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>description</span> <span class=p>=</span> <span class=s2>&#34;A custom lightweight editor for organizing USD scenes.&#34;</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=p>[</span><span class=nx>dependencies</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=c># Core Kit UI and Windowing</span>
+</span></span><span class=line><span class=cl><span class=s2>&#34;omni.kit.uiapp&#34;</span> <span class=p>=</span> <span class=p>{}</span>
+</span></span><span class=line><span class=cl><span class=s2>&#34;omni.kit.renderer.init&#34;</span> <span class=p>=</span> <span class=p>{}</span>
+</span></span><span class=line><span class=cl><span class=s2>&#34;omni.kit.viewport.window&#34;</span> <span class=p>=</span> <span class=p>{}</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=c># Menu and Stage navigation</span>
+</span></span><span class=line><span class=cl><span class=s2>&#34;omni.kit.menu.utils&#34;</span> <span class=p>=</span> <span class=p>{}</span>
+</span></span><span class=line><span class=cl><span class=s2>&#34;omni.usd&#34;</span> <span class=p>=</span> <span class=p>{}</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=c># Our custom extension (more on this below!)</span>
+</span></span><span class=line><span class=cl><span class=s2>&#34;company.usd.layout_helper&#34;</span> <span class=p>=</span> <span class=p>{}</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=p>[</span><span class=nx>settings</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=c># Configure default window sizes</span>
+</span></span><span class=line><span class=cl><span class=nx>app</span><span class=p>.</span><span class=nx>window</span><span class=p>.</span><span class=nx>width</span> <span class=p>=</span> <span class=mi>1280</span>
+</span></span><span class=line><span class=cl><span class=nx>app</span><span class=p>.</span><span class=nx>window</span><span class=p>.</span><span class=nx>height</span> <span class=p>=</span> <span class=mi>720</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=c># Configure render settings</span>
+</span></span><span class=line><span class=cl><span class=nx>rtx</span><span class=p>.</span><span class=nx>post</span><span class=p>.</span><span class=nx>aa</span><span class=p>.</span><span class=nx>op</span> <span class=p>=</span> <span class=mi>3</span> <span class=c># Enable FXAA</span>
+</span></span></code></pre></div><p>To run this application, you pass it to the Kit executable:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl>./kit/omni.app.exe path/to/my_app.kit
+</span></span></code></pre></div><hr><h3 id=predefined-application-templates>Predefined Application Templates<a class=heading-anchor href=#predefined-application-templates aria-label="Anchor link to Predefined Application Templates">#</a></h3><p>Starting a new project from scratch can be daunting. To simplify setup, NVIDIA provides the <strong>Omniverse Kit App Template</strong> (<code>kit-app-template</code>) repository.</p><p>By running the interactive wizard via <code>./repo.sh template new</code> (or <code>repo.bat</code> on Windows), you can initialize a template project. The SDK provides several pre-built configurations tailored for different workflows:</p><hr><blockquote><p><strong>📸 SCREENSHOT PLACEHOLDER 2: Interactive Template Wizard</strong>
+<em>Insert a screenshot of the command-line interface running <code>./repo.sh template new</code>. Highlight the interactive prompt showing the available template types (Kit Service, Kit Base Editor, USD Composer, etc.) to illustrate the project startup process.</em></p></blockquote><hr><table><thead><tr><th style=text-align:left>Template Name</th><th style=text-align:center>Graphical UI?</th><th style=text-align:left>Primary Target Use Case</th><th style=text-align:left>Key Included Extensions</th></tr></thead><tbody><tr><td style=text-align:left><strong>Kit Service</strong></td><td style=text-align:center>Headless (No)</td><td style=text-align:left>Microservices, headless USD automation, data ingestion pipelines, and HTTP/REST endpoints.</td><td style=text-align:left><code>omni.services.core</code>, <code>omni.services.transport.http</code></td></tr><tr><td style=text-align:left><strong>Kit Base Editor</strong></td><td style=text-align:center>Yes</td><td style=text-align:left>Lightweight, custom CAD/3D editors, viewport tooling, and minimal USD layouts.</td><td style=text-align:left><code>omni.ui</code>, <code>omni.kit.viewport.window</code>, <code>omni.kit.menu.utils</code></td></tr><tr><td style=text-align:left><strong>USD Composer</strong></td><td style=text-align:center>Yes</td><td style=text-align:left>Complex USD layout editing, high-fidelity lighting setups, physics/particle simulations, and rendering.</td><td style=text-align:left><code>omni.physx</code>, <code>omni.rtx.shadercache</code>, <code>omni.kit.tool.asset_importer</code></td></tr><tr><td style=text-align:left><strong>USD Explorer</strong></td><td style=text-align:center>Yes</td><td style=text-align:left>Presentation, design reviews, lightweight layout inspection, and multi-user collaboration.</td><td style=text-align:left><code>omni.kit.collaboration.presence</code>, <code>omni.kit.search.files</code></td></tr><tr><td style=text-align:left><strong>USD Viewer</strong></td><td style=text-align:center>Yes (Minimal)</td><td style=text-align:left>Viewport-only streaming, remote rendering, and high-performance WebRTC browser interaction.</td><td style=text-align:left><code>omni.services.stream.webrtc</code>, <code>omni.kit.livestream.native</code></td></tr></tbody></table><hr><h3 id=step-by-step-adding-a-custom-extension-to-a-kit-app>Step-by-Step: Adding a Custom Extension to a Kit App<a class=heading-anchor href=#step-by-step-adding-a-custom-extension-to-a-kit-app aria-label="Anchor link to Step-by-Step: Adding a Custom Extension to a Kit App">#</a></h3><p>Let&rsquo;s walk through how to build a custom Python extension and integrate it into your custom Kit application. We will create a simple extension that adds a custom panel with a button to our UI.</p><h4 id=step-1-generate-the-extension-scaffold>Step 1: Generate the Extension Scaffold<a class=heading-anchor href=#step-1-generate-the-extension-scaffold aria-label="Anchor link to Step 1: Generate the Extension Scaffold">#</a></h4><p>Navigate to your cloned <code>kit-app-template</code> directory and run the wizard:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl><span class=c1># On Linux</span>
+</span></span><span class=line><span class=cl>./repo.sh template new
+</span></span><span class=line><span class=cl><span class=c1># On Windows</span>
+</span></span><span class=line><span class=cl>.<span class=se>\r</span>epo.bat template new
+</span></span></code></pre></div><ol><li>Select <strong>Extension</strong> when prompted.</li><li>Enter the extension name: <code>company.usd.layout_helper</code>.</li><li>Provide a display name: <code>USD Layout Helper</code>.</li><li>The wizard will create a scaffold directory under <code>source/extensions/company.usd.layout_helper/</code>.</li></ol><hr><blockquote><p><strong>📸 SCREENSHOT PLACEHOLDER 3: Extension Directory Layout</strong>
+<em>Insert a screenshot of an IDE (e.g., VS Code) showing the file explorer containing the newly created extension folder. Highlight the <code>config/extension.toml</code> and <code>company/usd/layout_helper/extension.py</code> files.</em></p></blockquote><hr><h4 id=step-2-configure-the-extension-manifest-configextensiontoml>Step 2: Configure the Extension Manifest (<code>config/extension.toml</code>)<a class=heading-anchor href=#step-2-configure-the-extension-manifest-configextensiontoml aria-label="Anchor link to Step 2: Configure the Extension Manifest (config/extension.toml)">#</a></h4><p>Inside the extension&rsquo;s configuration folder, you will find <code>extension.toml</code>. This file defines metadata and dependencies specifically for <em>this</em> extension.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-toml data-lang=toml><span class=line><span class=cl><span class=p>[</span><span class=nx>package</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=nx>title</span> <span class=p>=</span> <span class=s2>&#34;USD Layout Helper&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>description</span> <span class=p>=</span> <span class=s2>&#34;Adds simple alignment and layout shortcuts to the viewport.&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>version</span> <span class=p>=</span> <span class=s2>&#34;1.0.0&#34;</span>
+</span></span><span class=line><span class=cl><span class=nx>authors</span> <span class=p>=</span> <span class=p>[</span><span class=s2>&#34;Your Name&#34;</span><span class=p>]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=c># Define dependencies on other extensions</span>
+</span></span><span class=line><span class=cl><span class=p>[</span><span class=nx>dependencies</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=s2>&#34;omni.ui&#34;</span> <span class=p>=</span> <span class=p>{}</span>
+</span></span><span class=line><span class=cl><span class=s2>&#34;omni.usd&#34;</span> <span class=p>=</span> <span class=p>{}</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=c># Define Python Module to load</span>
+</span></span><span class=line><span class=cl><span class=p>[[</span><span class=nx>python</span><span class=p>.</span><span class=nx>module</span><span class=p>]]</span>
+</span></span><span class=line><span class=cl><span class=nx>name</span> <span class=p>=</span> <span class=s2>&#34;company.usd.layout_helper&#34;</span>
+</span></span></code></pre></div><h4 id=step-3-implement-the-extension-logic-extensionpy>Step 3: Implement the Extension Logic (<code>extension.py</code>)<a class=heading-anchor href=#step-3-implement-the-extension-logic-extensionpy aria-label="Anchor link to Step 3: Implement the Extension Logic (extension.py)">#</a></h4><p>Open the entrypoint python file (e.g., <code>source/extensions/company.usd.layout_helper/company/usd/layout_helper/extension.py</code>). Every Kit extension implements a lifecycle class that inherits from <code>omni.ext.IExt</code>.</p><p>We will implement <code>on_startup</code> to build a UI window and <code>on_shutdown</code> to clean it up.</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=kn>import</span> <span class=nn>omni.ext</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>omni.ui</span> <span class=k>as</span> <span class=nn>ui</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>omni.usd</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>class</span> <span class=nc>LayoutHelperExtension</span><span class=p>(</span><span class=n>omni</span><span class=o>.</span><span class=n>ext</span><span class=o>.</span><span class=n>IExt</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=c1># This is called when the extension is loaded/activated</span>
+</span></span><span class=line><span class=cl>    <span class=k>def</span> <span class=nf>on_startup</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>ext_id</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=s2>&#34;[company.usd.layout_helper] Starting Layout Helper Extension&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=c1># Create a UI Window</span>
+</span></span><span class=line><span class=cl>        <span class=bp>self</span><span class=o>.</span><span class=n>_window</span> <span class=o>=</span> <span class=n>ui</span><span class=o>.</span><span class=n>Window</span><span class=p>(</span><span class=s2>&#34;Layout Helper Panel&#34;</span><span class=p>,</span> <span class=n>width</span><span class=o>=</span><span class=mi>300</span><span class=p>,</span> <span class=n>height</span><span class=o>=</span><span class=mi>200</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=k>with</span> <span class=bp>self</span><span class=o>.</span><span class=n>_window</span><span class=o>.</span><span class=n>frame</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>            <span class=k>with</span> <span class=n>ui</span><span class=o>.</span><span class=n>VStack</span><span class=p>(</span><span class=n>spacing</span><span class=o>=</span><span class=mi>10</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>                <span class=n>ui</span><span class=o>.</span><span class=n>Label</span><span class=p>(</span><span class=s2>&#34;USD Scene Tools&#34;</span><span class=p>,</span> <span class=n>style</span><span class=o>=</span><span class=p>{</span><span class=s2>&#34;font_size&#34;</span><span class=p>:</span> <span class=mi>18</span><span class=p>},</span> <span class=n>alignment</span><span class=o>=</span><span class=n>ui</span><span class=o>.</span><span class=n>Alignment</span><span class=o>.</span><span class=n>CENTER</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>                
+</span></span><span class=line><span class=cl>                <span class=c1># Add a button</span>
+</span></span><span class=line><span class=cl>                <span class=n>ui</span><span class=o>.</span><span class=n>Button</span><span class=p>(</span><span class=s2>&#34;Center Selected Asset&#34;</span><span class=p>,</span> <span class=n>clicked_fn</span><span class=o>=</span><span class=bp>self</span><span class=o>.</span><span class=n>_on_center_button_clicked</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>def</span> <span class=nf>_on_center_button_clicked</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>        <span class=c1># Get active USD stage</span>
+</span></span><span class=line><span class=cl>        <span class=n>ctx</span> <span class=o>=</span> <span class=n>omni</span><span class=o>.</span><span class=n>usd</span><span class=o>.</span><span class=n>get_context</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>        <span class=n>stage</span> <span class=o>=</span> <span class=n>ctx</span><span class=o>.</span><span class=n>get_stage</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>        <span class=n>selection</span> <span class=o>=</span> <span class=n>ctx</span><span class=o>.</span><span class=n>get_selection</span><span class=p>()</span><span class=o>.</span><span class=n>get_selected_prim_paths</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=ow>not</span> <span class=n>selection</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>            <span class=nb>print</span><span class=p>(</span><span class=s2>&#34;No prim selected to center!&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>            <span class=k>return</span>
+</span></span><span class=line><span class=cl>            
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=sa>f</span><span class=s2>&#34;Centering selection: </span><span class=si>{</span><span class=n>selection</span><span class=si>}</span><span class=s2>&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=c1># Custom logic to modify USD transform attributes would go here...</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=c1># This is called when the extension is disabled or application exits</span>
+</span></span><span class=line><span class=cl>    <span class=k>def</span> <span class=nf>on_shutdown</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=s2>&#34;[company.usd.layout_helper] Shutting down Layout Helper Extension&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=bp>self</span><span class=o>.</span><span class=n>_window</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>            <span class=bp>self</span><span class=o>.</span><span class=n>_window</span><span class=o>.</span><span class=n>destroy</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>            <span class=bp>self</span><span class=o>.</span><span class=n>_window</span> <span class=o>=</span> <span class=kc>None</span>
+</span></span></code></pre></div><h4 id=step-4-register-the-extension-in-your-kit-app>Step 4: Register the Extension in Your <code>.kit</code> App<a class=heading-anchor href=#step-4-register-the-extension-in-your-kit-app aria-label="Anchor link to Step 4: Register the Extension in Your .kit App">#</a></h4><p>To load your extension automatically when your application starts, open your application&rsquo;s <code>.kit</code> file (e.g., <code>apps/my_app.kit</code>) and add your extension under <code>[dependencies]</code>:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-toml data-lang=toml><span class=line><span class=cl><span class=p>[</span><span class=nx>dependencies</span><span class=p>]</span>
+</span></span><span class=line><span class=cl><span class=c># ... other core dependencies</span>
+</span></span><span class=line><span class=cl><span class=s2>&#34;company.usd.layout_helper&#34;</span> <span class=p>=</span> <span class=p>{}</span>
+</span></span></code></pre></div><h4 id=step-5-build-and-launch>Step 5: Build and Launch<a class=heading-anchor href=#step-5-build-and-launch aria-label="Anchor link to Step 5: Build and Launch">#</a></h4><p>Sync the project dependencies and run your custom application:</p><div class=highlight><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl><span class=c1># Compile and build extensions</span>
+</span></span><span class=line><span class=cl>./repo.sh build
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=c1># Launch the app</span>
+</span></span><span class=line><span class=cl>./repo.sh launch
+</span></span></code></pre></div><p>Your application will open, loading your custom layout helper extension and displaying your custom panel with the button inside the layout!</p><hr><blockquote><p><strong>📸 SCREENSHOT PLACEHOLDER 4: Custom UI Panel in the Viewport</strong>
+<em>Insert a screenshot of the launched Kit Base Editor showing the running application interface. Place a red box/callout highlighting the &ldquo;Layout Helper Panel&rdquo; window with the &ldquo;Center Selected Asset&rdquo; button, showcasing how the custom python extension renders inside the UI.</em></p></blockquote><hr><h3 id=packaging-and-distribution>Packaging and Distribution<a class=heading-anchor href=#packaging-and-distribution aria-label="Anchor link to Packaging and Distribution">#</a></h3><p>Once your custom application is complete, you need to distribute it. Omniverse Kit SDK provides packaging scripts that bundle all dependencies and the runtime environment.</p><p>When building a distribution bundle via <code>./repo.sh package</code>, you can choose between two main modes:</p><ol><li><strong>Fat Packages</strong>:<ul><li>Contains all dependencies, external Python packages, and asset files embedded inside the folder.</li><li><strong>Pros</strong>: Completely self-contained. Can run in offline/air-gapped environments without downloading external assets.</li><li><strong>Cons</strong>: Massive file size (often several gigabytes).</li></ul></li><li><strong>Thin Packages</strong>:<ul><li>Contains only your custom application configs and custom extensions. All external NVIDIA dependencies and libraries are downloaded dynamically on first run.</li><li><strong>Pros</strong>: Small distribution size, quick to upload/download.</li><li><strong>Cons</strong>: Requires active internet connection during initialization.</li></ul></li></ol><hr><h3 id=wrap-up--next-steps>Wrap Up & Next Steps<a class=heading-anchor href=#wrap-up--next-steps aria-label="Anchor link to Wrap Up &amp;amp; Next Steps">#</a></h3><p>The NVIDIA Omniverse Kit SDK represents a paradigm shift in 3D tool development. By moving away from rigid, monolithic software designs and embracing a modular, extension-based framework, Kit allows developers to assemble tailored OpenUSD tools with speed and precision.</p><p>To take your learning further:</p><ul><li>Check out the <a href=https://docs.omniverse.nvidia.com/kit/docs/kit-app-template/latest/docs/intro.html>Official Kit App Template Guide</a>.</li><li>Browse the source code of the <a href=https://github.com/NVIDIA-Omniverse/kit-app-template>NVIDIA Kit App Template GitHub Repository</a>.</li><li>Experiment by building UI extensions using the rich widgets provided by the <code>omni.ui</code> module.</li></ul><hr><p><em>This post is part of the <a href=/series/omniverse-guides/>Omniverse Guides</a> series. Got questions about building custom USD extensions? Leave a comment below!</em></p></div><aside class=toc-sidebar aria-label="Table of contents"><div class=toc-card><div class=toc-header><span class=toc-title>On this page</span>
+<span class=toc-progress-label id=toc-percent>0% read</span></div><div id=toc-nav><nav id=TableOfContents><ul><li><ul><li><a href=#what-is-the-omniverse-kit-sdk>What is the Omniverse Kit SDK?</a></li><li><a href=#options-for-defining-kit-applications>Options for Defining Kit Applications</a></li><li><a href=#predefined-application-templates>Predefined Application Templates</a></li><li><a href=#step-by-step-adding-a-custom-extension-to-a-kit-app>Step-by-Step: Adding a Custom Extension to a Kit App</a></li><li><a href=#packaging-and-distribution>Packaging and Distribution</a></li><li><a href=#wrap-up--next-steps>Wrap Up & Next Steps</a></li></ul></li></ul></nav></div></div></aside></div><footer class=article-footer><div class=article-tags aria-label="Article tags"><a class=tag-pill href=/tags/omniverse/>#Omniverse</a>
+<a class=tag-pill href=/tags/kit-sdk/>#Kit SDK</a>
+<a class=tag-pill href=/tags/openusd/>#OpenUSD</a>
+<a class=tag-pill href=/tags/extensions/>#Extensions</a>
+<a class=tag-pill href=/tags/3d-development/>#3D Development</a></div><nav class=article-pager aria-label="Adjacent articles"><a class="pager-card pager-prev" href=/posts/thebulletin-ai/><span class=pager-dir>&larr; Previous</span>
+<span class=pager-title>Building TheBulletin AI: An Autonomous, Bias-Aware News Aggregator</span>
+</a><a class="pager-card pager-next" href=/posts/mixed-precision-training/><span class=pager-dir>Next &rarr;</span>
+<span class=pager-title>Demystifying Mixed Precision Training: Speeding Up Deep Learning with FP16 and BF16</span></a></nav><aside class=author-card aria-label="About the author"><img class=author-avatar src=/avatar.jpg alt="Pranav Buradkar" width=64 height=64 loading=lazy decoding=async><div class=author-info><div class=author-name>Pranav Buradkar</div><p class=author-bio>AI/ML systems engineer & researcher exploring LLM optimization, computer vision, robotics, and OpenUSD 3D engineering.</p><div class=author-links><a href=https://github.com/pranavburadkar target=_blank rel="noopener noreferrer">GitHub &#8599;</a><a href=https://www.youtube.com/@omniverselab target=_blank rel="noopener noreferrer">YouTube &#8599;</a><a href=https://linkedin.com/in/pranavburadkar target=_blank rel="noopener noreferrer">LinkedIn &#8599;</a>
+<a href=/about/>About &rarr;</a></div></div></aside></footer></article></main><footer class=site-footer><div class=container><div class=footer-grid><div class=footer-brand><a class=site-brand href=/><span class=brand-mark aria-hidden=true><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 20.5 7.25 20.5 16.75 12 21.5 3.5 16.75 3.5 7.25 12 2.5"/><line x1="12" y1="2.5" x2="12" y2="12"/><line x1="20.5" y1="7.25" x2="12" y2="12"/><line x1="3.5" y1="7.25" x2="12" y2="12"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+</span><span class=brand-name>Pranav Buradkar</span>
+<span class=brand-tag>~/lab</span></a><p class=footer-tagline>Precision engineering notes on AI/ML architectures, LLM optimization, computer vision, robotics, and OpenUSD 3D systems.</p><div><span class=status-pill><span class=status-dot aria-hidden=true></span>
+<span>ONLINE // TENSOR LAB</span></span></div></div><div class=footer-col><h2 class=footer-heading>Explore</h2><ul class=footer-links><li><a href=/posts/>Posts</a></li><li><a href=/series/>Series & Tracks</a></li><li><a href=/projects/>Shipped Projects</a></li><li><a href=/tags/>Tags Index</a></li><li><a href=/search/>Search</a></li></ul></div><div class=footer-col><h2 class=footer-heading>Lab & Feeds</h2><ul class=footer-links><li><a href=/now/>Now</a></li><li><a href=/uses/>Uses & Rig</a></li><li><a href=/about/>About</a></li><li><a href=/contact/>Contact</a></li><li><a href=/index.xml>RSS Feed</a></li></ul></div><div class=footer-col><h2 class=footer-heading>Shortcuts</h2><ul class=footer-shortcuts><li><span>Command Palette</span>
+<span><kbd class=kbd>⌘K</kbd></span></li><li><span>Toggle Theme</span>
+<span><kbd class=kbd>T</kbd></span></li><li><span>Go Home</span>
+<span><kbd class=kbd>G</kbd> <kbd class=kbd>H</kbd></span></li><li><span>Go to Posts</span>
+<span><kbd class=kbd>G</kbd> <kbd class=kbd>P</kbd></span></li><li><span>Go to Series</span>
+<span><kbd class=kbd>G</kbd> <kbd class=kbd>S</kbd></span></li></ul></div></div><div class=footer-bottom><p>&copy; 2026 Pranav Buradkar &#183; Built with Hugo & Tensor Lab.</p><div class=footer-socials><a class=social-link href=https://github.com/pranavburadkar aria-label=GitHub title=GitHub target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37.0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44.0 0020 4.77 5.07 5.07.0 0019.91 1S18.73.65 16 2.48a13.38 13.38.0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07.0 005 4.77 5.44 5.44.0 003.5 8.55c0 5.42 3.3 6.61 6.44 7A3.37 3.37.0 009 18.13V22"/></svg></a><a class=social-link href=https://www.youtube.com/@omniverselab aria-label=YouTube title=YouTube target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78.0 00-1.94-2C18.88 4 12 4 12 4s-6.88.0-8.6.46a2.78 2.78.0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78.0 003.4 19c1.72.46 8.6.46 8.6.46s6.88.0 8.6-.46a2.78 2.78.0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a><a class=social-link href=https://linkedin.com/in/pranavburadkar aria-label=LinkedIn title=LinkedIn target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a></div></div></div></footer><dialog id=command-palette class=cmd-dialog closedby=any aria-labelledby=cmd-title><h2 id=cmd-title class=sr-only>Command Palette</h2><div class=cmd-header><search class=cmd-search-wrap><svg class="cmd-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.35" y2="16.35"/></svg>
+<input id=cmd-input class=cmd-input type=search role=combobox aria-expanded=true aria-controls=cmd-results aria-autocomplete=list placeholder="Search posts, projects, or commands..." autocomplete=off spellcheck=false autofocus aria-label="Search site or run command">
+</search><button type=button class=cmd-close data-cmd-close aria-label="Close command palette">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class=cmd-body><ul id=cmd-results class=cmd-results role=listbox aria-label="Search results and quick commands"></ul></div><div class=cmd-footer><div class=cmd-hints><span class=cmd-hint><kbd class=kbd>↑</kbd><kbd class=kbd>↓</kbd> move</span>
+<span class=cmd-hint><kbd class=kbd>↵</kbd> select</span>
+<span class=cmd-hint><kbd class=kbd>Esc</kbd> close</span></div><span>tensor-lab</span></div></dialog><script defer src=/js/theme.min.fd238541393b647f47c98d2ff1ee17fb7f403401c4484e1b74b7fd3f62d0f285.js integrity="sha256-/SOFQTk7ZH9HyY0v8e4X+39ANAHESE4bdLf9P2LQ8oU=" crossorigin=anonymous></script><script defer src=/js/command-palette.min.0d32fbd421a455b5c19afc031ef64effcd4e974b7cd7342e37d8a692a56c9537.js integrity="sha256-DTL71CGkVbXBmvwDHvZO/81Ol0t81zQuN9imkqVslTc=" crossorigin=anonymous></script><script defer src=/js/article-ux.min.b7fd889185d3749605958aee179308ff08d79598901f5d82caf1d5c4e18152e0.js integrity="sha256-t/2IkYXTdJYFlYruF5MI/wjXlZiQH12CyvHVxOGBUuA=" crossorigin=anonymous></script></body></html>

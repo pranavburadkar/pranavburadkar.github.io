@@ -1,445 +1,88 @@
-<!DOCTYPE html>
-<html lang="en" dir="auto" data-theme="auto">
-
-<head><meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<meta name="robots" content="index, follow">
-<title>Deep Learning Fundamentals: Attention Mechanisms and Vision Transformers | Pranav Buradkar</title>
-<meta name="keywords" content="AI, Deep Learning, Transformers, Computer Vision">
-<meta name="description" content="Breaking down the mechanics of Self-Attention and understanding how the Transformer architecture leaped from Natural Language Processing to dominating Computer Vision with ViTs.">
-<meta name="author" content="Pranav Buradkar">
-<link rel="canonical" href="https://pranavburadkar.github.io/posts/deep-learning-fundamentals-attention-vit/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.01de0cf7a606abfce8ed6089ab89e1538996376aac8ff05d3c7d2340f377b07c.css" integrity="sha256-Ad4M96YGq/zo7WCJq4nhU4mWN2qsj/BdPH0jQPN3sHw=" rel="preload stylesheet" as="style">
-<link rel="icon" href="https://pranavburadkar.github.io/favicon.ico">
-<link rel="icon" type="image/png" sizes="16x16" href="https://pranavburadkar.github.io/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="https://pranavburadkar.github.io/favicon-32x32.png">
-<link rel="apple-touch-icon" href="https://pranavburadkar.github.io/apple-touch-icon.png">
-<link rel="mask-icon" href="https://pranavburadkar.github.io/safari-pinned-tab.svg">
-<meta name="theme-color" content="#2e2e33">
-<meta name="msapplication-TileColor" content="#2e2e33">
-<link rel="alternate" hreflang="en" href="https://pranavburadkar.github.io/posts/deep-learning-fundamentals-attention-vit/">
-<noscript>
-    <style>
-        #theme-toggle,
-        .top-link {
-            display: none;
-        }
-
-    </style>
-    <style>
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --theme: rgb(29, 30, 32);
-                --entry: rgb(46, 46, 51);
-                --primary: rgb(218, 218, 219);
-                --secondary: rgb(155, 156, 157);
-                --tertiary: rgb(65, 66, 68);
-                --content: rgb(196, 196, 197);
-                --code-block-bg: rgb(46, 46, 51);
-                --code-bg: rgb(55, 56, 62);
-                --border: rgb(51, 51, 51);
-                color-scheme: dark;
-            }
-
-            .list {
-                background: var(--theme);
-            }
-
-            .toc {
-                background: var(--entry);
-            }
-        }
-
-        @media (prefers-color-scheme: light) {
-            .list::-webkit-scrollbar-thumb {
-                border-color: var(--code-bg);
-            }
-        }
-
-    </style>
-</noscript>
-<script>
-    if (localStorage.getItem("pref-theme") === "dark") {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else if (localStorage.getItem("pref-theme") === "light") {
-       document.querySelector("html").dataset.theme = 'light';
-    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.querySelector("html").dataset.theme = 'dark';
-    } else {
-        document.querySelector("html").dataset.theme = 'light';
-    }
-
-</script><script type="module">
-  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs';
-  mermaid.initialize({ startOnLoad: true, theme: 'default' });
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const mermaidBlocks = document.querySelectorAll('.language-mermaid');
-    mermaidBlocks.forEach((block, index) => {
-      
-      const div = document.createElement('div');
-      div.className = 'mermaid';
-      div.textContent = block.textContent;
-      
-      
-      const pre = block.parentNode;
-      pre.parentNode.replaceChild(div, pre);
-    });
-    
-    mermaid.run();
-  });
-</script>
-<meta property="og:url" content="https://pranavburadkar.github.io/posts/deep-learning-fundamentals-attention-vit/">
-  <meta property="og:site_name" content="Pranav Buradkar">
-  <meta property="og:title" content="Deep Learning Fundamentals: Attention Mechanisms and Vision Transformers">
-  <meta property="og:description" content="Breaking down the mechanics of Self-Attention and understanding how the Transformer architecture leaped from Natural Language Processing to dominating Computer Vision with ViTs.">
-  <meta property="og:locale" content="en-us">
-  <meta property="og:type" content="article">
-    <meta property="article:section" content="posts">
-    <meta property="article:published_time" content="2025-12-15T10:00:00+00:00">
-    <meta property="article:modified_time" content="2025-12-15T10:00:00+00:00">
-    <meta property="article:tag" content="AI">
-    <meta property="article:tag" content="Deep Learning">
-    <meta property="article:tag" content="Transformers">
-    <meta property="article:tag" content="Computer Vision">
-      <meta property="og:see_also" content="https://pranavburadkar.github.io/posts/mixed-precision-training/">
-      <meta property="og:see_also" content="https://pranavburadkar.github.io/posts/understanding-llm-optimization/">
-      <meta property="og:see_also" content="https://pranavburadkar.github.io/posts/fine-tune-llama-3-lora/">
-      <meta property="og:see_also" content="https://pranavburadkar.github.io/posts/understanding-lora-fine-tuning/">
-      <meta property="og:see_also" content="https://pranavburadkar.github.io/posts/simple-guide-to-vae/">
-      <meta property="og:see_also" content="https://pranavburadkar.github.io/posts/beginners-guide-to-llm-quantization/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Deep Learning Fundamentals: Attention Mechanisms and Vision Transformers">
-<meta name="twitter:description" content="Breaking down the mechanics of Self-Attention and understanding how the Transformer architecture leaped from Natural Language Processing to dominating Computer Vision with ViTs.">
-
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position":  1 ,
-      "name": "Posts",
-      "item": "https://pranavburadkar.github.io/posts/"
-    }, 
-    {
-      "@type": "ListItem",
-      "position":  2 ,
-      "name": "Deep Learning Fundamentals: Attention Mechanisms and Vision Transformers",
-      "item": "https://pranavburadkar.github.io/posts/deep-learning-fundamentals-attention-vit/"
-    }
-  ]
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "Deep Learning Fundamentals: Attention Mechanisms and Vision Transformers",
-  "name": "Deep Learning Fundamentals: Attention Mechanisms and Vision Transformers",
-  "description": "Breaking down the mechanics of Self-Attention and understanding how the Transformer architecture leaped from Natural Language Processing to dominating Computer Vision with ViTs.",
-  "keywords": [
-    "AI", "Deep Learning", "Transformers", "Computer Vision"
-  ],
-  "articleBody": "If you’ve been following the AI space over the last several years, you already know that Transformers run the world. They are the “T” in GPT, the engine beneath massive language models, and increasingly, the state-of-the-art architecture for analyzing images and video.\nBut how does this architecture actually work? And how did a model originally designed to translate text end up dethroning Convolutional Neural Networks (CNNs) in computer vision?\nToday, we’re diving into the core of the Transformer—Self-Attention—and exploring how it was adapted to see the world via Vision Transformers (ViT).\nPart 1: Demystifying Self-Attention Before 2017, generating text largely relied on Recurrent Neural Networks (RNNs) and LSTMs. These processed text sequentially, word by word. The longer the sentence, the harder it was for the network to “remember” the beginning of the sentence by the time it reached the end.\nThe paper “Attention Is All You Need” threw out sequential processing entirely. Instead, it allowed the model to look at every word in a sentence simultaneously and determine which words were most highly related to each other, regardless of their distance. This is called Self-Attention.\nThe Library Analogy: Query, Key, and Value (Q, K, V) Self-Attention computes context using three vectors for every word: a Query ($Q$), a Key ($K$), and a Value ($V$).\nImagine you are at a library:\nQuery ($Q$): This is what you are looking for (e.g., “A book about neural networks”). Key ($K$): This is the title/tags on the spine of every book on the shelf (e.g., “Deep Learning Basics”). Value ($V$): This is the actual text inside the book. When a word (like “bank”) is processed, the model uses the Query of “bank” and compares it via a dot-product to the Keys of every other word in the sentence (like “river”, “water”, or “money”, “finance”). If the sentence is “I sat by the river bank,” the Keys for “river” and “water” will have a high similarity score with the Query for “bank”, heavily weighting their Values. This tells the model that in this context, “bank” means the side of a river, not a financial institution.\ngraph TD Input[Input Token / Word] --\u003e Q[Query Vector] Input --\u003e K[Key Vector] Input --\u003e V[Value Vector] Q --\u003e Dot[Dot Product: Q \u0026 K] K --\u003e Dot Dot --\u003e Scale[Scale \u0026 Softmax] Scale --\u003e|Attention Weights| Mult[Multiply with Values] V --\u003e Mult Mult --\u003e Output[Contextualized Output Token] style Input fill:#f9f,stroke:#333,stroke-width:2px style Output fill:#bfb,stroke:#333,stroke-width:2px Because this mechanism is purely matrix multiplication, it can be massively parallelized across GPUs, escaping the sequential bottleneck of old architectures!\nPart 2: Vision Transformers (ViT) Explained For years, Convolutional Neural Networks (CNNs) were the undisputed kings of Computer Vision. They work by sliding small grids (filters) over an image, gradually building up an understanding of edges, textures, and eventually complex shapes like faces.\nBut in 2020, researchers at Google Brain asked a radical question: What if we just treat an image exactly like a sentence?\nThus, the Vision Transformer (ViT) was born.\nHow ViT Works: Patches are the New Words A Transformer encoder expects a sequence of 1D tokens (like words). But an image is a 2D grid of pixels. To bridge this gap, ViT chops the image into a grid of non-overlapping patches—typically 16x16 pixels each.\nPatchify: The image is cut into distinct squares. Linear Embedding: Each patch is mathematically flattened into a 1D vector. Now, each patch acts exactly like a “word” in an NLP problem. Positional Encoding: Because Transformers process everything at once, they have no concept of space. The model needs to be told where each patch came from (e.g., “This patch is the top-left corner”). We add positional data to the vectors. Transformer Encoder: The sequence of patches is pushed through standard Self-Attention layers. The patches look at each other to construct a global understanding of the image. graph LR Img[Input Image] --\u003e Patches[Split into 16x16 Patches] Patches --\u003e Flatten[Flatten to 1D Vectors] Flatten --\u003e Pos[Add Positional Embeddings] Pos --\u003e Transform[Transformer EncoderSelf-Attention] Transform --\u003e ClassHead[Classification Head] ClassHead --\u003e Dog[Prediction: 'Dog'] style Img fill:#fcf6bd,stroke:#333 style Patches fill:#a2d2ff,stroke:#333 style Transform fill:#ffafcc,stroke:#333 Why ViTs are Taking Over CNNs have a strong inductive bias—they are explicitly designed to look for local pixel relationships (edges close to each other). This makes them great for training on smaller datasets.\nTransformers have almost no inductive bias. They don’t know that pixels next to each other are related. However, this lack of bias means that if you feed them massive amounts of data, they actually learn better, more complex global relationships than CNNs ever could.\nWhen trained on datasets with hundreds of millions of images, ViTs outperform state-of-the-art CNNs, requiring fewer computational resources to train at that massive scale.\nSummary The Transformer’s ability to contextualize everything everywhere all at once—first words in a paragraph, now patches in an image—has unified deep learning in a way few saw coming. Whether we are chatting with an LLM or generating art, under the hood, it’s all just Queries, Keys, and Values doing the heavy lifting.\n",
-  "wordCount" : "832",
-  "inLanguage": "en",
-  "datePublished": "2025-12-15T10:00:00Z",
-  "dateModified": "2025-12-15T10:00:00Z",
-  "author":{
-    "@type": "Person",
-    "name": "Pranav Buradkar"
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://pranavburadkar.github.io/posts/deep-learning-fundamentals-attention-vit/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "Pranav Buradkar",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "https://pranavburadkar.github.io/favicon.ico"
-    }
-  }
-}
-</script>
-</head>
-<body id="top">
-    <header class="header">
-    <nav class="nav">
-        <div class="logo">
-            <a href="https://pranavburadkar.github.io/" accesskey="h" title="Pranav Buradkar (Alt + H)">Pranav Buradkar</a>
-            <div class="logo-switches">
-                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
-                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <ul id="menu">
-            <li>
-                <a href="https://pranavburadkar.github.io/posts/" title="Posts">
-                    <span>Posts</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://pranavburadkar.github.io/projects/" title="Projects">
-                    <span>Projects</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://pranavburadkar.github.io/search/" title="Search (Alt &#43; /)" accesskey=/>
-                    <span>Search</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://pranavburadkar.github.io/tags/" title="Tags">
-                    <span>Tags</span>
-                </a>
-            </li>
-            <li>
-                <a href="https://pranavburadkar.github.io/about/" title="About">
-                    <span>About</span>
-                </a>
-            </li>
-        </ul>
-    </nav>
-</header>
-<main class="main">
-
-<article class="post-single">
-  <header class="post-header">
-    
-    <h1 class="post-title entry-hint-parent">
-      Deep Learning Fundamentals: Attention Mechanisms and Vision Transformers
-    </h1>
-    <div class="post-meta"><span title='2025-12-15 10:00:00 +0000 +0000'>December 15, 2025</span>&nbsp;·&nbsp;<span>4 min</span>&nbsp;·&nbsp;<span>Pranav Buradkar</span>
-
-</div>
-  </header> 
-  <div class="post-content"><p>If you&rsquo;ve been following the AI space over the last several years, you already know that <strong>Transformers</strong> run the world. They are the &ldquo;T&rdquo; in GPT, the engine beneath massive language models, and increasingly, the state-of-the-art architecture for analyzing images and video.</p>
-<p>But how does this architecture actually work? And how did a model originally designed to translate text end up dethroning Convolutional Neural Networks (CNNs) in computer vision?</p>
-<p>Today, we&rsquo;re diving into the core of the Transformer—<strong>Self-Attention</strong>—and exploring how it was adapted to see the world via <strong>Vision Transformers (ViT)</strong>.</p>
-<hr>
-<h2 id="part-1-demystifying-self-attention">Part 1: Demystifying Self-Attention<a hidden class="anchor" aria-hidden="true" href="#part-1-demystifying-self-attention">#</a></h2>
-<p>Before 2017, generating text largely relied on Recurrent Neural Networks (RNNs) and LSTMs. These processed text sequentially, word by word. The longer the sentence, the harder it was for the network to &ldquo;remember&rdquo; the beginning of the sentence by the time it reached the end.</p>
-<p>The paper <em>&ldquo;Attention Is All You Need&rdquo;</em> threw out sequential processing entirely. Instead, it allowed the model to look at <strong>every word in a sentence simultaneously</strong> and determine which words were most highly related to each other, regardless of their distance. This is called <strong>Self-Attention</strong>.</p>
-<h3 id="the-library-analogy-query-key-and-value-q-k-v">The Library Analogy: Query, Key, and Value (Q, K, V)<a hidden class="anchor" aria-hidden="true" href="#the-library-analogy-query-key-and-value-q-k-v">#</a></h3>
-<p>Self-Attention computes context using three vectors for every word: a <strong>Query</strong> ($Q$), a <strong>Key</strong> ($K$), and a <strong>Value</strong> ($V$).</p>
-<p>Imagine you are at a library:</p>
-<ol>
-<li><strong>Query ($Q$):</strong> This is what you are looking for (e.g., &ldquo;A book about neural networks&rdquo;).</li>
-<li><strong>Key ($K$):</strong> This is the title/tags on the spine of every book on the shelf (e.g., &ldquo;Deep Learning Basics&rdquo;).</li>
-<li><strong>Value ($V$):</strong> This is the actual text inside the book.</li>
-</ol>
-<p>When a word (like &ldquo;bank&rdquo;) is processed, the model uses the <strong>Query</strong> of &ldquo;bank&rdquo; and compares it via a dot-product to the <strong>Keys</strong> of every other word in the sentence (like &ldquo;river&rdquo;, &ldquo;water&rdquo;, or &ldquo;money&rdquo;, &ldquo;finance&rdquo;). If the sentence is &ldquo;I sat by the river bank,&rdquo; the Keys for &ldquo;river&rdquo; and &ldquo;water&rdquo; will have a high similarity score with the Query for &ldquo;bank&rdquo;, heavily weighting their <strong>Values</strong>. This tells the model that in this context, &ldquo;bank&rdquo; means the side of a river, not a financial institution.</p>
-<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">graph TD
-    Input[Input Token / Word] --&gt; Q[Query Vector]
-    Input --&gt; K[Key Vector]
-    Input --&gt; V[Value Vector]
-    
-    Q --&gt; Dot[Dot Product: Q &amp; K]
-    K --&gt; Dot
-    
-    Dot --&gt; Scale[Scale &amp; Softmax]
-    
-    Scale --&gt;|Attention Weights| Mult[Multiply with Values]
-    V --&gt; Mult
-    
-    Mult --&gt; Output[Contextualized Output Token]
-    
-    style Input fill:#f9f,stroke:#333,stroke-width:2px
-    style Output fill:#bfb,stroke:#333,stroke-width:2px
-</code></pre><p>Because this mechanism is purely matrix multiplication, it can be massively parallelized across GPUs, escaping the sequential bottleneck of old architectures!</p>
-<hr>
-<h2 id="part-2-vision-transformers-vit-explained">Part 2: Vision Transformers (ViT) Explained<a hidden class="anchor" aria-hidden="true" href="#part-2-vision-transformers-vit-explained">#</a></h2>
-<p>For years, Convolutional Neural Networks (CNNs) were the undisputed kings of Computer Vision. They work by sliding small grids (filters) over an image, gradually building up an understanding of edges, textures, and eventually complex shapes like faces.</p>
-<p>But in 2020, researchers at Google Brain asked a radical question: <em>What if we just treat an image exactly like a sentence?</em></p>
-<p>Thus, the <strong>Vision Transformer (ViT)</strong> was born.</p>
-<h3 id="how-vit-works-patches-are-the-new-words">How ViT Works: Patches are the New Words<a hidden class="anchor" aria-hidden="true" href="#how-vit-works-patches-are-the-new-words">#</a></h3>
-<p>A Transformer encoder expects a sequence of 1D tokens (like words). But an image is a 2D grid of pixels. To bridge this gap, ViT chops the image into a grid of non-overlapping patches—typically 16x16 pixels each.</p>
-<ol>
-<li><strong>Patchify:</strong> The image is cut into distinct squares.</li>
-<li><strong>Linear Embedding:</strong> Each patch is mathematically flattened into a 1D vector. Now, each patch acts exactly like a &ldquo;word&rdquo; in an NLP problem.</li>
-<li><strong>Positional Encoding:</strong> Because Transformers process everything at once, they have no concept of space. The model needs to be told <em>where</em> each patch came from (e.g., &ldquo;This patch is the top-left corner&rdquo;). We add positional data to the vectors.</li>
-<li><strong>Transformer Encoder:</strong> The sequence of patches is pushed through standard Self-Attention layers. The patches look at each other to construct a global understanding of the image.</li>
-</ol>
-<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">graph LR
-    Img[Input Image] --&gt; Patches[Split into 16x16 Patches]
-    Patches --&gt; Flatten[Flatten to 1D Vectors]
-    Flatten --&gt; Pos[Add Positional Embeddings]
-    
-    Pos --&gt; Transform[Transformer Encoder&lt;br/&gt;Self-Attention]
-    
-    Transform --&gt; ClassHead[Classification Head]
-    ClassHead --&gt; Dog[Prediction: &#39;Dog&#39;]
-    
-    style Img fill:#fcf6bd,stroke:#333
-    style Patches fill:#a2d2ff,stroke:#333
-    style Transform fill:#ffafcc,stroke:#333
-</code></pre><h3 id="why-vits-are-taking-over">Why ViTs are Taking Over<a hidden class="anchor" aria-hidden="true" href="#why-vits-are-taking-over">#</a></h3>
-<p>CNNs have a strong <strong>inductive bias</strong>—they are explicitly designed to look for local pixel relationships (edges close to each other). This makes them great for training on smaller datasets.</p>
-<p>Transformers have almost <em>no</em> inductive bias. They don&rsquo;t know that pixels next to each other are related. However, this lack of bias means that if you feed them <strong>massive amounts of data</strong>, they actually learn better, more complex global relationships than CNNs ever could.</p>
-<p>When trained on datasets with hundreds of millions of images, ViTs outperform state-of-the-art CNNs, requiring fewer computational resources to train at that massive scale.</p>
-<h2 id="summary">Summary<a hidden class="anchor" aria-hidden="true" href="#summary">#</a></h2>
-<p>The Transformer&rsquo;s ability to contextualize everything everywhere all at once—first words in a paragraph, now patches in an image—has unified deep learning in a way few saw coming. Whether we are chatting with an LLM or generating art, under the hood, it&rsquo;s all just Queries, Keys, and Values doing the heavy lifting.</p>
-
-
-  </div>
-
-  <footer class="post-footer">
-    <ul class="post-tags">
-      <li><a href="https://pranavburadkar.github.io/tags/ai/">AI</a></li>
-      <li><a href="https://pranavburadkar.github.io/tags/deep-learning/">Deep Learning</a></li>
-      <li><a href="https://pranavburadkar.github.io/tags/transformers/">Transformers</a></li>
-      <li><a href="https://pranavburadkar.github.io/tags/computer-vision/">Computer Vision</a></li>
-    </ul>
-  </footer>
-</article>
-    </main>
-    
-<footer class="footer">
-        <span>&copy; 2026 <a href="https://pranavburadkar.github.io/">Pranav Buradkar</a></span> · 
-
-    <span>
-        Powered by
-        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
-        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
-    </span>
-</footer>
-<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
-        <path d="M12 6H0l6-6z" />
-    </svg>
-</a>
-
-<script>
-    let menu = document.getElementById('menu');
-    if (menu) {
-        
-        const scrollPosition = localStorage.getItem("menu-scroll-position");
-        if (scrollPosition) {
-            menu.scrollLeft = parseInt(scrollPosition, 10);
-        }
-        
-        menu.onscroll = function () {
-            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
-        }
-    }
-
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener("click", function (e) {
-            e.preventDefault();
-            var id = this.getAttribute("href").substr(1);
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
-                    behavior: "smooth"
-                });
-            } else {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
-            }
-            if (id === "top") {
-                history.replaceState(null, null, " ");
-            } else {
-                history.pushState(null, null, `#${id}`);
-            }
-        });
-    });
-
-</script>
-<script>
-    var mybutton = document.getElementById("top-link");
-    window.onscroll = function () {
-        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
-            mybutton.style.visibility = "visible";
-            mybutton.style.opacity = "1";
-        } else {
-            mybutton.style.visibility = "hidden";
-            mybutton.style.opacity = "0";
-        }
-    };
-
-</script>
-<script>
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-        const html = document.querySelector("html");
-        if (html.dataset.theme === "dark") {
-            html.dataset.theme = 'light';
-            localStorage.setItem("pref-theme", 'light');
-        } else {
-            html.dataset.theme = 'dark';
-            localStorage.setItem("pref-theme", 'dark');
-        }
-    })
-
-</script>
-<script>
-    document.querySelectorAll('pre > code').forEach((codeblock) => {
-        const container = codeblock.parentNode.parentNode;
-
-        const copybutton = document.createElement('button');
-        copybutton.classList.add('copy-code');
-        copybutton.innerHTML = 'copy';
-
-        function copyingDone() {
-            copybutton.innerHTML = 'copied!';
-            setTimeout(() => {
-                copybutton.innerHTML = 'copy';
-            }, 2000);
-        }
-
-        copybutton.addEventListener('click', (cb) => {
-            if ('clipboard' in navigator) {
-                navigator.clipboard.writeText(codeblock.textContent);
-                copyingDone();
-                return;
-            }
-
-            const range = document.createRange();
-            range.selectNodeContents(codeblock);
-            const selection = window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
-            try {
-                document.execCommand('copy');
-                copyingDone();
-            } catch (e) { };
-            selection.removeRange(range);
-        });
-
-        if (container.classList.contains("highlight")) {
-            container.appendChild(copybutton);
-        } else if (container.parentNode.firstChild == container) {
-            
-        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
-            
-            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
-        } else {
-            
-            codeblock.parentNode.appendChild(copybutton);
-        }
-    });
-</script>
-</body>
-
-</html>
+<!doctype html><html lang=en-US><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=color-scheme content="light dark"><script>try{var s=localStorage.getItem("color-scheme");(s==="light"||s==="dark")&&(document.querySelector('meta[name="color-scheme"]').content=s)}catch{}</script><title>Deep Learning Fundamentals: Attention Mechanisms and Vision Transformers | Pranav Buradkar</title><meta name=description content="Breaking down the mechanics of Self-Attention and understanding how the Transformer architecture leaped from Natural Language Processing to dominating Computer Vision with ViTs."><meta name=author content="Pranav Buradkar"><link rel=canonical href=https://pranavburadkar.github.io/posts/deep-learning-fundamentals-attention-vit/><meta property="og:site_name" content="Pranav Buradkar"><meta property="og:locale" content="en_US"><meta property="og:title" content="Deep Learning Fundamentals: Attention Mechanisms and Vision Transformers"><meta property="og:description" content="Breaking down the mechanics of Self-Attention and understanding how the Transformer architecture leaped from Natural Language Processing to dominating Computer Vision with ViTs."><meta property="og:url" content="https://pranavburadkar.github.io/posts/deep-learning-fundamentals-attention-vit/"><meta property="og:type" content="article"><meta property="og:image" content="https://pranavburadkar.github.io/avatar.jpg"><meta property="article:published_time" content="2025-12-15T10:00:00Z"><meta property="article:modified_time" content="2025-12-15T10:00:00Z"><meta property="article:tag" content="AI"><meta property="article:tag" content="Deep Learning"><meta property="article:tag" content="Transformers"><meta property="article:tag" content="Computer Vision"><meta name=twitter:card content="summary_large_image"><meta name=twitter:title content="Deep Learning Fundamentals: Attention Mechanisms and Vision Transformers"><meta name=twitter:description content="Breaking down the mechanics of Self-Attention and understanding how the Transformer architecture leaped from Natural Language Processing to dominating Computer Vision with ViTs."><meta name=twitter:image content="https://pranavburadkar.github.io/avatar.jpg"><link rel=alternate type=application/rss+xml href=https://pranavburadkar.github.io/index.xml title="Pranav Buradkar RSS Feed"><link rel=icon href=/assets/favicon.ico sizes=any><link rel=icon type=image/png sizes=16x16 href=/assets/favicon-16x16.png><link rel=icon type=image/png sizes=32x32 href=/assets/favicon-32x32.png><link rel=apple-touch-icon sizes=180x180 href=/assets/apple-touch-icon.png><link rel=preconnect href=https://fonts.googleapis.com><link rel=preconnect href=https://fonts.gstatic.com crossorigin><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"><link rel=stylesheet href=/css/tensor-lab.min.aee13359deb7a8eb9c5583281176159cfd7f087cfad7333ccf11314913cbb35d.css integrity="sha256-ruEzWd63qOucVYMoEXYVnP1/CHz61zM8zxExSRPLs10=" crossorigin=anonymous><link rel=stylesheet href=https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css crossorigin=anonymous><script defer src=https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js crossorigin=anonymous></script><script defer src=https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js crossorigin=anonymous onload='typeof renderMathInElement=="function"&&renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:!0},{left:"$",right:"$",display:!1},{left:"\\(",right:"\\)",display:!1},{left:"\\[",right:"\\]",display:!0}],ignoredTags:["script","noscript","style","textarea","pre","code"],throwOnError:!1})'></script></head><body class="is-single section-posts"><a class=skip-link href=#main-content>Skip to content</a><div id=reading-progress class=reading-progress aria-hidden=true></div><header class=site-header><div class="container header-inner"><a class=site-brand href=/><span class=brand-mark aria-hidden=true><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 20.5 7.25 20.5 16.75 12 21.5 3.5 16.75 3.5 7.25 12 2.5"/><line x1="12" y1="2.5" x2="12" y2="12"/><line x1="20.5" y1="7.25" x2="12" y2="12"/><line x1="3.5" y1="7.25" x2="12" y2="12"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+</span><span class=brand-name>Pranav Buradkar</span>
+<span class=brand-tag>~/lab</span></a><nav class=site-nav aria-label=Primary><ul class=nav-list><li><a class="nav-link is-active" href=/posts/ aria-current=page>Posts</a></li><li><a class=nav-link href=/series/>Series</a></li><li><a class=nav-link href=/projects/>Projects</a></li><li><a class=nav-link href=/now/>Now</a></li><li><a class=nav-link href=/uses/>Uses</a></li><li><a class=nav-link href=/about/>About</a></li></ul></nav><div class=header-actions><button type=button class=cmd-trigger id=cmd-open-btn data-open-cmd aria-label="Open command palette">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.35" y2="16.35"/></svg>
+<span class=cmd-trigger-label>Search</span>
+<kbd class=kbd>⌘K</kbd>
+</button>
+<button type=button class="icon-btn theme-toggle" id=theme-toggle>
+<span class="theme-state-dark theme-icon-to-dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<span class=sr-only>Switch to dark theme</span>
+</span><span class="theme-state-light theme-icon-to-light"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"/></svg>
+<span class=sr-only>Switch to light theme</span>
+</span></button>
+<button type=button class="icon-btn mobile-menu-btn" id=mobile-menu-btn aria-expanded=false aria-controls=mobile-drawer aria-label="Toggle navigation menu">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button></div></div></header><dialog id=mobile-drawer class=mobile-drawer closedby=any aria-labelledby=mobile-drawer-title><div class=mobile-drawer-header><h2 id=mobile-drawer-title class=mobile-drawer-title>Navigation // ~/lab</h2><button type=button class="icon-btn mobile-drawer-close" data-drawer-close aria-label="Close navigation menu">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><nav class=mobile-drawer-nav aria-label="Mobile navigation"><ul class=mobile-drawer-list><li><a class=mobile-drawer-link href=/><span>Home</span>
+<span class="mono muted" aria-hidden=true>~/</span></a></li><li><a class=mobile-drawer-link href=/posts/ aria-current=page><span>Posts</span>
+<span class="mono muted" aria-hidden=true>&rarr;</span></a></li><li><a class=mobile-drawer-link href=/series/><span>Series</span>
+<span class="mono muted" aria-hidden=true>&rarr;</span></a></li><li><a class=mobile-drawer-link href=/projects/><span>Projects</span>
+<span class="mono muted" aria-hidden=true>&rarr;</span></a></li><li><a class=mobile-drawer-link href=/now/><span>Now</span>
+<span class="mono muted" aria-hidden=true>&rarr;</span></a></li><li><a class=mobile-drawer-link href=/uses/><span>Uses</span>
+<span class="mono muted" aria-hidden=true>&rarr;</span></a></li><li><a class=mobile-drawer-link href=/about/><span>About</span>
+<span class="mono muted" aria-hidden=true>&rarr;</span></a></li><li><a class=mobile-drawer-link href=/tags/><span>Tags</span>
+<span class="mono muted" aria-hidden=true>#</span></a></li><li><a class=mobile-drawer-link href=/search/><span>Search</span>
+<span class="mono muted" aria-hidden=true>/</span></a></li></ul></nav><div class=mobile-drawer-footer><div class=hero-socials><a class=social-link href=https://github.com/pranavburadkar aria-label=GitHub title=GitHub target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37.0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44.0 0020 4.77 5.07 5.07.0 0019.91 1S18.73.65 16 2.48a13.38 13.38.0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07.0 005 4.77 5.44 5.44.0 003.5 8.55c0 5.42 3.3 6.61 6.44 7A3.37 3.37.0 009 18.13V22"/></svg></a><a class=social-link href=https://www.youtube.com/@omniverselab aria-label=YouTube title=YouTube target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78.0 00-1.94-2C18.88 4 12 4 12 4s-6.88.0-8.6.46a2.78 2.78.0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78.0 003.4 19c1.72.46 8.6.46 8.6.46s6.88.0 8.6-.46a2.78 2.78.0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a><a class=social-link href=https://linkedin.com/in/pranavburadkar aria-label=LinkedIn title=LinkedIn target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a></div></div></dialog><main id=main-content tabindex=-1><article class="article-page container"><header class=article-header><nav class=article-breadcrumbs aria-label=Breadcrumb><a href=/>Home</a>
+<span aria-hidden=true>/</span>
+<a href=/posts/>Posts</a><span aria-hidden=true>/</span>
+<a href=/series/ai-guides/>AI Guides</a></nav><div class=article-meta-top><a class=badge-category href=/categories/technology/>Technology</a><a class=badge-series href=/series/ai-guides/>AI Guides</a></div><h1 class=article-title>Deep Learning Fundamentals: Attention Mechanisms and Vision Transformers</h1><p class=article-summary>Breaking down the mechanics of Self-Attention and understanding how the Transformer architecture leaped from Natural Language Processing to dominating Computer Vision with ViTs.</p><div class=article-meta-bar><div class=article-meta-items><a class=article-author-mini href=/about/><img src=/avatar.jpg alt="Pranav Buradkar" width=28 height=28 decoding=async>
+<span>Pranav Buradkar</span>
+</a><span class=article-meta-item><time datetime=2025-12-15>Dec 15, 2025</time>
+</span><span class=article-meta-item>&#183; 4 min read</span>
+<span class=article-meta-item>&#183; 832 words</span></div><button type=button class=copy-link-btn data-copy-url=https://pranavburadkar.github.io/posts/deep-learning-fundamentals-attention-vit/ aria-label="Copy article link">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+<span class=copy-url-label>Copy link</span></button></div></header><details class=series-box><summary class=series-box-summary><span class=series-box-label><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+<span>Series: <strong>AI Guides</strong></span>
+</span><span class=series-box-progress><span>Part 4 of 8</span>
+<svg class="series-chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></summary><div class=series-box-body><ol class=series-box-list><li class=series-box-item><span class=series-step>01</span>
+<a class=series-item-link href=/posts/simple-guide-to-gans/>A Simple Guide to GANs</a></li><li class=series-box-item><span class=series-step>02</span>
+<a class=series-item-link href=/posts/beginners-guide-to-llm-quantization/>A Beginner's Guide to LLM Quantization: GGUF, GPTQ, and AWQ</a></li><li class=series-box-item><span class=series-step>03</span>
+<a class=series-item-link href=/posts/simple-guide-to-vae/>A Simple Guide to Variational Autoencoders (VAEs)</a></li><li class="series-box-item is-current"><span class=series-step>04</span>
+<span class=series-item-title aria-current=page>Deep Learning Fundamentals: Attention Mechanisms and Vision Transformers <span class=series-current-pill>Reading</span></span></li><li class=series-box-item><span class=series-step>05</span>
+<a class=series-item-link href=/posts/understanding-lora-fine-tuning/>A Simple Guide to LoRA (Low-Rank Adaptation)</a></li><li class=series-box-item><span class=series-step>06</span>
+<a class=series-item-link href=/posts/fine-tune-llama-3-lora/>How to Fine-Tune Llama 3 on Your Own Data: A Practical Guide</a></li><li class=series-box-item><span class=series-step>07</span>
+<a class=series-item-link href=/posts/understanding-llm-optimization/>A Simple Guide to LLM Serving: Quantization, KV Caching, and Continuous Batching</a></li><li class=series-box-item><span class=series-step>08</span>
+<a class=series-item-link href=/posts/mixed-precision-training/>Demystifying Mixed Precision Training: Speeding Up Deep Learning with FP16 and BF16</a></li></ol><div class=series-box-footer><div class=series-nav-links><a class=series-nav-btn href=/posts/simple-guide-to-vae/>&larr; Prev in series</a>
+<a class=series-nav-btn href=/posts/understanding-lora-fine-tuning/>Next in series &rarr;</a></div><a class=series-track-link href=/series/ai-guides/>Full track &rarr;</a></div></div></details><details class=toc-mobile><summary class=toc-mobile-summary><span class=toc-mobile-label>On this page</span>
+<svg class="toc-chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary><div class=toc-mobile-body><nav id=TableOfContentsMobile><ul><li><a href=#part-1-demystifying-self-attention>Part 1: Demystifying Self-Attention</a><ul><li><a href=#the-library-analogy-query-key-and-value-q-k-v>The Library Analogy: Query, Key, and Value (Q, K, V)</a></li></ul></li><li><a href=#part-2-vision-transformers-vit-explained>Part 2: Vision Transformers (ViT) Explained</a><ul><li><a href=#how-vit-works-patches-are-the-new-words>How ViT Works: Patches are the New Words</a></li><li><a href=#why-vits-are-taking-over>Why ViTs are Taking Over</a></li></ul></li><li><a href=#summary>Summary</a></li></ul></nav></div></details><div class=article-layout><div class="article-main prose"><p>If you&rsquo;ve been following the AI space over the last several years, you already know that <strong>Transformers</strong> run the world. They are the &ldquo;T&rdquo; in GPT, the engine beneath massive language models, and increasingly, the state-of-the-art architecture for analyzing images and video.</p><p>But how does this architecture actually work? And how did a model originally designed to translate text end up dethroning Convolutional Neural Networks (CNNs) in computer vision?</p><p>Today, we&rsquo;re diving into the core of the Transformer—<strong>Self-Attention</strong>—and exploring how it was adapted to see the world via <strong>Vision Transformers (ViT)</strong>.</p><hr><h2 id=part-1-demystifying-self-attention>Part 1: Demystifying Self-Attention<a class=heading-anchor href=#part-1-demystifying-self-attention aria-label="Anchor link to Part 1: Demystifying Self-Attention">#</a></h2><p>Before 2017, generating text largely relied on Recurrent Neural Networks (RNNs) and LSTMs. These processed text sequentially, word by word. The longer the sentence, the harder it was for the network to &ldquo;remember&rdquo; the beginning of the sentence by the time it reached the end.</p><p>The paper <em>&ldquo;Attention Is All You Need&rdquo;</em> threw out sequential processing entirely. Instead, it allowed the model to look at <strong>every word in a sentence simultaneously</strong> and determine which words were most highly related to each other, regardless of their distance. This is called <strong>Self-Attention</strong>.</p><h3 id=the-library-analogy-query-key-and-value-q-k-v>The Library Analogy: Query, Key, and Value (Q, K, V)<a class=heading-anchor href=#the-library-analogy-query-key-and-value-q-k-v aria-label="Anchor link to The Library Analogy: Query, Key, and Value (Q, K, V)">#</a></h3><p>Self-Attention computes context using three vectors for every word: a <strong>Query</strong> ($Q$), a <strong>Key</strong> ($K$), and a <strong>Value</strong> ($V$).</p><p>Imagine you are at a library:</p><ol><li><strong>Query ($Q$):</strong> This is what you are looking for (e.g., &ldquo;A book about neural networks&rdquo;).</li><li><strong>Key ($K$):</strong> This is the title/tags on the spine of every book on the shelf (e.g., &ldquo;Deep Learning Basics&rdquo;).</li><li><strong>Value ($V$):</strong> This is the actual text inside the book.</li></ol><p>When a word (like &ldquo;bank&rdquo;) is processed, the model uses the <strong>Query</strong> of &ldquo;bank&rdquo; and compares it via a dot-product to the <strong>Keys</strong> of every other word in the sentence (like &ldquo;river&rdquo;, &ldquo;water&rdquo;, or &ldquo;money&rdquo;, &ldquo;finance&rdquo;). If the sentence is &ldquo;I sat by the river bank,&rdquo; the Keys for &ldquo;river&rdquo; and &ldquo;water&rdquo; will have a high similarity score with the Query for &ldquo;bank&rdquo;, heavily weighting their <strong>Values</strong>. This tells the model that in this context, &ldquo;bank&rdquo; means the side of a river, not a financial institution.</p><div class=mermaid-wrapper role=figure aria-label="Architecture diagram"><div class=mermaid>graph TD
+Input[Input Token / Word] --> Q[Query Vector]
+Input --> K[Key Vector]
+Input --> V[Value Vector]
+Q --> Dot[Dot Product: Q & K]
+K --> Dot
+Dot --> Scale[Scale & Softmax]
+Scale -->|Attention Weights| Mult[Multiply with Values]
+V --> Mult
+Mult --> Output[Contextualized Output Token]
+style Input fill:#f9f,stroke:#333,stroke-width:2px
+style Output fill:#bfb,stroke:#333,stroke-width:2px</div></div><p>Because this mechanism is purely matrix multiplication, it can be massively parallelized across GPUs, escaping the sequential bottleneck of old architectures!</p><hr><h2 id=part-2-vision-transformers-vit-explained>Part 2: Vision Transformers (ViT) Explained<a class=heading-anchor href=#part-2-vision-transformers-vit-explained aria-label="Anchor link to Part 2: Vision Transformers (ViT) Explained">#</a></h2><p>For years, Convolutional Neural Networks (CNNs) were the undisputed kings of Computer Vision. They work by sliding small grids (filters) over an image, gradually building up an understanding of edges, textures, and eventually complex shapes like faces.</p><p>But in 2020, researchers at Google Brain asked a radical question: <em>What if we just treat an image exactly like a sentence?</em></p><p>Thus, the <strong>Vision Transformer (ViT)</strong> was born.</p><h3 id=how-vit-works-patches-are-the-new-words>How ViT Works: Patches are the New Words<a class=heading-anchor href=#how-vit-works-patches-are-the-new-words aria-label="Anchor link to How ViT Works: Patches are the New Words">#</a></h3><p>A Transformer encoder expects a sequence of 1D tokens (like words). But an image is a 2D grid of pixels. To bridge this gap, ViT chops the image into a grid of non-overlapping patches—typically 16x16 pixels each.</p><ol><li><strong>Patchify:</strong> The image is cut into distinct squares.</li><li><strong>Linear Embedding:</strong> Each patch is mathematically flattened into a 1D vector. Now, each patch acts exactly like a &ldquo;word&rdquo; in an NLP problem.</li><li><strong>Positional Encoding:</strong> Because Transformers process everything at once, they have no concept of space. The model needs to be told <em>where</em> each patch came from (e.g., &ldquo;This patch is the top-left corner&rdquo;). We add positional data to the vectors.</li><li><strong>Transformer Encoder:</strong> The sequence of patches is pushed through standard Self-Attention layers. The patches look at each other to construct a global understanding of the image.</li></ol><div class=mermaid-wrapper role=figure aria-label="Architecture diagram"><div class=mermaid>graph LR
+Img[Input Image] --> Patches[Split into 16x16 Patches]
+Patches --> Flatten[Flatten to 1D Vectors]
+Flatten --> Pos[Add Positional Embeddings]
+Pos --> Transform[Transformer Encoder&lt;br/>Self-Attention]
+Transform --> ClassHead[Classification Head]
+ClassHead --> Dog[Prediction: 'Dog']
+style Img fill:#fcf6bd,stroke:#333
+style Patches fill:#a2d2ff,stroke:#333
+style Transform fill:#ffafcc,stroke:#333</div></div><h3 id=why-vits-are-taking-over>Why ViTs are Taking Over<a class=heading-anchor href=#why-vits-are-taking-over aria-label="Anchor link to Why ViTs are Taking Over">#</a></h3><p>CNNs have a strong <strong>inductive bias</strong>—they are explicitly designed to look for local pixel relationships (edges close to each other). This makes them great for training on smaller datasets.</p><p>Transformers have almost <em>no</em> inductive bias. They don&rsquo;t know that pixels next to each other are related. However, this lack of bias means that if you feed them <strong>massive amounts of data</strong>, they actually learn better, more complex global relationships than CNNs ever could.</p><p>When trained on datasets with hundreds of millions of images, ViTs outperform state-of-the-art CNNs, requiring fewer computational resources to train at that massive scale.</p><h2 id=summary>Summary<a class=heading-anchor href=#summary aria-label="Anchor link to Summary">#</a></h2><p>The Transformer&rsquo;s ability to contextualize everything everywhere all at once—first words in a paragraph, now patches in an image—has unified deep learning in a way few saw coming. Whether we are chatting with an LLM or generating art, under the hood, it&rsquo;s all just Queries, Keys, and Values doing the heavy lifting.</p></div><aside class=toc-sidebar aria-label="Table of contents"><div class=toc-card><div class=toc-header><span class=toc-title>On this page</span>
+<span class=toc-progress-label id=toc-percent>0% read</span></div><div id=toc-nav><nav id=TableOfContents><ul><li><a href=#part-1-demystifying-self-attention>Part 1: Demystifying Self-Attention</a><ul><li><a href=#the-library-analogy-query-key-and-value-q-k-v>The Library Analogy: Query, Key, and Value (Q, K, V)</a></li></ul></li><li><a href=#part-2-vision-transformers-vit-explained>Part 2: Vision Transformers (ViT) Explained</a><ul><li><a href=#how-vit-works-patches-are-the-new-words>How ViT Works: Patches are the New Words</a></li><li><a href=#why-vits-are-taking-over>Why ViTs are Taking Over</a></li></ul></li><li><a href=#summary>Summary</a></li></ul></nav></div></div></aside></div><footer class=article-footer><div class=article-tags aria-label="Article tags"><a class=tag-pill href=/tags/ai/>#AI</a>
+<a class=tag-pill href=/tags/deep-learning/>#Deep Learning</a>
+<a class=tag-pill href=/tags/transformers/>#Transformers</a>
+<a class=tag-pill href=/tags/computer-vision/>#Computer Vision</a></div><nav class=article-pager aria-label="Adjacent articles"><a class="pager-card pager-prev" href=/posts/simple-guide-to-vae/><span class=pager-dir>&larr; Previous</span>
+<span class=pager-title>A Simple Guide to Variational Autoencoders (VAEs)</span>
+</a><a class="pager-card pager-next" href=/posts/understanding-lora-fine-tuning/><span class=pager-dir>Next &rarr;</span>
+<span class=pager-title>A Simple Guide to LoRA (Low-Rank Adaptation)</span></a></nav><aside class=author-card aria-label="About the author"><img class=author-avatar src=/avatar.jpg alt="Pranav Buradkar" width=64 height=64 loading=lazy decoding=async><div class=author-info><div class=author-name>Pranav Buradkar</div><p class=author-bio>AI/ML systems engineer & researcher exploring LLM optimization, computer vision, robotics, and OpenUSD 3D engineering.</p><div class=author-links><a href=https://github.com/pranavburadkar target=_blank rel="noopener noreferrer">GitHub &#8599;</a><a href=https://www.youtube.com/@omniverselab target=_blank rel="noopener noreferrer">YouTube &#8599;</a><a href=https://linkedin.com/in/pranavburadkar target=_blank rel="noopener noreferrer">LinkedIn &#8599;</a>
+<a href=/about/>About &rarr;</a></div></div></aside></footer></article></main><footer class=site-footer><div class=container><div class=footer-grid><div class=footer-brand><a class=site-brand href=/><span class=brand-mark aria-hidden=true><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 20.5 7.25 20.5 16.75 12 21.5 3.5 16.75 3.5 7.25 12 2.5"/><line x1="12" y1="2.5" x2="12" y2="12"/><line x1="20.5" y1="7.25" x2="12" y2="12"/><line x1="3.5" y1="7.25" x2="12" y2="12"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+</span><span class=brand-name>Pranav Buradkar</span>
+<span class=brand-tag>~/lab</span></a><p class=footer-tagline>Precision engineering notes on AI/ML architectures, LLM optimization, computer vision, robotics, and OpenUSD 3D systems.</p><div><span class=status-pill><span class=status-dot aria-hidden=true></span>
+<span>ONLINE // TENSOR LAB</span></span></div></div><div class=footer-col><h2 class=footer-heading>Explore</h2><ul class=footer-links><li><a href=/posts/>Posts</a></li><li><a href=/series/>Series & Tracks</a></li><li><a href=/projects/>Shipped Projects</a></li><li><a href=/tags/>Tags Index</a></li><li><a href=/search/>Search</a></li></ul></div><div class=footer-col><h2 class=footer-heading>Lab & Feeds</h2><ul class=footer-links><li><a href=/now/>Now</a></li><li><a href=/uses/>Uses & Rig</a></li><li><a href=/about/>About</a></li><li><a href=/contact/>Contact</a></li><li><a href=/index.xml>RSS Feed</a></li></ul></div><div class=footer-col><h2 class=footer-heading>Shortcuts</h2><ul class=footer-shortcuts><li><span>Command Palette</span>
+<span><kbd class=kbd>⌘K</kbd></span></li><li><span>Toggle Theme</span>
+<span><kbd class=kbd>T</kbd></span></li><li><span>Go Home</span>
+<span><kbd class=kbd>G</kbd> <kbd class=kbd>H</kbd></span></li><li><span>Go to Posts</span>
+<span><kbd class=kbd>G</kbd> <kbd class=kbd>P</kbd></span></li><li><span>Go to Series</span>
+<span><kbd class=kbd>G</kbd> <kbd class=kbd>S</kbd></span></li></ul></div></div><div class=footer-bottom><p>&copy; 2026 Pranav Buradkar &#183; Built with Hugo & Tensor Lab.</p><div class=footer-socials><a class=social-link href=https://github.com/pranavburadkar aria-label=GitHub title=GitHub target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37.0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44.0 0020 4.77 5.07 5.07.0 0019.91 1S18.73.65 16 2.48a13.38 13.38.0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07.0 005 4.77 5.44 5.44.0 003.5 8.55c0 5.42 3.3 6.61 6.44 7A3.37 3.37.0 009 18.13V22"/></svg></a><a class=social-link href=https://www.youtube.com/@omniverselab aria-label=YouTube title=YouTube target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78.0 00-1.94-2C18.88 4 12 4 12 4s-6.88.0-8.6.46a2.78 2.78.0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78.0 003.4 19c1.72.46 8.6.46 8.6.46s6.88.0 8.6-.46a2.78 2.78.0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a><a class=social-link href=https://linkedin.com/in/pranavburadkar aria-label=LinkedIn title=LinkedIn target=_blank rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a></div></div></div></footer><dialog id=command-palette class=cmd-dialog closedby=any aria-labelledby=cmd-title><h2 id=cmd-title class=sr-only>Command Palette</h2><div class=cmd-header><search class=cmd-search-wrap><svg class="cmd-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.35" y2="16.35"/></svg>
+<input id=cmd-input class=cmd-input type=search role=combobox aria-expanded=true aria-controls=cmd-results aria-autocomplete=list placeholder="Search posts, projects, or commands..." autocomplete=off spellcheck=false autofocus aria-label="Search site or run command">
+</search><button type=button class=cmd-close data-cmd-close aria-label="Close command palette">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class=cmd-body><ul id=cmd-results class=cmd-results role=listbox aria-label="Search results and quick commands"></ul></div><div class=cmd-footer><div class=cmd-hints><span class=cmd-hint><kbd class=kbd>↑</kbd><kbd class=kbd>↓</kbd> move</span>
+<span class=cmd-hint><kbd class=kbd>↵</kbd> select</span>
+<span class=cmd-hint><kbd class=kbd>Esc</kbd> close</span></div><span>tensor-lab</span></div></dialog><script defer src=/js/theme.min.fd238541393b647f47c98d2ff1ee17fb7f403401c4484e1b74b7fd3f62d0f285.js integrity="sha256-/SOFQTk7ZH9HyY0v8e4X+39ANAHESE4bdLf9P2LQ8oU=" crossorigin=anonymous></script><script defer src=/js/command-palette.min.0d32fbd421a455b5c19afc031ef64effcd4e974b7cd7342e37d8a692a56c9537.js integrity="sha256-DTL71CGkVbXBmvwDHvZO/81Ol0t81zQuN9imkqVslTc=" crossorigin=anonymous></script><script defer src=/js/article-ux.min.b7fd889185d3749605958aee179308ff08d79598901f5d82caf1d5c4e18152e0.js integrity="sha256-t/2IkYXTdJYFlYruF5MI/wjXlZiQH12CyvHVxOGBUuA=" crossorigin=anonymous></script><script defer src=/js/mermaid-init.min.cdf6cf3abfa2693116e5187df0c73d04cf510d3494119eb2c535dcfc05728807.js integrity="sha256-zfbPOr+iaTEW5Rh98Mc9BM9RDTSUEZ6yxTXc/AVyiAc=" crossorigin=anonymous></script></body></html>
