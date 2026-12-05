@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 572" width="960" height="572" role="img" aria-labelledby="fig4-title fig4-desc">
+  <title id="fig4-title">GRPO Group-Relative Advantage &amp; Policy Update Pipeline</title>
+  <desc id="fig4-desc">Step-by-step left-to-right flow of DeepSeek-R1 style GRPO: Stage 1 samples 4 rollouts o1 through o4 from old policy given prompt q; Stage 2 scores each rollout with a deterministic math, unit-test, and format verifier yielding r = [1.0, 0.0, 1.0, 0.0] with mean 0.50 and std 0.50; Stage 3 computes group-relative advantages A_i = (r_i - mean)/std yielding +1.0 for o1 and o3 and -1.0 for o2 and o4 with no Critic network needed; Stage 4 updates the trainable policy using the clipped surrogate loss combined with Schulman's k3 KL penalty against the frozen reference policy.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="570" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 04 // GROUP RELATIVE POLICY OPTIMIZATION</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">GRPO Step-by-Step: Critic-Free RL with Verifiable Rewards</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Group normalization eliminates the 16N Critic V_φ; Schulman's k3 KL penalty sits directly in the loss</text>
+
+  <rect x="756" y="24" width="176" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="773" cy="40" r="3.5" fill="#10b981"/>
+  <text x="785" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">DEEPSEEK-R1 · G = 4</text>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 1: GROUP SAMPLING (x=24..234, w=210)                            -->
+  <!-- ===================================================================== -->
+  <rect x="24" y="94" width="210" height="398" rx="11" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <path d="M 24 105 Q 24 94 35 94 L 223 94 Q 234 94 234 105 L 234 126 L 24 126 Z" fill="#1a2232"/>
+  <line x1="24" y1="126" x2="234" y2="126" stroke="#2b3648"/>
+  <text x="38" y="114" class="mono" font-size="10.5" font-weight="700" fill="#67e8f9" letter-spacing="0.6">01 // GROUP ROLLOUTS</text>
+
+  <!-- Prompt q -->
+  <rect x="38" y="138" width="182" height="40" rx="7" fill="#1a2232" stroke="#364257"/>
+  <text x="129" y="154" class="sans" font-size="11.5" font-weight="700" fill="#eef2f7" text-anchor="middle">Prompt q</text>
+  <text x="129" y="169" class="mono" font-size="9.5" fill="#9aa7bc" text-anchor="middle">"Solve: x² − 5x + 6 = 0"</text>
+
+  <!-- Arrow -> Policy old -->
+  <line x1="129" y1="178" x2="129" y2="190" stroke="#22d3ee" stroke-width="1.5"/>
+  <polygon points="125.5,188 132.5,188 129,194" fill="#22d3ee"/>
+
+  <!-- Old Policy π_old -->
+  <rect x="38" y="194" width="182" height="32" rx="7" fill="#0d222e" stroke="#22d3ee" stroke-width="1.2"/>
+  <text x="129" y="214" class="mono" font-size="10.2" font-weight="700" fill="#67e8f9" text-anchor="middle">Sample G=4 ~ π_old(·|q)</text>
+
+  <!-- Down stem to rollouts -->
+  <line x1="129" y1="226" x2="129" y2="238" stroke="#22d3ee" stroke-width="1.5"/>
+  <polygon points="125.5,237 132.5,237 129,243" fill="#22d3ee"/>
+
+  <!-- 4 Rollouts at cy = 262, 310, 358, 406 -->
+  <!-- o1 -->
+  <rect x="38" y="244" width="182" height="36" rx="6" fill="#1a2232" stroke="#364257"/>
+  <rect x="44" y="251" width="28" height="22" rx="4" fill="#0d222e" stroke="#22d3ee" stroke-opacity="0.55"/>
+  <text x="58" y="266" class="mono" font-size="10.5" font-weight="700" fill="#67e8f9" text-anchor="middle">o1</text>
+  <text x="80" y="259" class="mono" font-size="9.5" fill="#eef2f7">&lt;think&gt;…&lt;/think&gt;</text>
+  <text x="80" y="272" class="mono" font-size="9.2" fill="#6ee7b7">Answer: x = 2, 3</text>
+
+  <!-- o2 -->
+  <rect x="38" y="292" width="182" height="36" rx="6" fill="#1a2232" stroke="#364257"/>
+  <rect x="44" y="299" width="28" height="22" rx="4" fill="#0d222e" stroke="#22d3ee" stroke-opacity="0.55"/>
+  <text x="58" y="314" class="mono" font-size="10.5" font-weight="700" fill="#67e8f9" text-anchor="middle">o2</text>
+  <text x="80" y="307" class="mono" font-size="9.5" fill="#eef2f7">&lt;think&gt;…&lt;/think&gt;</text>
+  <text x="80" y="320" class="mono" font-size="9.2" fill="#fda4af">Answer: x = −2, 3</text>
+
+  <!-- o3 -->
+  <rect x="38" y="340" width="182" height="36" rx="6" fill="#1a2232" stroke="#364257"/>
+  <rect x="44" y="347" width="28" height="22" rx="4" fill="#0d222e" stroke="#22d3ee" stroke-opacity="0.55"/>
+  <text x="58" y="362" class="mono" font-size="10.5" font-weight="700" fill="#67e8f9" text-anchor="middle">o3</text>
+  <text x="80" y="355" class="mono" font-size="9.5" fill="#eef2f7">&lt;think&gt;…&lt;/think&gt;</text>
+  <text x="80" y="368" class="mono" font-size="9.2" fill="#6ee7b7">Answer: {2, 3}</text>
+
+  <!-- o4 -->
+  <rect x="38" y="388" width="182" height="36" rx="6" fill="#1a2232" stroke="#364257"/>
+  <rect x="44" y="395" width="28" height="22" rx="4" fill="#0d222e" stroke="#22d3ee" stroke-opacity="0.55"/>
+  <text x="58" y="410" class="mono" font-size="10.5" font-weight="700" fill="#67e8f9" text-anchor="middle">o4</text>
+  <text x="80" y="403" class="mono" font-size="9.5" fill="#9aa7bc">Missing format tags</text>
+  <text x="80" y="416" class="mono" font-size="9.2" fill="#fda4af">Answer: x = 1, 6</text>
+
+  <!-- Stage 1 bottom note -->
+  <rect x="38" y="438" width="182" height="40" rx="6" fill="#101722" stroke="#232d3f"/>
+  <text x="129" y="455" class="sans" font-size="10.2" font-weight="600" fill="#cbd5e1" text-anchor="middle">On-policy exploration</text>
+  <text x="129" y="470" class="mono" font-size="9" fill="#7c8aa3" text-anchor="middle">Typical G = 8–64 rollouts</text>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 2: DETERMINISTIC VERIFIER (x=256..462, w=206)                   -->
+  <!-- ===================================================================== -->
+  <rect x="256" y="94" width="206" height="398" rx="11" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <path d="M 256 105 Q 256 94 267 94 L 451 94 Q 462 94 462 105 L 462 126 L 256 126 Z" fill="#1a2232"/>
+  <line x1="256" y1="126" x2="462" y2="126" stroke="#2b3648"/>
+  <text x="270" y="114" class="mono" font-size="10.5" font-weight="700" fill="#fcd34d" letter-spacing="0.6">02 // RULE VERIFIER</text>
+
+  <!-- Verifier Header Card -->
+  <rect x="270" y="138" width="178" height="88" rx="8" fill="#1e1b13" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="1.2"/>
+  <text x="359" y="158" class="sans" font-size="12" font-weight="700" fill="#fef3c7" text-anchor="middle">Deterministic Verifier</text>
+  <text x="359" y="176" class="sans" font-size="10.2" fill="#fde68a" text-anchor="middle">Math / Unit Tests + Format</text>
+  <rect x="296" y="188" width="126" height="24" rx="5" fill="#0b2822" stroke="#10b981" stroke-opacity="0.55"/>
+  <text x="359" y="204" class="mono" font-size="9.5" font-weight="700" fill="#34d399" text-anchor="middle">0 GB GPU · Hack-Free</text>
+
+  <!-- Arrows Stage 1 -> Stage 2 -->
+  <line x1="220" y1="262" x2="263" y2="262" stroke="#7c8aa3" stroke-width="1.5"/>
+  <polygon points="262,258.5 262,265.5 269,262" fill="#7c8aa3"/>
+  <line x1="220" y1="310" x2="263" y2="310" stroke="#7c8aa3" stroke-width="1.5"/>
+  <polygon points="262,306.5 262,313.5 269,310" fill="#7c8aa3"/>
+  <line x1="220" y1="358" x2="263" y2="358" stroke="#7c8aa3" stroke-width="1.5"/>
+  <polygon points="262,354.5 262,361.5 269,358" fill="#7c8aa3"/>
+  <line x1="220" y1="406" x2="263" y2="406" stroke="#7c8aa3" stroke-width="1.5"/>
+  <polygon points="262,402.5 262,409.5 269,406" fill="#7c8aa3"/>
+
+  <!-- 4 Verifier Scores -->
+  <rect x="270" y="244" width="178" height="36" rx="6" fill="#0c2620" stroke="#10b981" stroke-width="1.2"/>
+  <text x="284" y="266" class="mono" font-size="11.5" font-weight="700" fill="#6ee7b7">r1 = 1.0</text>
+  <rect x="386" y="252" width="52" height="20" rx="4" fill="#063729" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="412" y="265.5" class="mono" font-size="9.5" font-weight="700" fill="#34d399" text-anchor="middle">PASS</text>
+
+  <rect x="270" y="292" width="178" height="36" rx="6" fill="#26131c" stroke="#f43f5e" stroke-opacity="0.75" stroke-width="1.2"/>
+  <text x="284" y="314" class="mono" font-size="11.5" font-weight="700" fill="#fda4af">r2 = 0.0</text>
+  <rect x="386" y="300" width="52" height="20" rx="4" fill="#3b1522" stroke="#fb7185" stroke-opacity="0.6"/>
+  <text x="412" y="313.5" class="mono" font-size="9.5" font-weight="700" fill="#fb7185" text-anchor="middle">FAIL</text>
+
+  <rect x="270" y="340" width="178" height="36" rx="6" fill="#0c2620" stroke="#10b981" stroke-width="1.2"/>
+  <text x="284" y="362" class="mono" font-size="11.5" font-weight="700" fill="#6ee7b7">r3 = 1.0</text>
+  <rect x="386" y="348" width="52" height="20" rx="4" fill="#063729" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="412" y="361.5" class="mono" font-size="9.5" font-weight="700" fill="#34d399" text-anchor="middle">PASS</text>
+
+  <rect x="270" y="388" width="178" height="36" rx="6" fill="#26131c" stroke="#f43f5e" stroke-opacity="0.75" stroke-width="1.2"/>
+  <text x="284" y="410" class="mono" font-size="11.5" font-weight="700" fill="#fda4af">r4 = 0.0</text>
+  <rect x="386" y="396" width="52" height="20" rx="4" fill="#3b1522" stroke="#fb7185" stroke-opacity="0.6"/>
+  <text x="412" y="409.5" class="mono" font-size="9.5" font-weight="700" fill="#fb7185" text-anchor="middle">FAIL</text>
+
+  <!-- Group Summary Stats -->
+  <rect x="270" y="438" width="178" height="40" rx="6" fill="#1a2232" stroke="#f59e0b" stroke-opacity="0.55"/>
+  <text x="359" y="454" class="mono" font-size="10" font-weight="700" fill="#fcd34d" text-anchor="middle">r = [1.0, 0.0, 1.0, 0.0]</text>
+  <text x="359" y="470" class="mono" font-size="9.8" fill="#eef2f7" text-anchor="middle">mean = 0.50 · std = 0.50</text>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 3: GROUP-RELATIVE ADVANTAGE (x=484..694, w=210)                 -->
+  <!-- ===================================================================== -->
+  <rect x="484" y="94" width="210" height="398" rx="11" fill="#111c1b" stroke="#10b981" stroke-opacity="0.7" stroke-width="1.3"/>
+  <path d="M 484 105 Q 484 94 495 94 L 683 94 Q 694 94 694 105 L 694 126 L 484 126 Z" fill="#102721"/>
+  <line x1="484" y1="126" x2="694" y2="126" stroke="#10b981" stroke-opacity="0.45"/>
+  <text x="498" y="114" class="mono" font-size="10.5" font-weight="700" fill="#34d399" letter-spacing="0.6">03 // GROUP ADVANTAGE</text>
+
+  <!-- Advantage Formula Box -->
+  <rect x="498" y="138" width="182" height="88" rx="8" fill="#0d2621" stroke="#10b981" stroke-width="1.2"/>
+  <text x="589" y="158" class="sans" font-size="11.5" font-weight="700" fill="#d1fae5" text-anchor="middle">Normalize Within Group</text>
+  <text x="589" y="184" class="mono" font-size="11.2" font-weight="700" fill="#34d399" text-anchor="middle">A_i = (r_i − mean) / std</text>
+  <text x="589" y="210" class="sans" font-size="10" fill="#a7f3d0" text-anchor="middle">Applied to every token of o_i</text>
+
+  <!-- Arrows Stage 2 -> Stage 3 -->
+  <line x1="448" y1="262" x2="491" y2="262" stroke="#34d399" stroke-width="1.6"/>
+  <polygon points="490,258.5 490,265.5 497,262" fill="#34d399"/>
+  <line x1="448" y1="310" x2="491" y2="310" stroke="#fb7185" stroke-width="1.6"/>
+  <polygon points="490,306.5 490,313.5 497,310" fill="#fb7185"/>
+  <line x1="448" y1="358" x2="491" y2="358" stroke="#34d399" stroke-width="1.6"/>
+  <polygon points="490,354.5 490,361.5 497,358" fill="#34d399"/>
+  <line x1="448" y1="406" x2="491" y2="406" stroke="#fb7185" stroke-width="1.6"/>
+  <polygon points="490,402.5 490,409.5 497,406" fill="#fb7185"/>
+
+  <!-- 4 Advantage Pills -->
+  <rect x="498" y="244" width="182" height="36" rx="6" fill="#0a2d22" stroke="#34d399" stroke-width="1.3"/>
+  <text x="510" y="266" class="mono" font-size="11.5" font-weight="700" fill="#34d399">A1 = +1.0</text>
+  <text x="668" y="266" class="sans" font-size="10.2" font-weight="700" fill="#6ee7b7" text-anchor="end">▲ Push Up</text>
+
+  <rect x="498" y="292" width="182" height="36" rx="6" fill="#2c131c" stroke="#fb7185" stroke-width="1.3"/>
+  <text x="510" y="314" class="mono" font-size="11.5" font-weight="700" fill="#fb7185">A2 = −1.0</text>
+  <text x="668" y="314" class="sans" font-size="10.2" font-weight="700" fill="#fda4af" text-anchor="end">▼ Push Down</text>
+
+  <rect x="498" y="340" width="182" height="36" rx="6" fill="#0a2d22" stroke="#34d399" stroke-width="1.3"/>
+  <text x="510" y="362" class="mono" font-size="11.5" font-weight="700" fill="#34d399">A3 = +1.0</text>
+  <text x="668" y="362" class="sans" font-size="10.2" font-weight="700" fill="#6ee7b7" text-anchor="end">▲ Push Up</text>
+
+  <rect x="498" y="388" width="182" height="36" rx="6" fill="#2c131c" stroke="#fb7185" stroke-width="1.3"/>
+  <text x="510" y="410" class="mono" font-size="11.5" font-weight="700" fill="#fb7185">A4 = −1.0</text>
+  <text x="668" y="410" class="sans" font-size="10.2" font-weight="700" fill="#fda4af" text-anchor="end">▼ Push Down</text>
+
+  <!-- Explicitly Labeled: No Critic Network Needed -->
+  <rect x="498" y="438" width="182" height="40" rx="7" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+  <text x="589" y="455" class="sans" font-size="11" font-weight="700" fill="#34d399" text-anchor="middle">No Critic Network V_φ Needed</text>
+  <text x="589" y="471" class="mono" font-size="9.5" fill="#a7f3d0" text-anchor="middle">Saves 16N VRAM (−50% vs PPO)</text>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 4: POLICY UPDATE + SCHULMAN k3 KL (x=716..936, w=220)           -->
+  <!-- ===================================================================== -->
+  <rect x="716" y="94" width="220" height="398" rx="11" fill="#131924" stroke="#22d3ee" stroke-opacity="0.6" stroke-width="1.3"/>
+  <path d="M 716 105 Q 716 94 727 94 L 925 94 Q 936 94 936 105 L 936 126 L 716 126 Z" fill="#11222d"/>
+  <line x1="716" y1="126" x2="936" y2="126" stroke="#22d3ee" stroke-opacity="0.4"/>
+  <text x="730" y="114" class="mono" font-size="10.5" font-weight="700" fill="#67e8f9" letter-spacing="0.6">04 // POLICY UPDATE</text>
+
+  <!-- Converging Bus from Stage 3 A1..A4 -> Stage 4 Clipped Surrogate -->
+  <path d="M 680 262 L 704 262 L 704 198" fill="none" stroke="#34d399" stroke-width="1.5"/>
+  <path d="M 680 310 L 704 310 L 704 198" fill="none" stroke="#fb7185" stroke-width="1.4"/>
+  <path d="M 680 358 L 704 358 L 704 198" fill="none" stroke="#34d399" stroke-width="1.4"/>
+  <path d="M 680 406 L 704 406 L 704 198" fill="none" stroke="#fb7185" stroke-width="1.4"/>
+  <line x1="704" y1="198" x2="723" y2="198" stroke="#34d399" stroke-width="1.8"/>
+  <polygon points="722,194 722,202 729,198" fill="#34d399"/>
+
+  <!-- Box 4A: Clipped Surrogate on Policy π_θ -->
+  <rect x="730" y="140" width="192" height="106" rx="8" fill="#0d2621" stroke="#10b981" stroke-width="1.3"/>
+  <text x="826" y="160" class="sans" font-size="12" font-weight="700" fill="#ecfdf5" text-anchor="middle">Clipped Surrogate (π_θ)</text>
+  <text x="826" y="179" class="mono" font-size="9.8" fill="#a7f3d0" text-anchor="middle">ρ = π_θ(o_i,t) / π_old(o_i,t)</text>
+  <rect x="740" y="191" width="172" height="24" rx="5" fill="#131924" stroke="#10b981" stroke-opacity="0.55"/>
+  <text x="826" y="207" class="mono" font-size="9.5" font-weight="600" fill="#6ee7b7" text-anchor="middle">min(ρ A_i, clip(ρ, 1±ε) A_i)</text>
+  <text x="826" y="234" class="sans" font-size="9.8" fill="#9aa7bc" text-anchor="middle">Trainable policy (16N VRAM)</text>
+
+  <!-- Minus Operator Badge -->
+  <line x1="826" y1="246" x2="826" y2="286" stroke="#f59e0b" stroke-width="1.5"/>
+  <rect x="756" y="254" width="140" height="22" rx="11" fill="#2b2110" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="826" y="269" class="mono" font-size="10" font-weight="700" fill="#fcd34d" text-anchor="middle">− β · D_KL in Loss</text>
+
+  <!-- Box 4B: Frozen π_ref + Schulman k3 KL -->
+  <rect x="730" y="286" width="192" height="122" rx="8" fill="#0d222e" stroke="#22d3ee" stroke-width="1.3"/>
+  <text x="826" y="306" class="sans" font-size="12" font-weight="700" fill="#e0f2fe" text-anchor="middle">Frozen Ref π_ref (2N)</text>
+  <text x="826" y="324" class="sans" font-size="10.2" fill="#67e8f9" text-anchor="middle">Schulman's Unbiased k3 KL</text>
+  <rect x="736" y="334" width="180" height="30" rx="5" fill="#131924" stroke="#22d3ee" stroke-opacity="0.55"/>
+  <text x="826" y="353" class="mono" font-size="9" font-weight="700" fill="#67e8f9" text-anchor="middle">π_ref/π_θ − log(π_ref/π_θ) − 1</text>
+  <text x="826" y="382" class="mono" font-size="9.5" fill="#a5f3fc" text-anchor="middle">Guaranteed ≥ 0 · Low variance</text>
+  <text x="826" y="398" class="sans" font-size="9.5" fill="#9aa7bc" text-anchor="middle">Applied in loss (not in reward)</text>
+
+  <!-- Arrow -> Update Output -->
+  <line x1="826" y1="408" x2="826" y2="431" stroke="#34d399" stroke-width="1.6"/>
+  <polygon points="822,430 830,430 826,437" fill="#34d399"/>
+
+  <!-- Box 4C: Gradient Update -->
+  <rect x="730" y="438" width="192" height="40" rx="7" fill="#0b3124" stroke="#34d399" stroke-width="1.5"/>
+  <text x="826" y="456" class="mono" font-size="10.8" font-weight="700" fill="#34d399" text-anchor="middle">∇_θ J_GRPO → Update π_θ</text>
+  <text x="826" y="471" class="sans" font-size="9.5" fill="#a7f3d0" text-anchor="middle">Sync π_old ← π_θ next step</text>
+
+  <!-- Bottom Summary Banner -->
+  <rect x="24" y="508" width="912" height="46" rx="9" fill="#131924" stroke="#2b3648"/>
+  <text x="480" y="527" class="sans" font-size="11.5" font-weight="600" fill="#eef2f7" text-anchor="middle">Why GRPO Unlocked DeepSeek-R1: Zero neural reward hacking (exact verifiers) + −50% VRAM vs. PPO (no Critic V_φ).</text>
+  <text x="480" y="544" class="mono" font-size="9.8" fill="#9aa7bc" text-anchor="middle">If all G rollouts tie (all 1.0 or all 0.0), std = 0 → zero gradient signal (mitigated via dynamic sampling / DAPO).</text>
+</svg>

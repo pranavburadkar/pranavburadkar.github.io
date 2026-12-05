@@ -1,0 +1,285 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 980" width="100%" height="100%" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+
+    <!-- Layer Gradients (Bottom Level 1 to Top Level 7) -->
+    <linearGradient id="l7Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="l6Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#db2777"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <linearGradient id="l5Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="l4Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="l3Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="l2Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="l1Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+
+    <marker id="arrowUp" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 10 L 5 0 L 10 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="980" rx="18" fill="url(#bgGrad)"/>
+
+  <!-- Header -->
+  <text x="480" y="42" text-anchor="middle" fill="#f8fafc" font-size="24" font-weight="800" letter-spacing="0.5">
+    THE 7-LAYER NLP EVOLUTION STACK (BOTTOM-UP)
+  </text>
+  <text x="480" y="68" text-anchor="middle" fill="#94a3b8" font-size="14" font-weight="500">
+    Each layer builds upward to solve the limitation of the layer beneath it — from raw text to BERT
+  </text>
+
+  <!-- Left Side Vertical Evolution Indicator -->
+  <line x1="42" y1="890" x2="42" y2="115" stroke="#64748b" stroke-width="2" stroke-dasharray="5,5"/>
+  <polygon points="36,120 42,104 48,120" fill="#38bdf8"/>
+  <text x="42" y="500" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700" transform="rotate(-90 24 500)" letter-spacing="2">
+    EVOLUTION OF CONTEXT &amp; SEMANTIC INTELLIGENCE ▲
+  </text>
+
+  <!-- ==================== LAYER 7 (TOP) ==================== -->
+  <g filter="url(#shadow)" transform="translate(80, 92)">
+    <rect width="830" height="92" rx="12" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+    <rect width="195" height="92" rx="12" fill="url(#l7Grad)"/>
+    <text x="97" y="38" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" letter-spacing="1">LEVEL 7 • PEAK</text>
+    <text x="97" y="60" text-anchor="middle" fill="#ecfdf5" font-size="16" font-weight="700">Pre-trained LLMs</text>
+    <text x="97" y="78" text-anchor="middle" fill="#d1fae5" font-size="11">Contextual Intelligence</text>
+
+    <!-- Chips inside Layer 7 -->
+    <rect x="215" y="16" width="185" height="36" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.2"/>
+    <text x="307" y="39" text-anchor="middle" fill="#ecfdf5" font-size="14" font-weight="700">BERT (Encoder-Only)</text>
+
+    <rect x="415" y="16" width="190" height="36" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.2"/>
+    <text x="510" y="39" text-anchor="middle" fill="#ecfdf5" font-size="13" font-weight="600">Masked LM (MLM) &amp; NSP</text>
+
+    <rect x="620" y="16" width="190" height="36" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1.2"/>
+    <text x="715" y="39" text-anchor="middle" fill="#ecfdf5" font-size="13" font-weight="600">GPT (Decoder Family)</text>
+
+    <text x="218" y="74" fill="#a7f3d0" font-size="12.5">
+      ★ Dynamic Contextual Meaning: "bank" in "river bank" ≠ "bank" in "bank account" (Bidirectional)
+    </text>
+  </g>
+
+  <!-- Upward Connector 6 -> 7 -->
+  <path d="M 495 214 L 495 190" stroke="#34d399" stroke-width="2.5"/>
+  <polygon points="489,193 495,184 501,193" fill="#34d399"/>
+  <rect x="330" y="191" width="330" height="20" rx="10" fill="#0f172a" stroke="#334155"/>
+  <text x="495" y="205" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="600">
+    ▲ Pre-trains on massive unlabeled text (Transfer Learning)
+  </text>
+
+  <!-- ==================== LAYER 6 ==================== -->
+  <g filter="url(#shadow)" transform="translate(80, 216)">
+    <rect width="830" height="92" rx="12" fill="#1e293b" stroke="#f43f5e" stroke-width="2"/>
+    <rect width="195" height="92" rx="12" fill="url(#l6Grad)"/>
+    <text x="97" y="38" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" letter-spacing="1">LEVEL 6</text>
+    <text x="97" y="60" text-anchor="middle" fill="#ffe4e6" font-size="16" font-weight="700">Transformers</text>
+    <text x="97" y="78" text-anchor="middle" fill="#fecdd3" font-size="11">"Attention Is All You Need"</text>
+
+    <!-- Chips inside Layer 6 -->
+    <rect x="215" y="16" width="195" height="36" rx="8" fill="#4c0519" stroke="#fb7185" stroke-width="1.2"/>
+    <text x="312" y="39" text-anchor="middle" fill="#ffe4e6" font-size="13.5" font-weight="700">Self-Attention (Q, K, V)</text>
+
+    <rect x="425" y="16" width="185" height="36" rx="8" fill="#4c0519" stroke="#fb7185" stroke-width="1.2"/>
+    <text x="517" y="39" text-anchor="middle" fill="#ffe4e6" font-size="13.5" font-weight="600">Multi-Head Attention</text>
+
+    <rect x="625" y="16" width="185" height="36" rx="8" fill="#4c0519" stroke="#fb7185" stroke-width="1.2"/>
+    <text x="717" y="39" text-anchor="middle" fill="#ffe4e6" font-size="13.5" font-weight="600">Positional Encoding</text>
+
+    <text x="218" y="74" fill="#fda4af" font-size="12.5">
+      ★ Processes entire sentence simultaneously in parallel on GPUs — zero sequential bottleneck
+    </text>
+  </g>
+
+  <!-- Upward Connector 5 -> 6 -->
+  <path d="M 495 338 L 495 314" stroke="#fb7185" stroke-width="2.5"/>
+  <polygon points="489,317 495,308 501,317" fill="#fb7185"/>
+  <rect x="320" y="315" width="350" height="20" rx="10" fill="#0f172a" stroke="#334155"/>
+  <text x="495" y="329" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="600">
+    ▲ Replaces word-by-word recurrence with parallel Self-Attention
+  </text>
+
+  <!-- ==================== LAYER 5 ==================== -->
+  <g filter="url(#shadow)" transform="translate(80, 340)">
+    <rect width="830" height="92" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+    <rect width="195" height="92" rx="12" fill="url(#l5Grad)"/>
+    <text x="97" y="38" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" letter-spacing="1">LEVEL 5</text>
+    <text x="97" y="58" text-anchor="middle" fill="#fef3c7" font-size="15" font-weight="700">Word Embeddings</text>
+    <text x="97" y="76" text-anchor="middle" fill="#fde68a" font-size="11">&amp; Subword Preproc</text>
+
+    <!-- Chips inside Layer 5 -->
+    <rect x="215" y="16" width="205" height="36" rx="8" fill="#451a03" stroke="#fbbf24" stroke-width="1.2"/>
+    <text x="317" y="39" text-anchor="middle" fill="#fef3c7" font-size="13" font-weight="700">Trainable nn.Embedding</text>
+
+    <rect x="435" y="16" width="185" height="36" rx="8" fill="#451a03" stroke="#fbbf24" stroke-width="1.2"/>
+    <text x="527" y="39" text-anchor="middle" fill="#fef3c7" font-size="13" font-weight="600">Subwords (BPE / WordPiece)</text>
+
+    <rect x="635" y="16" width="175" height="36" rx="8" fill="#451a03" stroke="#fbbf24" stroke-width="1.2"/>
+    <text x="722" y="39" text-anchor="middle" fill="#fef3c7" font-size="13" font-weight="600">Seq2Seq + Attention</text>
+
+    <text x="218" y="74" fill="#fde68a" font-size="12.5">
+      ★ Solves unknown (OOV) words via subwords ("un", "##believ", "##ably") &amp; bridges long sequences
+    </text>
+  </g>
+
+  <!-- Upward Connector 4 -> 5 -->
+  <path d="M 495 462 L 495 438" stroke="#fbbf24" stroke-width="2.5"/>
+  <polygon points="489,441 495,432 501,441" fill="#fbbf24"/>
+  <rect x="330" y="439" width="330" height="20" rx="10" fill="#0f172a" stroke="#334155"/>
+  <text x="495" y="453" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="600">
+    ▲ Learns task-specific embeddings &amp; attention over tokens
+  </text>
+
+  <!-- ==================== LAYER 4 ==================== -->
+  <g filter="url(#shadow)" transform="translate(80, 464)">
+    <rect width="830" height="92" rx="12" fill="#1e293b" stroke="#8b5cf6" stroke-width="2"/>
+    <rect width="195" height="92" rx="12" fill="url(#l4Grad)"/>
+    <text x="97" y="38" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" letter-spacing="1">LEVEL 4</text>
+    <text x="97" y="60" text-anchor="middle" fill="#ede9fe" font-size="16" font-weight="700">Sequential DL / NN</text>
+    <text x="97" y="78" text-anchor="middle" fill="#ddd6fe" font-size="11">Recurrent Architectures</text>
+
+    <!-- Chips inside Layer 4 -->
+    <rect x="215" y="16" width="135" height="36" rx="8" fill="#2e1065" stroke="#a78bfa" stroke-width="1.2"/>
+    <text x="282" y="39" text-anchor="middle" fill="#ede9fe" font-size="13.5" font-weight="700">RNN</text>
+
+    <rect x="365" y="16" width="145" height="36" rx="8" fill="#2e1065" stroke="#a78bfa" stroke-width="1.2"/>
+    <text x="437" y="39" text-anchor="middle" fill="#ede9fe" font-size="13.5" font-weight="700">LSTM (Gates)</text>
+
+    <rect x="525" y="16" width="135" height="36" rx="8" fill="#2e1065" stroke="#a78bfa" stroke-width="1.2"/>
+    <text x="592" y="39" text-anchor="middle" fill="#ede9fe" font-size="13.5" font-weight="700">GRU</text>
+
+    <rect x="675" y="16" width="135" height="36" rx="8" fill="#2e1065" stroke="#a78bfa" stroke-width="1.2"/>
+    <text x="742" y="39" text-anchor="middle" fill="#ede9fe" font-size="13.5" font-weight="600">Bi-RNN / Bi-LSTM</text>
+
+    <text x="218" y="74" fill="#c4b5fd" font-size="12.5">
+      ★ Preserves sequence order &amp; memory across time steps (Limitation: slow sequential training)
+    </text>
+  </g>
+
+  <!-- Upward Connector 3 -> 4 -->
+  <path d="M 495 586 L 495 562" stroke="#a78bfa" stroke-width="2.5"/>
+  <polygon points="489,565 495,556 501,565" fill="#a78bfa"/>
+  <rect x="340" y="563" width="310" height="20" rx="10" fill="#0f172a" stroke="#334155"/>
+  <text x="495" y="577" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="600">
+    ▲ Adds word order &amp; sequential hidden-state memory
+  </text>
+
+  <!-- ==================== LAYER 3 ==================== -->
+  <g filter="url(#shadow)" transform="translate(80, 588)">
+    <rect width="830" height="92" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="2"/>
+    <rect width="195" height="92" rx="12" fill="url(#l3Grad)"/>
+    <text x="97" y="38" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" letter-spacing="1">LEVEL 3</text>
+    <text x="97" y="60" text-anchor="middle" fill="#dbeafe" font-size="16" font-weight="700">Static Embeddings</text>
+    <text x="97" y="78" text-anchor="middle" fill="#bfdbfe" font-size="11">Dense Semantic Vectors</text>
+
+    <!-- Chips inside Layer 3 -->
+    <rect x="215" y="16" width="195" height="36" rx="8" fill="#172554" stroke="#60a5fa" stroke-width="1.2"/>
+    <text x="312" y="39" text-anchor="middle" fill="#dbeafe" font-size="13.5" font-weight="700">Word2Vec (CBOW)</text>
+
+    <rect x="425" y="16" width="195" height="36" rx="8" fill="#172554" stroke="#60a5fa" stroke-width="1.2"/>
+    <text x="522" y="39" text-anchor="middle" fill="#dbeafe" font-size="13.5" font-weight="700">Word2Vec (Skip-Gram)</text>
+
+    <rect x="635" y="16" width="175" height="36" rx="8" fill="#172554" stroke="#60a5fa" stroke-width="1.2"/>
+    <text x="722" y="39" text-anchor="middle" fill="#dbeafe" font-size="13.5" font-weight="700">Average Word2Vec</text>
+
+    <text x="218" y="74" fill="#93c5fd" font-size="12.5">
+      ★ Captures semantic meaning: King - Man + Woman ≈ Queen (Limitation: 1 static vector per word)
+    </text>
+  </g>
+
+  <!-- Upward Connector 2 -> 3 -->
+  <path d="M 495 710 L 495 686" stroke="#60a5fa" stroke-width="2.5"/>
+  <polygon points="489,689 495,680 501,689" fill="#60a5fa"/>
+  <rect x="330" y="687" width="330" height="20" rx="10" fill="#0f172a" stroke="#334155"/>
+  <text x="495" y="701" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="600">
+    ▲ Compresses sparse zeros into dense semantic vectors
+  </text>
+
+  <!-- ==================== LAYER 2 ==================== -->
+  <g filter="url(#shadow)" transform="translate(80, 712)">
+    <rect width="830" height="92" rx="12" fill="#1e293b" stroke="#06b6d4" stroke-width="2"/>
+    <rect width="195" height="92" rx="12" fill="url(#l2Grad)"/>
+    <text x="97" y="38" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" letter-spacing="1">LEVEL 2</text>
+    <text x="97" y="60" text-anchor="middle" fill="#cffafe" font-size="16" font-weight="700">Input to Vectors</text>
+    <text x="97" y="78" text-anchor="middle" fill="#a5f3fc" font-size="11">Statistical / Sparse Math</text>
+
+    <!-- Chips inside Layer 2 -->
+    <rect x="215" y="16" width="190" height="36" rx="8" fill="#083344" stroke="#22d3ee" stroke-width="1.2"/>
+    <text x="310" y="39" text-anchor="middle" fill="#cffafe" font-size="13.5" font-weight="700">Bag of Words (BoW)</text>
+
+    <rect x="420" y="16" width="190" height="36" rx="8" fill="#083344" stroke="#22d3ee" stroke-width="1.2"/>
+    <text x="515" y="39" text-anchor="middle" fill="#cffafe" font-size="13.5" font-weight="700">Unigrams &amp; N-Grams</text>
+
+    <rect x="625" y="16" width="185" height="36" rx="8" fill="#083344" stroke="#22d3ee" stroke-width="1.2"/>
+    <text x="717" y="39" text-anchor="middle" fill="#cffafe" font-size="13.5" font-weight="700">TF-IDF Weighting</text>
+
+    <text x="218" y="74" fill="#67e8f9" font-size="12.5">
+      ★ Turns text into frequency vectors for ML (Limitation: huge sparse matrices &amp; zero meaning)
+    </text>
+  </g>
+
+  <!-- Upward Connector 1 -> 2 -->
+  <path d="M 495 834 L 495 810" stroke="#22d3ee" stroke-width="2.5"/>
+  <polygon points="489,813 495,804 501,813" fill="#22d3ee"/>
+  <rect x="340" y="811" width="310" height="20" rx="10" fill="#0f172a" stroke="#334155"/>
+  <text x="495" y="825" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="600">
+    ▲ Converts standardized tokens into numerical counts
+  </text>
+
+  <!-- ==================== LAYER 1 (BOTTOM FOUNDATION) ==================== -->
+  <g filter="url(#shadow)" transform="translate(80, 836)">
+    <rect width="830" height="92" rx="12" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+    <rect width="195" height="92" rx="12" fill="url(#l1Grad)"/>
+    <text x="97" y="38" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800" letter-spacing="1">LEVEL 1 • BASE</text>
+    <text x="97" y="60" text-anchor="middle" fill="#f1f5f9" font-size="16" font-weight="700">Cleansing Input</text>
+    <text x="97" y="78" text-anchor="middle" fill="#cbd5e1" font-size="11">Text Preprocessing</text>
+
+    <!-- Chips inside Layer 1 -->
+    <rect x="215" y="16" width="140" height="36" rx="8" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="285" y="39" text-anchor="middle" fill="#f1f5f9" font-size="13.5" font-weight="700">Tokenization</text>
+
+    <rect x="370" y="16" width="145" height="36" rx="8" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="442" y="39" text-anchor="middle" fill="#f1f5f9" font-size="13.5" font-weight="700">Lemmatization</text>
+
+    <rect x="530" y="16" width="130" height="36" rx="8" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="595" y="39" text-anchor="middle" fill="#f1f5f9" font-size="13.5" font-weight="700">Stemming</text>
+
+    <rect x="675" y="16" width="135" height="36" rx="8" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="742" y="39" text-anchor="middle" fill="#f1f5f9" font-size="13.5" font-weight="600">Stopwords</text>
+
+    <text x="218" y="74" fill="#cbd5e1" font-size="12.5">
+      ★ Foundation: Cleans noisy raw human text ("The banks blocked cards!") into root tokens
+    </text>
+  </g>
+
+  <!-- Footer -->
+  <text x="480" y="958" text-anchor="middle" fill="#64748b" font-size="12" font-weight="600">
+    RAW HUMAN TEXT INPUT (BOTTOM) ───► CONTEXTUAL AI UNDERSTANDING (TOP)
+  </text>
+</svg>
+

@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 638" width="960" height="638" role="img" aria-labelledby="fig6-title fig6-desc">
+  <title id="fig6-title">FlashAttention-2 SRAM Tiling &amp; Online Safe Softmax Dataflow</title>
+  <desc id="fig6-desc">Dataflow architecture of FlashAttention-2 showing off-chip HBM/VRAM matrices Q (outer blocks Q_i of size B_r by d), K and V (inner blocks K_j, V_j of size B_c by d), and O_i plus logsumexp L_i written once. Inside the highlighted on-chip SRAM thread block: Step 1 loads Q_i once; Step 2 inner loop j=1..T_c streams K_j and V_j and computes S_ij = Q_i K_j^T / sqrt(d) in SRAM; Step 3 runs online safe softmax updating running m_i, l_i, and rescaled O_tilde_i += P_tilde_ij V_j; Step 4 divides O_i = O_tilde_i / l_i once, computes L_i = m_i + log(l_i), and writes O_i and L_i back to HBM once. Bottom banner compares Standard Attention 16.0 GiB P matrix at 16k context (32 heads) against FlashAttention 2.0 MiB saved L stats (8,192x smaller, zero approximation).</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="636" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 06 // IO-AWARE KERNEL DATAFLOW</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">FlashAttention-2 SRAM Tiling &amp; Online Safe Softmax</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Outer-loop Q_i pinned on-chip · Inner-loop K_j, V_j streamed · Zero N×N HBM materialization</text>
+
+  <rect x="748" y="24" width="184" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="765" cy="40" r="3.5" fill="#10b981"/>
+  <text x="777" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">EXACT · O(N) MEMORY</text>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT PANEL: OFF-CHIP HBM / VRAM (x=28..286, w=258, y=92..512)         -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="258" height="420" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.3"/>
+  <path d="M 28 104 Q 28 92 40 92 L 274 92 Q 286 92 286 104 L 286 126 L 28 126 Z" fill="#1a2232"/>
+  <line x1="28" y1="126" x2="286" y2="126" stroke="#2b3648"/>
+  <text x="44" y="114" class="mono" font-size="10.8" font-weight="700" fill="#eef2f7" letter-spacing="0.6">OFF-CHIP HBM / VRAM</text>
+  <text x="272" y="114" class="mono" font-size="9.2" fill="#9aa7bc" text-anchor="end">1.8–3.4 TB/s</text>
+
+  <!-- Matrix Q (sliced into T_r outer blocks) -->
+  <text x="46" y="145" class="mono" font-size="10" font-weight="700" fill="#6ee7b7">Q  (N × d)</text>
+  <text x="268" y="145" class="mono" font-size="9" fill="#9aa7bc" text-anchor="end">T_r outer blocks</text>
+  <rect x="46" y="152" width="222" height="72" rx="6" fill="#18202f" stroke="#364257"/>
+  <line x1="46" y1="170" x2="268" y2="170" stroke="#2b3648"/>
+  <line x1="46" y1="196" x2="268" y2="196" stroke="#2b3648"/>
+  <line x1="46" y1="210" x2="268" y2="210" stroke="#2b3648"/>
+  <rect x="47" y="170" width="220" height="26" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+  <text x="157" y="187" class="mono" font-size="10.2" font-weight="700" fill="#6ee7b7" text-anchor="middle">Q_i  (B_r × d)  ← active</text>
+
+  <!-- Matrices K and V (sliced into T_c inner blocks) -->
+  <text x="46" y="248" class="mono" font-size="10" font-weight="700" fill="#67e8f9">K  (N × d)</text>
+  <text x="164" y="248" class="mono" font-size="10" font-weight="700" fill="#67e8f9">V  (N × d)</text>
+  <rect x="46" y="256" width="104" height="104" rx="6" fill="#18202f" stroke="#364257"/>
+  <line x1="46" y1="282" x2="150" y2="282" stroke="#2b3648"/>
+  <line x1="46" y1="312" x2="150" y2="312" stroke="#2b3648"/>
+  <line x1="46" y1="336" x2="150" y2="336" stroke="#2b3648"/>
+  <rect x="47" y="282" width="102" height="30" fill="#0a2d3a" stroke="#22d3ee" stroke-width="1.4"/>
+  <text x="98" y="301" class="mono" font-size="9.8" font-weight="700" fill="#67e8f9" text-anchor="middle">K_j (B_c×d)</text>
+
+  <rect x="164" y="256" width="104" height="104" rx="6" fill="#18202f" stroke="#364257"/>
+  <line x1="164" y1="282" x2="268" y2="282" stroke="#2b3648"/>
+  <line x1="164" y1="312" x2="268" y2="312" stroke="#2b3648"/>
+  <line x1="164" y1="336" x2="268" y2="336" stroke="#2b3648"/>
+  <rect x="165" y="282" width="102" height="30" fill="#0a2d3a" stroke="#22d3ee" stroke-width="1.4"/>
+  <text x="216" y="301" class="mono" font-size="9.8" font-weight="700" fill="#67e8f9" text-anchor="middle">V_j (B_c×d)</text>
+  <text x="157" y="376" class="mono" font-size="9.2" fill="#9aa7bc" text-anchor="middle">T_c inner KV blocks streamed per Q_i</text>
+
+  <!-- Output O + L (O(N) only!) -->
+  <text x="46" y="405" class="mono" font-size="10" font-weight="700" fill="#fcd34d">Output O (N×d)</text>
+  <text x="224" y="405" class="mono" font-size="10" font-weight="700" fill="#fcd34d">L (N×1)</text>
+  <rect x="46" y="413" width="168" height="72" rx="6" fill="#18202f" stroke="#364257"/>
+  <line x1="46" y1="431" x2="214" y2="431" stroke="#2b3648"/>
+  <line x1="46" y1="459" x2="214" y2="459" stroke="#2b3648"/>
+  <rect x="47" y="431" width="166" height="28" fill="#2b2110" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="130" y="449" class="mono" font-size="10" font-weight="700" fill="#fcd34d" text-anchor="middle">O_i (B_r × d)</text>
+
+  <rect x="226" y="413" width="42" height="72" rx="6" fill="#18202f" stroke="#364257"/>
+  <rect x="227" y="431" width="40" height="28" fill="#2b2110" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="247" y="449" class="mono" font-size="10" font-weight="700" fill="#fcd34d" text-anchor="middle">L_i</text>
+  <text x="157" y="502" class="mono" font-size="9.2" font-weight="600" fill="#6ee7b7" text-anchor="middle">O(N) saved only — NO N×N P matrix!</text>
+
+  <!-- ===================================================================== -->
+  <!-- HBM <-> SRAM TRANSFER ARROWS (Gap x=286..364)                         -->
+  <!-- ===================================================================== -->
+  <!-- Load Q_i once -->
+  <line x1="270" y1="183" x2="360" y2="183" stroke="#34d399" stroke-width="2"/>
+  <polygon points="358,178.5 358,187.5 366,183" fill="#34d399"/>
+  <rect x="292" y="159" width="68" height="19" rx="4" fill="#0b2822" stroke="#10b981"/>
+  <text x="326" y="172" class="mono" font-size="8.8" font-weight="700" fill="#6ee7b7" text-anchor="middle">Load 1×</text>
+
+  <!-- Stream K_j, V_j -->
+  <line x1="270" y1="297" x2="360" y2="297" stroke="#22d3ee" stroke-width="2"/>
+  <polygon points="358,292.5 358,301.5 366,297" fill="#22d3ee"/>
+  <rect x="290" y="273" width="72" height="19" rx="4" fill="#0a2530" stroke="#22d3ee"/>
+  <text x="326" y="286" class="mono" font-size="8.8" font-weight="700" fill="#67e8f9" text-anchor="middle">Stream j</text>
+
+  <!-- Write O_i, L_i once (right-to-left!) -->
+  <line x1="366" y1="454" x2="278" y2="454" stroke="#f59e0b" stroke-width="2.2"/>
+  <polygon points="280,449.5 280,458.5 272,454" fill="#f59e0b"/>
+  <rect x="290" y="429" width="72" height="19" rx="4" fill="#2b2110" stroke="#f59e0b"/>
+  <text x="326" y="442" class="mono" font-size="8.8" font-weight="700" fill="#fcd34d" text-anchor="middle">Write 1×</text>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT PANEL: ON-CHIP SRAM DIE BOX (x=366..932, w=566, y=92..512)      -->
+  <!-- ===================================================================== -->
+  <rect x="366" y="92" width="566" height="420" rx="12" fill="#0c1d19" stroke="#10b981" stroke-width="1.8"/>
+  <path d="M 366 104 Q 366 92 378 92 L 920 92 Q 932 92 932 104 L 932 126 L 366 126 Z" fill="#0f2c23"/>
+  <line x1="366" y1="126" x2="932" y2="126" stroke="#10b981" stroke-opacity="0.55"/>
+  <circle cx="384" cy="109" r="4" fill="#34d399"/>
+  <text x="396" y="114" class="mono" font-size="11" font-weight="700" fill="#ecfdf5" letter-spacing="0.6">ON-CHIP SRAM (PER THREAD BLOCK / SM)</text>
+  <rect x="814" y="100" width="104" height="19" rx="4" fill="#063729" stroke="#34d399" stroke-opacity="0.65"/>
+  <text x="866" y="113" class="mono" font-size="9.5" font-weight="700" fill="#34d399" text-anchor="middle">~19+ TB/s DIE</text>
+
+  <!-- STEP 1: Load Q_i Once (y=138..192) -->
+  <rect x="382" y="138" width="534" height="54" rx="8" fill="#102520" stroke="#34d399" stroke-opacity="0.75" stroke-width="1.2"/>
+  <rect x="394" y="147" width="194" height="20" rx="4" fill="#063729" stroke="#10b981"/>
+  <text x="491" y="160.5" class="mono" font-size="9.3" font-weight="700" fill="#6ee7b7" text-anchor="middle">1 · OUTER LOOP (i = 1 .. T_r)</text>
+  <text x="602" y="161" class="sans" font-size="11.5" font-weight="700" fill="#eef2f7">Load Q_i Once &amp; Pin in Registers / SRAM</text>
+  <text x="396" y="182" class="mono" font-size="10" fill="#a7f3d0">Init in SRAM:  O_tilde_i = 0 (B_r×d),   m_i = −∞ (B_r),   l_i = 0 (B_r)</text>
+
+  <!-- Down arrow Step 1 -> Inner Loop -->
+  <line x1="649" y1="192" x2="649" y2="202" stroke="#34d399" stroke-width="1.6"/>
+  <polygon points="645,201 653,201 649,207" fill="#34d399"/>
+
+  <!-- INNER LOOP CONTAINER (j = 1 .. T_c): x=382..916, y=208..406 -->
+  <rect x="382" y="208" width="534" height="198" rx="9" fill="#0d1822" stroke="#22d3ee" stroke-width="1.3" stroke-dasharray="5 3"/>
+  <rect x="396" y="216" width="294" height="20" rx="4" fill="#0a2530" stroke="#22d3ee" stroke-opacity="0.75"/>
+  <text x="543" y="229.5" class="mono" font-size="9.3" font-weight="700" fill="#67e8f9" text-anchor="middle">INNER LOOP (j = 1 .. T_c) · STREAM K_j, V_j</text>
+  <text x="902" y="230" class="mono" font-size="9.2" fill="#9aa7bc" text-anchor="end">Zero HBM spills inside loop</text>
+
+  <!-- STEP 2: Tile Scores S_ij (x=396..608, y=246..374) -->
+  <rect x="396" y="246" width="212" height="128" rx="8" fill="#122431" stroke="#22d3ee" stroke-opacity="0.75" stroke-width="1.2"/>
+  <text x="410" y="266" class="mono" font-size="9.8" font-weight="700" fill="#67e8f9">2 · TILE SCORE GEMM</text>
+  <rect x="408" y="276" width="188" height="28" rx="5" fill="#0b1520" stroke="#22d3ee" stroke-opacity="0.55"/>
+  <text x="502" y="294" class="mono" font-size="10.8" font-weight="700" fill="#e0f2fe" text-anchor="middle">S_ij = Q_i K_j^T / √d</text>
+
+  <!-- Mini SRAM Tile Grid Illustration -->
+  <g transform="translate(412, 314)">
+    <rect x="0" y="0" width="44" height="44" rx="4" fill="#0a2d3a" stroke="#22d3ee"/>
+    <line x1="14.6" y1="0" x2="14.6" y2="44" stroke="#22d3ee" stroke-opacity="0.35"/>
+    <line x1="29.3" y1="0" x2="29.3" y2="44" stroke="#22d3ee" stroke-opacity="0.35"/>
+    <line x1="0" y1="14.6" x2="44" y2="14.6" stroke="#22d3ee" stroke-opacity="0.35"/>
+    <line x1="0" y1="29.3" x2="44" y2="29.3" stroke="#22d3ee" stroke-opacity="0.35"/>
+    <rect x="7" y="14" width="30" height="16" rx="3" fill="#0a2d3a"/>
+    <text x="22" y="25" class="mono" font-size="8.8" font-weight="700" fill="#67e8f9" text-anchor="middle">S_ij</text>
+  </g>
+  <text x="466" y="330" class="mono" font-size="9.5" fill="#cbd5e1">Shape: B_r × B_c</text>
+  <text x="466" y="346" class="sans" font-size="9.8" fill="#6ee7b7">Lives only in SRAM</text>
+  <text x="466" y="361" class="sans" font-size="9.5" fill="#9aa7bc">Optional causal mask</text>
+
+  <!-- Arrow Step 2 -> Step 3 -->
+  <line x1="608" y1="310" x2="628" y2="310" stroke="#34d399" stroke-width="1.8"/>
+  <polygon points="627,306 627,314 634,310" fill="#34d399"/>
+
+  <!-- STEP 3: Online Safe Softmax + Rescaled PV (x=634..904, y=246..374) -->
+  <rect x="634" y="246" width="270" height="128" rx="8" fill="#0d2621" stroke="#10b981" stroke-width="1.3"/>
+  <text x="648" y="266" class="mono" font-size="9.8" font-weight="700" fill="#34d399">3 · ONLINE SAFE SOFTMAX &amp; PV</text>
+
+  <text x="648" y="287" class="mono" font-size="9.5" fill="#e2e8f0">m_new = max(m_i, rowmax(S_ij))</text>
+  <text x="648" y="306" class="mono" font-size="9.5" fill="#67e8f9">P_tilde_ij = exp(S_ij − m_new)</text>
+  <text x="648" y="325" class="mono" font-size="9.5" fill="#a7f3d0">l_i ← e^Δm · l_i + rowsum(P_tilde)</text>
+  <rect x="644" y="337" width="250" height="27" rx="5" fill="#063729" stroke="#34d399" stroke-opacity="0.75"/>
+  <text x="769" y="354" class="mono" font-size="9.5" font-weight="700" fill="#6ee7b7" text-anchor="middle">O_tilde_i ← e^Δm·O_tilde_i + P_tilde·V_j</text>
+
+  <!-- Loopback Arrow across bottom of Inner Loop -->
+  <path d="M 769 374 L 769 393 L 502 393 L 502 380" fill="none" stroke="#22d3ee" stroke-width="1.5"/>
+  <polygon points="498,382 506,382 502,375" fill="#22d3ee"/>
+  <rect x="568" y="383" width="138" height="17" rx="4" fill="#0d1822" stroke="#22d3ee" stroke-opacity="0.55"/>
+  <text x="637" y="395" class="mono" font-size="9" font-weight="600" fill="#67e8f9" text-anchor="middle">Next tile j ← j + 1</text>
+
+  <!-- Down arrow Inner Loop -> Step 4 -->
+  <line x1="649" y1="406" x2="649" y2="416" stroke="#f59e0b" stroke-width="1.6"/>
+  <polygon points="645,415 653,415 649,421" fill="#f59e0b"/>
+
+  <!-- STEP 4: Finalize & Write Once (y=422..496) -->
+  <rect x="382" y="422" width="534" height="74" rx="8" fill="#1e1a12" stroke="#f59e0b" stroke-width="1.3"/>
+  <rect x="394" y="431" width="248" height="20" rx="4" fill="#2b2110" stroke="#f59e0b" stroke-opacity="0.8"/>
+  <text x="518" y="444.5" class="mono" font-size="9.5" font-weight="700" fill="#fcd34d" text-anchor="middle">4 · AFTER INNER LOOP: FINALIZE ONCE</text>
+  <text x="902" y="445" class="mono" font-size="9.5" fill="#fde68a" text-anchor="end">Write O_i, L_i → HBM once</text>
+
+  <rect x="394" y="458" width="244" height="28" rx="5" fill="#131924" stroke="#f59e0b" stroke-opacity="0.55"/>
+  <text x="516" y="476" class="mono" font-size="10.2" font-weight="700" fill="#fef3c7" text-anchor="middle">O_i = O_tilde_i / l_i  (1 divide)</text>
+
+  <rect x="650" y="458" width="254" height="28" rx="5" fill="#131924" stroke="#34d399" stroke-opacity="0.55"/>
+  <text x="777" y="476" class="mono" font-size="10.2" font-weight="700" fill="#6ee7b7" text-anchor="middle">L_i = m_i + log(l_i)  (bwd recompute)</text>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM COMPARISON CALLOUT BANNER (y=528..616, h=88)                   -->
+  <!-- ===================================================================== -->
+  <!-- Left Card: Standard Attention -->
+  <rect x="28" y="528" width="374" height="88" rx="10" fill="#241219" stroke="#f43f5e" stroke-opacity="0.75" stroke-width="1.3"/>
+  <text x="46" y="550" class="mono" font-size="10" font-weight="700" fill="#fb7185" letter-spacing="0.7">STANDARD ATTENTION (HBM-BOUND)</text>
+  <text x="46" y="578" class="mono" font-size="19.5" font-weight="700" fill="#ffe4e6">16.0 GiB</text>
+  <text x="160" y="577" class="sans" font-size="12" font-weight="600" fill="#fda4af">P matrix @ 16k ctx (32 heads)</text>
+  <text x="46" y="601" class="mono" font-size="10" fill="#fecdd3">512 GiB across 32 layers · Θ(Nd + N²) HBM I/O</text>
+
+  <!-- Center Hero Ratio Pill -->
+  <rect x="414" y="538" width="132" height="68" rx="10" fill="#0b3124" stroke="#34d399" stroke-width="1.6"/>
+  <text x="480" y="566" class="mono" font-size="16" font-weight="700" fill="#34d399" text-anchor="middle">8,192×</text>
+  <text x="480" y="584" class="mono" font-size="10" font-weight="700" fill="#d1fae5" text-anchor="middle">SMALLER</text>
+  <text x="480" y="598" class="sans" font-size="9.5" fill="#6ee7b7" text-anchor="middle">0 approximation</text>
+
+  <!-- Right Card: FlashAttention-2 -->
+  <rect x="558" y="528" width="374" height="88" rx="10" fill="#0b2822" stroke="#10b981" stroke-width="1.4"/>
+  <text x="576" y="550" class="mono" font-size="10" font-weight="700" fill="#34d399" letter-spacing="0.7">FLASHATTENTION-2 (SRAM-TILED)</text>
+  <text x="576" y="578" class="mono" font-size="19.5" font-weight="700" fill="#ecfdf5">2.0 MiB</text>
+  <text x="678" y="577" class="sans" font-size="12" font-weight="600" fill="#a7f3d0">saved L stats @ 16k ctx (FP32)</text>
+  <text x="576" y="601" class="mono" font-size="10" fill="#6ee7b7">Exact math · Θ(N²d² / M) HBM I/O · 2–4× faster</text>
+</svg>
