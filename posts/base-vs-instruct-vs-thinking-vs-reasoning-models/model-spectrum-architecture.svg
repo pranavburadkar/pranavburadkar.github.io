@@ -1,0 +1,293 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" width="960" height="660" role="img" aria-labelledby="spectrum-title spectrum-desc">
+  <title id="spectrum-title">The Modern LLM Variant Spectrum</title>
+  <desc id="spectrum-desc">Architectural comparison of six LLM variants sharing the same Transformer backbone across Post-Training Recipe, Inference Token Flow, and Best Production Fit: Base ("Normal"), Instruct / Chat, Distilled Reasoner, RL Reasoning ("Thinking"), Hybrid / Adaptive Thinking, and Agentic / Interleaved. Clarifies that Thinking refers to the inference scratchpad mechanism (test-time compute) while Reasoning refers to the RL training paradigm (search and verification).</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Lab Card -->
+  <rect x="1" y="1" width="958" height="658" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="80" x2="936" y2="80" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="26" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 01 // POST-TRAINING &amp; INFERENCE TAXONOMY</text>
+  <text x="28" y="49" class="sans" font-size="18.5" font-weight="700" fill="#eef2f7" letter-spacing="0.3">THE MODERN LLM VARIANT SPECTRUM</text>
+  <text x="28" y="68" class="sans" font-size="12" fill="#9aa7bc">Same Transformer backbone, six distinct post-training recipes &amp; inference behaviors</text>
+
+  <!-- Top-Right Status Pill -->
+  <rect x="744" y="23" width="188" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="761" cy="39" r="3.5" fill="#10b981"/>
+  <text x="773" y="43" class="mono" font-size="10.2" font-weight="600" fill="#cbd5e1">6 VARIANT ARCHETYPES</text>
+
+  <!-- Column Header Strip (Cols: 28..238 | 238..422 | 422..738 | 738..932) -->
+  <rect x="28" y="89" width="904" height="24" rx="6" fill="#121823" stroke="#1f2937" stroke-width="1"/>
+  <line x1="238" y1="94" x2="238" y2="108" stroke="#263245" stroke-width="1"/>
+  <line x1="422" y1="94" x2="422" y2="108" stroke="#263245" stroke-width="1"/>
+  <line x1="738" y1="94" x2="738" y2="108" stroke="#263245" stroke-width="1"/>
+  <text x="46" y="105" class="mono" font-size="9.6" font-weight="700" fill="#7c8aa3" letter-spacing="0.6">VARIANT</text>
+  <text x="249" y="105" class="mono" font-size="9.6" font-weight="700" fill="#7c8aa3" letter-spacing="0.6">POST-TRAINING RECIPE</text>
+  <text x="434" y="105" class="mono" font-size="9.6" font-weight="700" fill="#7c8aa3" letter-spacing="0.6">INFERENCE TOKEN FLOW</text>
+  <text x="750" y="105" class="mono" font-size="9.6" font-weight="700" fill="#7c8aa3" letter-spacing="0.6">BEST PRODUCTION FIT</text>
+
+  <!-- ===================================================================== -->
+  <!-- ROW 1: BASE ("NORMAL") (y=120..190, h=70)                             -->
+  <!-- ===================================================================== -->
+  <g>
+    <rect x="28" y="120" width="904" height="70" rx="10" fill="#131924" stroke="#263143" stroke-width="1"/>
+    <rect x="33" y="130" width="3.5" height="50" rx="1.8" fill="#64748b"/>
+    <line x1="238" y1="130" x2="238" y2="180" stroke="#1f2937" stroke-width="1"/>
+    <line x1="422" y1="130" x2="422" y2="180" stroke="#1f2937" stroke-width="1"/>
+    <line x1="738" y1="130" x2="738" y2="180" stroke="#1f2937" stroke-width="1"/>
+
+    <!-- Col 1: Variant -->
+    <rect x="46" y="129" width="84" height="17" rx="4" fill="#1e293b" stroke="#64748b" stroke-opacity="0.7"/>
+    <text x="88" y="141" class="mono" font-size="8.6" font-weight="700" fill="#cbd5e1" text-anchor="middle">01 · BASE LM</text>
+    <text x="46" y="164" class="sans" font-size="13" font-weight="700" fill="#eef2f7">Base ("Normal")</text>
+    <text x="46" y="180" class="mono" font-size="9.2" fill="#9aa7bc">Raw causal LM · no chat EOS</text>
+
+    <!-- Col 2: Post-Training Recipe -->
+    <text x="249" y="150" class="sans" font-size="11.5" font-weight="600" fill="#eef2f7">Pre-training only</text>
+    <text x="249" y="167" class="mono" font-size="9.5" fill="#9aa7bc">36T+ tokens · next-token CE</text>
+
+    <!-- Col 3: Inference Token Flow -->
+    <rect x="434" y="134" width="58" height="24" rx="5" fill="#1a2232" stroke="#475569" stroke-width="1"/>
+    <text x="463" y="150" class="mono" font-size="9.5" fill="#cbd5e1" text-anchor="middle">prompt</text>
+    <line x1="496" y1="146" x2="512" y2="146" stroke="#64748b" stroke-width="1.5"/>
+    <polygon points="511,142.5 511,149.5 517,146" fill="#64748b"/>
+    <rect x="519" y="134" width="198" height="24" rx="5" fill="#18202f" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="618" y="150" class="mono" font-size="9.5" fill="#cbd5e1" text-anchor="middle">raw text continuation</text>
+    <text x="434" y="176" class="mono" font-size="8.8" fill="#7c8aa3">Continues document style; uncalibrated turn stops</text>
+
+    <!-- Col 4: Best Production Fit -->
+    <text x="750" y="149" class="sans" font-size="10.8" font-weight="500" fill="#cbd5e1">Custom RL, domain pretrain,</text>
+    <text x="750" y="166" class="sans" font-size="10.8" fill="#9aa7bc">raw text completion</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- ROW 2: INSTRUCT / CHAT (y=199..269, h=70)                             -->
+  <!-- ===================================================================== -->
+  <g>
+    <rect x="28" y="199" width="904" height="70" rx="10" fill="#111a24" stroke="#22d3ee" stroke-opacity="0.38" stroke-width="1"/>
+    <rect x="33" y="209" width="3.5" height="50" rx="1.8" fill="#22d3ee"/>
+    <line x1="238" y1="209" x2="238" y2="259" stroke="#1e2c3a" stroke-width="1"/>
+    <line x1="422" y1="209" x2="422" y2="259" stroke="#1e2c3a" stroke-width="1"/>
+    <line x1="738" y1="209" x2="738" y2="259" stroke="#1e2c3a" stroke-width="1"/>
+
+    <!-- Col 1: Variant -->
+    <rect x="46" y="208" width="92" height="17" rx="4" fill="#0a2530" stroke="#22d3ee" stroke-opacity="0.7"/>
+    <text x="92" y="220" class="mono" font-size="8.6" font-weight="700" fill="#67e8f9" text-anchor="middle">02 · INSTRUCT</text>
+    <text x="46" y="243" class="sans" font-size="13" font-weight="700" fill="#eef2f7">Instruct / Chat</text>
+    <text x="46" y="259" class="mono" font-size="9.2" fill="#67e8f9">Single-pass assistant</text>
+
+    <!-- Col 2: Post-Training Recipe -->
+    <text x="249" y="229" class="sans" font-size="11.5" font-weight="600" fill="#eef2f7">SFT (chat template)</text>
+    <text x="249" y="246" class="mono" font-size="9.5" fill="#9aa7bc">+ DPO / RLHF alignment</text>
+
+    <!-- Col 3: Inference Token Flow -->
+    <rect x="434" y="213" width="58" height="24" rx="5" fill="#1a2232" stroke="#475569" stroke-width="1"/>
+    <text x="463" y="229" class="mono" font-size="9.5" fill="#cbd5e1" text-anchor="middle">prompt</text>
+    <line x1="496" y1="225" x2="512" y2="225" stroke="#22d3ee" stroke-width="1.5"/>
+    <polygon points="511,221.5 511,228.5 517,225" fill="#22d3ee"/>
+    <rect x="519" y="213" width="198" height="24" rx="5" fill="#0a2530" stroke="#22d3ee" stroke-width="1.1"/>
+    <text x="618" y="229" class="mono" font-size="9.5" font-weight="600" fill="#67e8f9" text-anchor="middle">direct answer (1 pass)</text>
+    <text x="434" y="255" class="mono" font-size="8.8" fill="#7c8aa3">Fast TTFT · linear output; prompted CoT rarely backtracks</text>
+
+    <!-- Col 4: Best Production Fit -->
+    <text x="750" y="228" class="sans" font-size="10.8" font-weight="500" fill="#cbd5e1">Low-latency chat, extraction,</text>
+    <text x="750" y="245" class="sans" font-size="10.8" fill="#9aa7bc">deterministic JSON APIs</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- ROW 3: DISTILLED REASONER (y=278..348, h=70)                          -->
+  <!-- ===================================================================== -->
+  <g>
+    <rect x="28" y="278" width="904" height="70" rx="10" fill="#101a28" stroke="#38bdf8" stroke-opacity="0.42" stroke-width="1"/>
+    <rect x="33" y="288" width="3.5" height="50" rx="1.8" fill="#38bdf8"/>
+    <line x1="238" y1="288" x2="238" y2="338" stroke="#1e2d40" stroke-width="1"/>
+    <line x1="422" y1="288" x2="422" y2="338" stroke="#1e2d40" stroke-width="1"/>
+    <line x1="738" y1="288" x2="738" y2="338" stroke="#1e2d40" stroke-width="1"/>
+
+    <!-- Col 1: Variant -->
+    <rect x="46" y="287" width="98" height="17" rx="4" fill="#0e2440" stroke="#38bdf8" stroke-opacity="0.75"/>
+    <text x="95" y="299" class="mono" font-size="8.6" font-weight="700" fill="#7dd3fc" text-anchor="middle">03 · DISTILLED</text>
+    <text x="46" y="322" class="sans" font-size="13" font-weight="700" fill="#eef2f7">Distilled Reasoner</text>
+    <text x="46" y="338" class="mono" font-size="9.2" fill="#7dd3fc">R1-Distill (7B–32B dense)</text>
+
+    <!-- Col 2: Post-Training Recipe -->
+    <text x="249" y="308" class="sans" font-size="11.5" font-weight="600" fill="#eef2f7">SFT on R1 traces</text>
+    <text x="249" y="325" class="mono" font-size="9.5" fill="#9aa7bc">~800k &lt;think&gt; samples</text>
+
+    <!-- Col 3: Inference Token Flow -->
+    <rect x="434" y="292" width="58" height="24" rx="5" fill="#1a2232" stroke="#475569" stroke-width="1"/>
+    <text x="463" y="308" class="mono" font-size="9.5" fill="#cbd5e1" text-anchor="middle">prompt</text>
+    <line x1="496" y1="304" x2="512" y2="304" stroke="#38bdf8" stroke-width="1.5"/>
+    <polygon points="511,300.5 511,307.5 517,304" fill="#38bdf8"/>
+    <rect x="519" y="292" width="88" height="24" rx="5" fill="#0e2440" stroke="#38bdf8" stroke-width="1.1"/>
+    <text x="563" y="308" class="mono" font-size="9.5" font-weight="600" fill="#7dd3fc" text-anchor="middle">&lt;think&gt;</text>
+    <line x1="611" y1="304" x2="627" y2="304" stroke="#38bdf8" stroke-width="1.5"/>
+    <polygon points="626,300.5 626,307.5 632,304" fill="#38bdf8"/>
+    <rect x="634" y="292" width="83" height="24" rx="5" fill="#0b2822" stroke="#34d399" stroke-width="1"/>
+    <text x="675.5" y="308" class="mono" font-size="9.5" font-weight="600" fill="#6ee7b7" text-anchor="middle">answer</text>
+    <text x="434" y="334" class="mono" font-size="8.8" fill="#7c8aa3">Transfers teacher reasoning patterns into compact dense weights</text>
+
+    <!-- Col 4: Best Production Fit -->
+    <text x="750" y="307" class="sans" font-size="10.8" font-weight="500" fill="#cbd5e1">Budget local reasoning</text>
+    <text x="750" y="324" class="sans" font-size="10.8" fill="#9aa7bc">(7B–32B on 1 GPU)</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- ROW 4: RL REASONING ("THINKING") (y=357..427, h=70)                   -->
+  <!-- ===================================================================== -->
+  <g>
+    <rect x="28" y="357" width="904" height="70" rx="10" fill="#0e1d1a" stroke="#10b981" stroke-opacity="0.65" stroke-width="1.2"/>
+    <rect x="33" y="367" width="3.5" height="50" rx="1.8" fill="#10b981"/>
+    <line x1="238" y1="367" x2="238" y2="417" stroke="#18322c" stroke-width="1"/>
+    <line x1="422" y1="367" x2="422" y2="417" stroke="#18322c" stroke-width="1"/>
+    <line x1="738" y1="367" x2="738" y2="417" stroke="#18322c" stroke-width="1"/>
+
+    <!-- Col 1: Variant -->
+    <rect x="46" y="366" width="96" height="17" rx="4" fill="#0a2d22" stroke="#10b981" stroke-opacity="0.85"/>
+    <text x="94" y="378" class="mono" font-size="8.6" font-weight="700" fill="#34d399" text-anchor="middle">04 · RL / RLVR</text>
+    <text x="46" y="401" class="sans" font-size="12.2" font-weight="700" fill="#ecfdf5">RL Reasoning ("Thinking")</text>
+    <text x="46" y="417" class="mono" font-size="9.2" fill="#6ee7b7">DeepSeek-R1 · o1/o3 · QwQ</text>
+
+    <!-- Col 2: Post-Training Recipe -->
+    <text x="249" y="387" class="sans" font-size="11.5" font-weight="600" fill="#ecfdf5">GRPO / RLVR</text>
+    <text x="249" y="404" class="mono" font-size="9.3" fill="#a7f3d0">Verifiable rewards (math/code)</text>
+
+    <!-- Col 3: Inference Token Flow -->
+    <rect x="434" y="371" width="52" height="24" rx="5" fill="#1a2232" stroke="#475569" stroke-width="1"/>
+    <text x="460" y="387" class="mono" font-size="9.2" fill="#cbd5e1" text-anchor="middle">prompt</text>
+    <line x1="489" y1="383" x2="502" y2="383" stroke="#34d399" stroke-width="1.5"/>
+    <polygon points="501,379.5 501,386.5 507,383" fill="#34d399"/>
+    <rect x="509" y="371" width="150" height="24" rx="5" fill="#0a2d22" stroke="#10b981" stroke-width="1.2"/>
+    <text x="584" y="387" class="mono" font-size="9" font-weight="700" fill="#34d399" text-anchor="middle">search/verify/backtrack</text>
+    <line x1="662" y1="383" x2="675" y2="383" stroke="#34d399" stroke-width="1.5"/>
+    <polygon points="674,379.5 674,386.5 680,383" fill="#34d399"/>
+    <rect x="682" y="371" width="46" height="24" rx="5" fill="#065f46" stroke="#34d399" stroke-width="1.1"/>
+    <text x="705" y="387" class="mono" font-size="9.2" font-weight="700" fill="#ecfdf5" text-anchor="middle">ans</text>
+    <text x="434" y="413" class="mono" font-size="8.8" fill="#6ee7b7">Emergent self-check &amp; "aha moment" · scales with hardness</text>
+
+    <!-- Col 4: Best Production Fit -->
+    <text x="750" y="386" class="sans" font-size="10.8" font-weight="500" fill="#d1fae5">Hard math, code proofs,</text>
+    <text x="750" y="403" class="sans" font-size="10.8" fill="#a7f3d0">architecture design</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- ROW 5: HYBRID / ADAPTIVE THINKING (y=436..506, h=70)                  -->
+  <!-- ===================================================================== -->
+  <g>
+    <rect x="28" y="436" width="904" height="70" rx="10" fill="#131c1c" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.1"/>
+    <!-- Dual-tone Emerald + Amber inset accent bar -->
+    <rect x="33" y="446" width="3.5" height="24" rx="1.6" fill="#10b981"/>
+    <rect x="33" y="472" width="3.5" height="24" rx="1.6" fill="#f59e0b"/>
+    <line x1="238" y1="446" x2="238" y2="496" stroke="#253336" stroke-width="1"/>
+    <line x1="422" y1="446" x2="422" y2="496" stroke="#253336" stroke-width="1"/>
+    <line x1="738" y1="446" x2="738" y2="496" stroke="#253336" stroke-width="1"/>
+
+    <!-- Col 1: Variant (Dual Emerald + Amber Badges) -->
+    <rect x="46" y="445" width="70" height="17" rx="4" fill="#0b2822" stroke="#10b981" stroke-opacity="0.8"/>
+    <text x="81" y="457" class="mono" font-size="8.5" font-weight="700" fill="#34d399" text-anchor="middle">05 · HYBRID</text>
+    <rect x="120" y="445" width="54" height="17" rx="4" fill="#2b2110" stroke="#f59e0b" stroke-opacity="0.8"/>
+    <text x="147" y="457" class="mono" font-size="8.5" font-weight="700" fill="#fcd34d" text-anchor="middle">ADAPT</text>
+    <text x="46" y="480" class="sans" font-size="12" font-weight="700" fill="#eef2f7">Hybrid / Adaptive Thinking</text>
+    <text x="46" y="496" class="mono" font-size="9.2" fill="#fcd34d">1 checkpoint · dual mode</text>
+
+    <!-- Col 2: Post-Training Recipe -->
+    <text x="249" y="466" class="sans" font-size="11.5" font-weight="600" fill="#eef2f7">Mode-fusion SFT</text>
+    <text x="249" y="483" class="mono" font-size="9.5" fill="#9aa7bc">+ General RL (4-stage)</text>
+
+    <!-- Col 3: Inference Token Flow -->
+    <rect x="434" y="450" width="54" height="24" rx="5" fill="#1b2433" stroke="#64748b" stroke-width="1"/>
+    <text x="461" y="466" class="mono" font-size="9.1" font-weight="700" fill="#cbd5e1" text-anchor="middle">toggle</text>
+    <line x1="491" y1="462" x2="501" y2="462" stroke="#9aa7bc" stroke-width="1.3"/>
+    <rect x="503" y="450" width="108" height="24" rx="5" fill="#0b2822" stroke="#10b981" stroke-width="1"/>
+    <text x="557" y="466" class="mono" font-size="8.9" font-weight="600" fill="#6ee7b7" text-anchor="middle">&lt;think&gt;&lt;/think&gt;</text>
+    <text x="619.5" y="466" class="mono" font-size="9" font-weight="700" fill="#7c8aa3" text-anchor="middle">or</text>
+    <rect x="629" y="450" width="99" height="24" rx="5" fill="#2b2110" stroke="#f59e0b" stroke-width="1"/>
+    <text x="678.5" y="466" class="mono" font-size="8.9" font-weight="600" fill="#fcd34d" text-anchor="middle">budget / effort</text>
+    <text x="434" y="492" class="mono" font-size="8.8" fill="#9aa7bc">enable_thinking · thinking_level · reasoning_effort</text>
+
+    <!-- Col 4: Best Production Fit -->
+    <text x="750" y="465" class="sans" font-size="10.8" font-weight="500" fill="#eef2f7">Unified fleet (Qwen3,</text>
+    <text x="750" y="482" class="sans" font-size="10.8" fill="#9aa7bc">Claude, Gemini, GPT-5)</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- ROW 6: AGENTIC / INTERLEAVED (y=515..585, h=70)                       -->
+  <!-- ===================================================================== -->
+  <g>
+    <rect x="28" y="515" width="904" height="70" rx="10" fill="#1a1712" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.2"/>
+    <rect x="33" y="525" width="3.5" height="50" rx="1.8" fill="#f59e0b"/>
+    <line x1="238" y1="525" x2="238" y2="575" stroke="#2f271a" stroke-width="1"/>
+    <line x1="422" y1="525" x2="422" y2="575" stroke="#2f271a" stroke-width="1"/>
+    <line x1="738" y1="525" x2="738" y2="575" stroke="#2f271a" stroke-width="1"/>
+
+    <!-- Col 1: Variant -->
+    <rect x="46" y="524" width="94" height="17" rx="4" fill="#2b2110" stroke="#f59e0b" stroke-opacity="0.8"/>
+    <text x="93" y="536" class="mono" font-size="8.6" font-weight="700" fill="#fcd34d" text-anchor="middle">06 · AGENTIC</text>
+    <text x="46" y="559" class="sans" font-size="12.8" font-weight="700" fill="#fef3c7">Agentic / Interleaved</text>
+    <text x="46" y="575" class="mono" font-size="9.2" fill="#fcd34d">Claude 4+ · DeepSeek-V3.2</text>
+
+    <!-- Col 2: Post-Training Recipe -->
+    <text x="249" y="545" class="sans" font-size="11.5" font-weight="600" fill="#fef3c7">Multi-turn tool RL</text>
+    <text x="249" y="562" class="mono" font-size="9.5" fill="#fde68a">+ signed reasoning state</text>
+
+    <!-- Col 3: Inference Token Flow (<think> -> tool -> obs -> <think> -> ans) -->
+    <rect x="434" y="529" width="54" height="24" rx="5" fill="#2b2110" stroke="#f59e0b" stroke-width="1.1"/>
+    <text x="461" y="545" class="mono" font-size="8.8" font-weight="600" fill="#fcd34d" text-anchor="middle">&lt;think&gt;</text>
+
+    <line x1="491" y1="541" x2="501" y2="541" stroke="#f59e0b" stroke-width="1.4"/>
+    <polygon points="500,538 500,544 505,541" fill="#f59e0b"/>
+
+    <rect x="506" y="529" width="40" height="24" rx="5" fill="#0a2530" stroke="#22d3ee" stroke-width="1"/>
+    <text x="526" y="545" class="mono" font-size="8.8" font-weight="600" fill="#67e8f9" text-anchor="middle">tool</text>
+
+    <line x1="549" y1="541" x2="559" y2="541" stroke="#22d3ee" stroke-width="1.4"/>
+    <polygon points="558,538 558,544 563,541" fill="#22d3ee"/>
+
+    <rect x="564" y="529" width="38" height="24" rx="5" fill="#1a2232" stroke="#64748b" stroke-width="1"/>
+    <text x="583" y="545" class="mono" font-size="8.8" fill="#cbd5e1" text-anchor="middle">obs</text>
+
+    <line x1="605" y1="541" x2="615" y2="541" stroke="#f59e0b" stroke-width="1.4"/>
+    <polygon points="614,538 614,544 619,541" fill="#f59e0b"/>
+
+    <rect x="620" y="529" width="54" height="24" rx="5" fill="#2b2110" stroke="#f59e0b" stroke-width="1.1"/>
+    <text x="647" y="545" class="mono" font-size="8.8" font-weight="600" fill="#fcd34d" text-anchor="middle">&lt;think&gt;</text>
+
+    <line x1="677" y1="541" x2="687" y2="541" stroke="#34d399" stroke-width="1.4"/>
+    <polygon points="686,538 686,544 691,541" fill="#34d399"/>
+
+    <rect x="692" y="529" width="36" height="24" rx="5" fill="#065f46" stroke="#34d399" stroke-width="1.1"/>
+    <text x="710" y="545" class="mono" font-size="8.8" font-weight="700" fill="#ecfdf5" text-anchor="middle">ans</text>
+
+    <text x="434" y="571" class="mono" font-size="8.8" fill="#fde68a">Echo signed thinking / reasoning_content across tool turns</text>
+
+    <!-- Col 4: Best Production Fit -->
+    <text x="750" y="544" class="sans" font-size="10.8" font-weight="500" fill="#fef3c7">Repo edits, autonomous</text>
+    <text x="750" y="561" class="sans" font-size="10.8" fill="#fde68a">debugging, multi-API loops</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM TERMINOLOGY CALLOUT FOOTER (y=598..644, h=46)                  -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="598" width="904" height="46" rx="10" fill="#111824" stroke="#263245" stroke-width="1"/>
+
+  <!-- Left Pill: "Thinking" (explicit non-overlapping pill + left-aligned label) -->
+  <rect x="38" y="606" width="434" height="30" rx="7" fill="#211a0f" stroke="#f59e0b" stroke-opacity="0.5"/>
+  <rect x="46" y="611" width="76" height="20" rx="4" fill="#36260d" stroke="#f59e0b" stroke-opacity="0.7"/>
+  <text x="84" y="624.5" class="mono" font-size="9.3" font-weight="700" fill="#fcd34d" text-anchor="middle">“Thinking”</text>
+  <text x="130" y="625" class="sans" font-size="10.2" fill="#e2e8f0">= inference scratchpad mechanism (test-time compute)</text>
+
+  <!-- Center Separator Dot -->
+  <circle cx="480" cy="621" r="2.5" fill="#64748b"/>
+
+  <!-- Right Pill: "Reasoning" (explicit non-overlapping pill + left-aligned label) -->
+  <rect x="488" y="606" width="434" height="30" rx="7" fill="#0b241d" stroke="#10b981" stroke-opacity="0.55"/>
+  <rect x="496" y="611" width="84" height="20" rx="4" fill="#0a3829" stroke="#10b981" stroke-opacity="0.75"/>
+  <text x="538" y="624.5" class="mono" font-size="9.3" font-weight="700" fill="#34d399" text-anchor="middle">“Reasoning”</text>
+  <text x="588" y="625" class="sans" font-size="10.2" fill="#e2e8f0">= RL training paradigm (search + verification)</text>
+</svg>
