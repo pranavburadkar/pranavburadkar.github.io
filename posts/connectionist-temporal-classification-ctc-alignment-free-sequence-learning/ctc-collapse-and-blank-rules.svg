@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-labelledby="ctc1-title ctc1-desc">
+  <title id="ctc1-title">The Two Rules of CTC: Merge Repeats, Then Strip Blanks (ε)</title>
+  <desc id="ctc1-desc">Diagram showing the CTC collapse operator B(pi) in two steps: first merge consecutive duplicate tokens, then strip blank tokens (epsilon). Top row demonstrates CAT collapsing from c-c-c-a-a-a-t-t to cat. Middle rows compare BALL without a blank (b-a-l-l incorrectly collapses to bal) against BALL with a blank separator (b-a-l-epsilon-l correctly preserves both L tokens to output ball). Bottom bar highlights that merge-then-strip order matters and that epsilon means no label emitted rather than silence or a space character.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+    <marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f87171"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="498" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 01 // ALIGNMENT COLLAPSE OPERATOR B(π)</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">The Two Rules of CTC: Merge Repeats, Then Strip Blanks (ε)</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Many raw frame-level paths π collapse cleanly into the same target label sequence y</text>
+
+  <rect x="744" y="24" width="188" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="761" cy="40" r="3.5" fill="#10b981"/>
+  <text x="773" y="44" class="mono" font-size="10.2" font-weight="600" fill="#cbd5e1">ORDER: MERGE → STRIP</text>
+
+  <!-- Column headers -->
+  <text x="46" y="103" class="mono" font-size="9.8" font-weight="600" fill="#9aa7bc" letter-spacing="0.8">RAW ALIGNMENT π (PER-FRAME GUESSES)</text>
+  <text x="454" y="103" class="mono" font-size="9.8" font-weight="600" fill="#9aa7bc" letter-spacing="0.8">STEP 1: MERGE REPEATS</text>
+  <text x="698" y="103" class="mono" font-size="9.8" font-weight="600" fill="#9aa7bc" letter-spacing="0.8">STEP 2: STRIP ε → OUTPUT y</text>
+
+  <!-- ===================================================================== -->
+  <!-- ROW 1: "CAT" (y=114..206)                                             -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="114" width="904" height="88" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <text x="46" y="135" class="mono" font-size="10" font-weight="700" fill="#34d399">CASE A // STRETCHED "CAT"</text>
+
+  <!-- Tokens: c c c a a a t t (8 tokens, w=38, gap=6) -->
+  <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" text-anchor="middle">
+    <!-- c group -->
+    <rect x="46" y="146" width="126" height="42" rx="7" fill="#0b3124" stroke="#34d399" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <rect x="52" y="152" width="32" height="30" rx="5" fill="#134e3a"/><text x="68" y="172" fill="#6ee7b7">c</text>
+    <rect x="93" y="152" width="32" height="30" rx="5" fill="#134e3a"/><text x="109" y="172" fill="#6ee7b7">c</text>
+    <rect x="134" y="152" width="32" height="30" rx="5" fill="#134e3a"/><text x="150" y="172" fill="#6ee7b7">c</text>
+    <!-- a group -->
+    <rect x="180" y="146" width="126" height="42" rx="7" fill="#0a2d3a" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <rect x="186" y="152" width="32" height="30" rx="5" fill="#114b5f"/><text x="202" y="172" fill="#67e8f9">a</text>
+    <rect x="227" y="152" width="32" height="30" rx="5" fill="#114b5f"/><text x="243" y="172" fill="#67e8f9">a</text>
+    <rect x="268" y="152" width="32" height="30" rx="5" fill="#114b5f"/><text x="284" y="172" fill="#67e8f9">a</text>
+    <!-- t group -->
+    <rect x="314" y="146" width="85" height="42" rx="7" fill="#3a2a0a" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <rect x="320" y="152" width="32" height="30" rx="5" fill="#593f0b"/><text x="336" y="172" fill="#fcd34d">t</text>
+    <rect x="361" y="152" width="32" height="30" rx="5" fill="#593f0b"/><text x="377" y="172" fill="#fcd34d">t</text>
+  </g>
+
+  <!-- Arrow 1 -->
+  <line x1="408" y1="167" x2="444" y2="167" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-emerald)"/>
+
+  <!-- Step 1 output: c a t -->
+  <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" text-anchor="middle">
+    <rect x="454" y="150" width="36" height="34" rx="6" fill="#0b3124" stroke="#34d399"/><text x="472" y="172" fill="#6ee7b7">c</text>
+    <rect x="498" y="150" width="36" height="34" rx="6" fill="#0a2d3a" stroke="#22d3ee"/><text x="516" y="172" fill="#67e8f9">a</text>
+    <rect x="542" y="150" width="36" height="34" rx="6" fill="#3a2a0a" stroke="#f59e0b"/><text x="560" y="172" fill="#fcd34d">t</text>
+  </g>
+  <text x="594" y="171" class="mono" font-size="9.5" fill="#9aa7bc">no ε present</text>
+
+  <!-- Arrow 2 -->
+  <line x1="654" y1="167" x2="689" y2="167" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+
+  <!-- Step 2 output: "cat" -->
+  <rect x="698" y="144" width="214" height="46" rx="8" fill="#0b3124" stroke="#34d399" stroke-width="1.5"/>
+  <text x="720" y="173" class="mono" font-size="18" font-weight="700" fill="#eef2f7">"cat"</text>
+  <rect x="822" y="155" width="76" height="24" rx="5" fill="#134e3a"/>
+  <text x="860" y="171" class="mono" font-size="10" font-weight="700" fill="#6ee7b7" text-anchor="middle">VALID ✓</text>
+
+  <!-- ===================================================================== -->
+  <!-- ROW 2: "BALL" WITHOUT BLANK — BROKEN (y=216..304)                     -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="216" width="904" height="88" rx="12" fill="#131924" stroke="#5a262c" stroke-width="1.2"/>
+  <text x="46" y="237" class="mono" font-size="10" font-weight="700" fill="#f87171">CASE B // DOUBLE LETTER WITHOUT BLANK (BROKEN)</text>
+
+  <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" text-anchor="middle">
+    <rect x="52" y="252" width="38" height="34" rx="6" fill="#1a2232" stroke="#364257"/><text x="71" y="274" fill="#eef2f7">b</text>
+    <rect x="100" y="252" width="38" height="34" rx="6" fill="#0a2d3a" stroke="#22d3ee"/><text x="119" y="274" fill="#67e8f9">a</text>
+    <!-- l l merged together error box -->
+    <rect x="148" y="246" width="94" height="44" rx="7" fill="#3a161a" stroke="#f87171" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <rect x="155" y="252" width="36" height="32" rx="5" fill="#5c2026"/><text x="173" y="273" fill="#fca5a5">l</text>
+    <rect x="199" y="252" width="36" height="32" rx="5" fill="#5c2026"/><text x="217" y="273" fill="#fca5a5">l</text>
+  </g>
+  <text x="256" y="273" class="sans" font-size="11.5" fill="#fca5a5">adjacent l’s collapse into one</text>
+
+  <!-- Arrow 1 -->
+  <line x1="408" y1="269" x2="444" y2="269" stroke="#f87171" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+  <!-- Step 1 output: b a l -->
+  <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" text-anchor="middle">
+    <rect x="454" y="252" width="36" height="34" rx="6" fill="#1a2232" stroke="#364257"/><text x="472" y="274" fill="#eef2f7">b</text>
+    <rect x="498" y="252" width="36" height="34" rx="6" fill="#0a2d3a" stroke="#22d3ee"/><text x="516" y="274" fill="#67e8f9">a</text>
+    <rect x="542" y="252" width="36" height="34" rx="6" fill="#3a161a" stroke="#f87171"/><text x="560" y="274" fill="#fca5a5">l</text>
+  </g>
+  <text x="594" y="273" class="mono" font-size="9.5" fill="#fca5a5">1 ‘l’ lost</text>
+
+  <!-- Arrow 2 -->
+  <line x1="654" y1="269" x2="689" y2="269" stroke="#f87171" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+  <!-- Step 2 output: "bal" -->
+  <rect x="698" y="246" width="214" height="46" rx="8" fill="#3a161a" stroke="#f87171" stroke-width="1.5"/>
+  <text x="720" y="275" class="mono" font-size="18" font-weight="700" fill="#fecaca">"bal"</text>
+  <rect x="812" y="257" width="86" height="24" rx="5" fill="#5c2026"/>
+  <text x="855" y="273" class="mono" font-size="10" font-weight="700" fill="#fca5a5" text-anchor="middle">WRONG ✕</text>
+
+  <!-- ===================================================================== -->
+  <!-- ROW 3: "BALL" WITH BLANK — PRESERVED (y=318..406)                     -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="318" width="904" height="88" rx="12" fill="#131924" stroke="#1f5c45" stroke-width="1.2"/>
+  <text x="46" y="339" class="mono" font-size="10" font-weight="700" fill="#34d399">CASE C // DOUBLE LETTER SEPARATED BY BLANK TOKEN ε (FIXED)</text>
+
+  <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" text-anchor="middle">
+    <rect x="52" y="354" width="38" height="34" rx="6" fill="#1a2232" stroke="#364257"/><text x="71" y="376" fill="#eef2f7">b</text>
+    <rect x="100" y="354" width="38" height="34" rx="6" fill="#0a2d3a" stroke="#22d3ee"/><text x="119" y="376" fill="#67e8f9">a</text>
+    <rect x="148" y="354" width="38" height="34" rx="6" fill="#0b3124" stroke="#34d399"/><text x="167" y="376" fill="#6ee7b7">l</text>
+    <!-- blank separator -->
+    <rect x="196" y="350" width="54" height="42" rx="7" fill="#3a2a0a" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="223" y="376" fill="#fcd34d">ε</text>
+    <rect x="260" y="354" width="38" height="34" rx="6" fill="#0b3124" stroke="#34d399"/><text x="279" y="376" fill="#6ee7b7">l</text>
+  </g>
+  <text x="312" y="375" class="sans" font-size="11.5" fill="#fde68a">ε blocks merging</text>
+
+  <!-- Arrow 1 -->
+  <line x1="408" y1="371" x2="444" y2="371" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-emerald)"/>
+
+  <!-- Step 1 output: b a l ε l -->
+  <g font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700" text-anchor="middle">
+    <rect x="454" y="354" width="33" height="34" rx="6" fill="#1a2232" stroke="#364257"/><text x="470.5" y="376" fill="#eef2f7">b</text>
+    <rect x="493" y="354" width="33" height="34" rx="6" fill="#0a2d3a" stroke="#22d3ee"/><text x="509.5" y="376" fill="#67e8f9">a</text>
+    <rect x="532" y="354" width="33" height="34" rx="6" fill="#0b3124" stroke="#34d399"/><text x="548.5" y="376" fill="#6ee7b7">l</text>
+    <rect x="571" y="354" width="33" height="34" rx="6" fill="#3a2a0a" stroke="#f59e0b" stroke-dasharray="3 2"/><text x="587.5" y="376" fill="#fcd34d">ε</text>
+    <rect x="610" y="354" width="33" height="34" rx="6" fill="#0b3124" stroke="#34d399"/><text x="626.5" y="376" fill="#6ee7b7">l</text>
+  </g>
+
+  <!-- Arrow 2 -->
+  <line x1="654" y1="371" x2="689" y2="371" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+
+  <!-- Step 2 output: "ball" -->
+  <rect x="698" y="348" width="214" height="46" rx="8" fill="#0b3124" stroke="#34d399" stroke-width="1.5"/>
+  <text x="720" y="377" class="mono" font-size="18" font-weight="700" fill="#eef2f7">"ball"</text>
+  <rect x="812" y="359" width="86" height="24" rx="5" fill="#134e3a"/>
+  <text x="855" y="375" class="mono" font-size="10" font-weight="700" fill="#6ee7b7" text-anchor="middle">EXACT ✓</text>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM CALLOUT BANNER (y=422..478)                                    -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="422" width="904" height="56" rx="10" fill="#161f2e" stroke="#2b3648" stroke-width="1.2"/>
+  <rect x="42" y="437" width="126" height="26" rx="6" fill="#3a2a0a" stroke="#f59e0b"/>
+  <text x="105" y="454" class="mono" font-size="10" font-weight="700" fill="#fcd34d" text-anchor="middle">CRITICAL GOTCHA</text>
+  <text x="184" y="446" class="sans" font-size="12" font-weight="600" fill="#eef2f7">Order matters: reversing the steps breaks double letters (stripping ε first turns b-a-l-ε-l into b-a-l-l → "bal").</text>
+  <text x="184" y="465" class="sans" font-size="11.5" fill="#9aa7bc">And ε is NOT acoustic silence or a word space — it means “no label emitted at frame t.” Spaces require their own &lt;space&gt; token.</text>
+</svg>

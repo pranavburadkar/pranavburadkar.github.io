@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="fig6-title fig6-desc">
+  <title id="fig6-title">Isaac Sim 4.5+ ROS 2 OmniGraph Bridge and DDS QoS RxO Trap</title>
+  <desc id="fig6-desc">Split-plane architecture connecting Isaac Sim 4.5+ isaacsim.ros2.bridge OmniGraph on the left with the external ROS 2 stack on the right across DDS. Left plane shows OnPlaybackTick driving IsaacReadSimulationTime into ROS2PublishClock (/clock), ROS2CameraHelper (rgb/depth), and ROS2PublishJointState (/joint_states), plus the incoming control chain ROS2SubscribeTwist (/cmd_vel) into DifferentialController and ArticulationController. Right plane shows Nav2, MoveIt 2, and a Sim-to-Real Policy Node configured with use_sim_time:=true. Bottom amber warning box illustrates the QoS RxO Mismatch Trap where a Best Effort publisher paired with a Reliable subscriber causes silent zero-message drops, resolved via ROS2QoSProfile and ros2 topic info --verbose.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="578" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 06 // ISAAC SIM 4.5+ ROS 2 BRIDGE &amp; DDS QOS</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">Sim-to-Real ROS 2 OmniGraph Bridge &amp; QoS RxO Trap</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Synchronized /clock, sensor streams, and control loops across DDS without silent RxO drops</text>
+
+  <rect x="706" y="24" width="226" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="723" cy="40" r="3.5" fill="#22d3ee"/>
+  <text x="735" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">ISAACSIM.ROS2.BRIDGE</text>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT PLANE: ISAAC SIM 4.5+ OMNIGRAPH (x=28..480, y=92..442)           -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="452" height="350" rx="12" fill="#131924" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.3"/>
+  <path d="M 28 104 Q 28 92 40 92 L 468 92 Q 480 92 480 104 L 480 124 L 28 124 Z" fill="#152230"/>
+  <line x1="28" y1="124" x2="480" y2="124" stroke="#22d3ee" stroke-opacity="0.35"/>
+  <circle cx="44" cy="108" r="3.5" fill="#22d3ee"/>
+  <text x="55" y="112" class="mono" font-size="10" font-weight="700" fill="#e0f2fe">ISAAC SIM 4.5+ // OMNIGRAPH ACTION GRAPH</text>
+
+  <!-- Trigger Column: OnPlaybackTick -> IsaacReadSimulationTime -->
+  <rect x="42" y="138" width="144" height="58" rx="7" fill="#1a2232" stroke="#364257"/>
+  <text x="114" y="160" class="mono" font-size="9.5" font-weight="700" fill="#eef2f7" text-anchor="middle">OnPlaybackTick</text>
+  <text x="114" y="178" class="mono" font-size="8" fill="#9aa7bc" text-anchor="middle">Physics step trigger</text>
+
+  <line x1="114" y1="196" x2="114" y2="216" stroke="#22d3ee" stroke-width="1.6"/>
+  <polygon points="110,214 118,214 114,221" fill="#22d3ee"/>
+
+  <rect x="42" y="222" width="144" height="62" rx="7" fill="#0a2530" stroke="#22d3ee" stroke-opacity="0.7"/>
+  <text x="114" y="244" class="mono" font-size="8.8" font-weight="700" fill="#e0f2fe" text-anchor="middle">IsaacReadSimTime</text>
+  <text x="114" y="261" class="mono" font-size="7.9" fill="#67e8f9" text-anchor="middle">SimulationTime (s)</text>
+  <text x="114" y="274" class="mono" font-size="7.6" fill="#9aa7bc" text-anchor="middle">Monotonic sim clock</text>
+
+  <!-- Distribution bus from Tick & SimTime to Publishers -->
+  <line x1="186" y1="162" x2="216" y2="162" stroke="#22d3ee" stroke-width="1.5"/>
+  <polygon points="214,158 214,166 221,162" fill="#22d3ee"/>
+  <path d="M 200 162 L 200 282 L 216 282" fill="none" stroke="#22d3ee" stroke-width="1.5"/>
+  <polygon points="214,278 214,286 221,282" fill="#22d3ee"/>
+  <line x1="200" y1="222" x2="216" y2="222" stroke="#22d3ee" stroke-width="1.5"/>
+  <polygon points="214,218 214,226 221,222" fill="#22d3ee"/>
+
+  <!-- Publisher Nodes (x=222..464) -->
+  <rect x="222" y="138" width="242" height="46" rx="7" fill="#0b2822" stroke="#10b981"/>
+  <text x="234" y="157" class="mono" font-size="9.3" font-weight="700" fill="#ecfdf5">ROS2PublishClock</text>
+  <text x="234" y="173" class="mono" font-size="8.2" fill="#6ee7b7">Publishes /clock (sim_time)</text>
+
+  <rect x="222" y="194" width="242" height="54" rx="7" fill="#0a2530" stroke="#22d3ee"/>
+  <text x="234" y="213" class="mono" font-size="9.3" font-weight="700" fill="#e0f2fe">ROS2CameraHelper</text>
+  <text x="234" y="228" class="mono" font-size="8" fill="#67e8f9">omni:sensor:tickRate → /rgb, /depth</text>
+  <text x="234" y="241" class="mono" font-size="7.8" fill="#a5f3fc">QoS: Best Effort or ROS2QoSProfile</text>
+
+  <rect x="222" y="258" width="242" height="48" rx="7" fill="#18202f" stroke="#60a5fa" stroke-opacity="0.7"/>
+  <text x="234" y="277" class="mono" font-size="9.3" font-weight="700" fill="#dbeafe">ROS2PublishJointState</text>
+  <text x="234" y="294" class="mono" font-size="8.2" fill="#93c5fd">Publishes /joint_states + TF</text>
+
+  <!-- Control Subscriber Chain (Bottom of Left Plane, y=322..428) -->
+  <rect x="42" y="322" width="422" height="106" rx="8" fill="#0d1118" stroke="#2b3648"/>
+  <text x="54" y="340" class="mono" font-size="8.4" font-weight="700" fill="#34d399">ACTUATION CONTROL CHAIN (SUBSCRIBER → ARTICULATION)</text>
+
+  <rect x="332" y="352" width="122" height="62" rx="6" fill="#0b2822" stroke="#10b981"/>
+  <text x="393" y="372" class="mono" font-size="8.6" font-weight="700" fill="#ecfdf5" text-anchor="middle">ROS2Subscribe</text>
+  <text x="393" y="385" class="mono" font-size="8.6" font-weight="700" fill="#ecfdf5" text-anchor="middle">Twist</text>
+  <text x="393" y="402" class="mono" font-size="7.8" fill="#6ee7b7" text-anchor="middle">/cmd_vel</text>
+
+  <line x1="332" y1="383" x2="312" y2="383" stroke="#10b981" stroke-width="1.6"/>
+  <polygon points="314,379 314,387 307,383" fill="#10b981"/>
+
+  <rect x="184" y="352" width="122" height="62" rx="6" fill="#1a2232" stroke="#364257"/>
+  <text x="245" y="373" class="mono" font-size="8.5" font-weight="700" fill="#eef2f7" text-anchor="middle">Differential</text>
+  <text x="245" y="386" class="mono" font-size="8.5" font-weight="700" fill="#eef2f7" text-anchor="middle">Controller</text>
+  <text x="245" y="403" class="mono" font-size="7.6" fill="#9aa7bc" text-anchor="middle">Wheel vel targets</text>
+
+  <line x1="184" y1="383" x2="164" y2="383" stroke="#10b981" stroke-width="1.6"/>
+  <polygon points="166,379 166,387 159,383" fill="#10b981"/>
+
+  <rect x="52" y="352" width="106" height="62" rx="6" fill="#0a2530" stroke="#22d3ee"/>
+  <text x="105" y="373" class="mono" font-size="8.3" font-weight="700" fill="#e0f2fe" text-anchor="middle">Articulation</text>
+  <text x="105" y="386" class="mono" font-size="8.3" font-weight="700" fill="#e0f2fe" text-anchor="middle">Controller</text>
+  <text x="105" y="403" class="mono" font-size="7.6" fill="#67e8f9" text-anchor="middle">PhysX joint drive</text>
+
+  <!-- ===================================================================== -->
+  <!-- CENTER DDS FABRIC COLUMN (x=492..576, y=126..442)                     -->
+  <!-- ===================================================================== -->
+  <rect x="502" y="124" width="64" height="318" rx="10" fill="#131924" stroke="#364257" stroke-dasharray="4 3"/>
+  <text x="534" y="140" class="mono" font-size="8.6" font-weight="700" fill="#eef2f7" text-anchor="middle">DDS BUS</text>
+
+  <!-- Topic Arrows Crossing Left <-> Right -->
+  <!-- /clock -->
+  <line x1="464" y1="161" x2="584" y2="161" stroke="#10b981" stroke-width="1.8"/>
+  <polygon points="582,157 582,165 590,161" fill="#10b981"/>
+  <rect x="498" y="151" width="72" height="16" rx="3" fill="#0b2822" stroke="#10b981" stroke-opacity="0.7"/>
+  <text x="534" y="162" class="mono" font-size="7.8" font-weight="700" fill="#a7f3d0" text-anchor="middle">/clock</text>
+
+  <!-- /rgb /depth -->
+  <line x1="464" y1="221" x2="584" y2="221" stroke="#22d3ee" stroke-width="1.8"/>
+  <polygon points="582,217 582,225 590,221" fill="#22d3ee"/>
+  <rect x="494" y="211" width="80" height="16" rx="3" fill="#0a2530" stroke="#22d3ee" stroke-opacity="0.7"/>
+  <text x="534" y="222" class="mono" font-size="7.5" font-weight="700" fill="#a5f3fc" text-anchor="middle">/rgb, /depth</text>
+
+  <!-- /joint_states -->
+  <line x1="464" y1="282" x2="584" y2="282" stroke="#60a5fa" stroke-width="1.8"/>
+  <polygon points="582,278 582,286 590,282" fill="#60a5fa"/>
+  <rect x="492" y="272" width="84" height="16" rx="3" fill="#172554" stroke="#60a5fa" stroke-opacity="0.7"/>
+  <text x="534" y="283" class="mono" font-size="7.4" font-weight="700" fill="#bfdbfe" text-anchor="middle">/joint_states</text>
+
+  <!-- /cmd_vel (Right to Left) -->
+  <line x1="590" y1="383" x2="472" y2="383" stroke="#10b981" stroke-width="1.8"/>
+  <polygon points="474,379 474,387 466,383" fill="#10b981"/>
+  <rect x="498" y="373" width="72" height="16" rx="3" fill="#0b2822" stroke="#10b981" stroke-opacity="0.7"/>
+  <text x="534" y="384" class="mono" font-size="7.8" font-weight="700" fill="#a7f3d0" text-anchor="middle">/cmd_vel</text>
+
+  <!-- RMW note inside DDS -->
+  <text x="534" y="324" class="mono" font-size="7.2" font-weight="700" fill="#9aa7bc" text-anchor="middle">DOMAIN_ID</text>
+  <text x="534" y="418" class="mono" font-size="7" fill="#64748b" text-anchor="middle">Fast DDS</text>
+  <text x="534" y="429" class="mono" font-size="7" fill="#64748b" text-anchor="middle">Cyclone / Zenoh</text>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT PLANE: EXTERNAL ROS 2 STACK (x=590..932, y=92..442)             -->
+  <!-- ===================================================================== -->
+  <rect x="590" y="92" width="342" height="350" rx="12" fill="#131924" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.3"/>
+  <path d="M 590 104 Q 590 92 602 92 L 920 92 Q 932 92 932 104 L 932 124 L 590 124 Z" fill="#0b2822"/>
+  <line x1="590" y1="124" x2="932" y2="124" stroke="#10b981" stroke-opacity="0.35"/>
+  <circle cx="606" cy="108" r="3.5" fill="#10b981"/>
+  <text x="617" y="112" class="mono" font-size="10" font-weight="700" fill="#ecfdf5">EXTERNAL ROS 2 STACK</text>
+
+  <!-- Global Sim Time Chip -->
+  <rect x="606" y="138" width="310" height="44" rx="7" fill="#0b2822" stroke="#10b981"/>
+  <text x="761" y="157" class="mono" font-size="10" font-weight="700" fill="#ecfdf5" text-anchor="middle">use_sim_time := true</text>
+  <text x="761" y="172" class="mono" font-size="8" fill="#6ee7b7" text-anchor="middle">All ROS 2 timers &amp; TF buffers locked to /clock</text>
+
+  <!-- Node 1: Policy / Vision Node -->
+  <rect x="606" y="194" width="310" height="58" rx="7" fill="#0a2530" stroke="#22d3ee" stroke-opacity="0.75"/>
+  <text x="620" y="214" class="mono" font-size="9.8" font-weight="700" fill="#e0f2fe">Policy / Perception Node</text>
+  <text x="620" y="230" class="mono" font-size="8.1" fill="#67e8f9">Subscribes: /rgb, /depth, /joint_states</text>
+  <text x="620" y="243" class="sans" font-size="8.8" fill="#9aa7bc">Isaac Lab RL policy / Visionary TRT10 node</text>
+
+  <!-- Node 2: MoveIt 2 -->
+  <rect x="606" y="262" width="310" height="56" rx="7" fill="#18202f" stroke="#60a5fa" stroke-opacity="0.65"/>
+  <text x="620" y="282" class="mono" font-size="9.8" font-weight="700" fill="#dbeafe">MoveIt 2 / Kinematics</text>
+  <text x="620" y="298" class="mono" font-size="8.1" fill="#93c5fd">Subscribes: /joint_states, /tf</text>
+  <text x="620" y="311" class="sans" font-size="8.8" fill="#9aa7bc">Whole-body trajectory &amp; collision checking</text>
+
+  <!-- Node 3: Nav2 Stack -->
+  <rect x="606" y="328" width="310" height="100" rx="7" fill="#1a2232" stroke="#34d399" stroke-opacity="0.7"/>
+  <text x="620" y="349" class="mono" font-size="10" font-weight="700" fill="#ecfdf5">Nav2 Autonomy Stack</text>
+  <text x="620" y="366" class="sans" font-size="9.2" fill="#cbd5e1">Global planner + local costmap controller</text>
+  <rect x="620" y="378" width="282" height="36" rx="5" fill="#0b3124" stroke="#10b981" stroke-opacity="0.6"/>
+  <text x="761" y="395" class="mono" font-size="8.6" font-weight="700" fill="#a7f3d0" text-anchor="middle">Publishes Twist → /cmd_vel</text>
+  <text x="761" y="408" class="mono" font-size="7.8" fill="#6ee7b7" text-anchor="middle">Closed-loop sim-to-real validation</text>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM AMBER WARNING: QOS RXO MISMATCH TRAP (x=28..932, y=456..558)  -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="456" width="904" height="102" rx="12" fill="#24190a" stroke="#f59e0b" stroke-width="1.5"/>
+  <path d="M 28 468 Q 28 456 40 456 L 920 456 Q 932 456 932 468 L 932 484 L 28 484 Z" fill="#3a2509"/>
+  <line x1="28" y1="484" x2="932" y2="484" stroke="#f59e0b" stroke-opacity="0.45"/>
+  <polygon points="44,462 37,476 51,476" fill="#f59e0b"/>
+  <text x="44" y="474.5" class="mono" font-size="9.5" font-weight="900" fill="#24190a" text-anchor="middle">!</text>
+  <text x="60" y="474" class="mono" font-size="10" font-weight="700" fill="#fef3c7">DDS QOS RXO MISMATCH TRAP (SILENT ZERO-MESSAGE DROP)</text>
+
+  <!-- Left Failure Flow -->
+  <rect x="44" y="495" width="128" height="50" rx="6" fill="#181209" stroke="#f59e0b" stroke-opacity="0.6"/>
+  <text x="108" y="514" class="mono" font-size="8.6" font-weight="700" fill="#fcd34d" text-anchor="middle">Publisher QoS</text>
+  <text x="108" y="532" class="mono" font-size="8.8" fill="#fef3c7" text-anchor="middle">Best Effort</text>
+
+  <text x="184" y="524" class="mono" font-size="11" font-weight="700" fill="#f59e0b" text-anchor="middle">+</text>
+
+  <rect x="196" y="495" width="128" height="50" rx="6" fill="#181209" stroke="#f43f5e" stroke-opacity="0.7"/>
+  <text x="260" y="514" class="mono" font-size="8.6" font-weight="700" fill="#fda4af" text-anchor="middle">Subscriber QoS</text>
+  <text x="260" y="532" class="mono" font-size="8.8" fill="#ffe4e6" text-anchor="middle">Reliable</text>
+
+  <line x1="324" y1="520" x2="346" y2="520" stroke="#f43f5e" stroke-width="1.8"/>
+  <polygon points="344,515.5 344,524.5 352,520" fill="#f43f5e"/>
+
+  <rect x="352" y="495" width="154" height="50" rx="6" fill="#2c131c" stroke="#f43f5e"/>
+  <text x="429" y="514" class="mono" font-size="8.8" font-weight="700" fill="#ffe4e6" text-anchor="middle">SILENT DROP</text>
+  <text x="429" y="532" class="mono" font-size="8" fill="#fda4af" text-anchor="middle">0 msgs · No error thrown</text>
+
+  <!-- Right Diagnosis & Fix -->
+  <rect x="522" y="495" width="394" height="50" rx="6" fill="#0d1118" stroke="#10b981" stroke-opacity="0.65"/>
+  <text x="536" y="514" class="mono" font-size="8.6" font-weight="700" fill="#34d399">DIAGNOSE &amp; FIX:</text>
+  <text x="634" y="514" class="mono" font-size="8.4" fill="#eef2f7">ros2 topic info &lt;topic&gt; --verbose</text>
+  <text x="536" y="533" class="mono" font-size="8.2" fill="#a7f3d0">Match QoS via ROS2QoSProfile node · Use rmw_cyclonedds_cpp / rmw_zenoh_cpp</text>
+</svg>

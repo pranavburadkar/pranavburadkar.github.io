@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="fig5-title fig5-desc">
+  <title id="fig5-title">The 3-Tier LLM Evaluation Pyramid and Judge Bias Calibration Controls</title>
+  <desc id="fig5-desc">Left panel depicts the 3-tier LLM evaluation pyramid widening from peak to base: Tier 1 Deterministic Contract Guards at the wide Cyan base (100% traffic, ~0ms, $0) checking Pydantic v2 schema, 0.0-1.0 bounds, finish_reason != "length", and unclosed think tags; Tier 2 Golden Suite and Metamorphic Invariants in the Amber middle (every PR or prompt swap) checking phi3:mini vs Llama 3.3 70B parity, corroboration monotonicity, and contradiction flagging; Tier 3 Calibrated LLM-as-a-Judge at the narrow Emerald peak (targeted samples) using cross-family judges, position-swap A/B, and length-anchored rubrics. Right panel details the 3 Judge Biases from arXiv:2306.05685 (Position Bias, Verbosity Bias, Self-Enhancement Bias) and their mitigations, gated by Cohen's kappa >= 0.75-0.80 against Retool human overrides.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="578" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">LLM EVALUATION ARCHITECTURE // COST VS. SEMANTIC DEPTH</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">3-Tier LLM Evaluation Pyramid &amp; Judge Bias Controls</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Run deterministic guards on 100% of traffic for $0 before invoking calibrated cross-family LLM judges</text>
+
+  <rect x="742" y="24" width="190" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="759" cy="40" r="3.5" fill="#f59e0b"/>
+  <text x="771" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">ARXIV:2306.05685</text>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT PANEL: 3-TIER EVALUATION PYRAMID (x=28..564, w=536)              -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="536" height="466" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <text x="46" y="117" class="mono" font-size="11" font-weight="700" fill="#eef2f7" letter-spacing="0.7">3-TIER EVALUATION PYRAMID</text>
+  <text x="546" y="117" class="mono" font-size="9.5" fill="#22d3ee" text-anchor="end">HIGH COST ↑ / 100% VOLUME ↓</text>
+  <line x1="44" y1="126" x2="548" y2="126" stroke="#232d3f"/>
+
+  <!-- Subtle Background Pyramid Guide Silhouette centered at cx=296 -->
+  <polygon points="296,136 552,544 40,544" fill="#0f1520" stroke="#1e293b" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+  <!-- TIER 3 (PEAK - EMERALD): cx=296, w=328, x=132..460, y=148..258 (h=110) -->
+  <rect x="132" y="148" width="328" height="110" rx="10" fill="#0b2822" stroke="#10b981" stroke-width="1.5"/>
+  <rect x="146" y="159" width="210" height="19" rx="4" fill="#063729" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="251" y="172" class="mono" font-size="9.2" font-weight="700" fill="#6ee7b7" text-anchor="middle">TIER 3 · CALIBRATED LLM JUDGE</text>
+  <text x="446" y="172" class="mono" font-size="9" font-weight="600" fill="#34d399" text-anchor="end">Targeted sample</text>
+
+  <text x="296" y="198" class="sans" font-size="11.2" font-weight="700" fill="#ecfdf5" text-anchor="middle">Qualitative Nuance &amp; Pairwise Ranking</text>
+  <text x="296" y="218" class="sans" font-size="10.2" fill="#d1fae5" text-anchor="middle">• Cross-family judge (never self-grade)</text>
+  <text x="296" y="235" class="sans" font-size="10.2" fill="#d1fae5" text-anchor="middle">• Position-swap A/B + length-anchored rubrics</text>
+  <text x="296" y="250" class="mono" font-size="9" fill="#6ee7b7" text-anchor="middle">Target: &gt;80% human agreement</text>
+
+  <!-- TIER 2 (MIDDLE - AMBER): cx=296, w=416, x=88..504, y=274..394 (h=120) -->
+  <rect x="88" y="274" width="416" height="120" rx="10" fill="#1d170f" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="102" y="285" width="246" height="19" rx="4" fill="#2b2110" stroke="#f59e0b" stroke-opacity="0.65"/>
+  <text x="225" y="298" class="mono" font-size="9.2" font-weight="700" fill="#fcd34d" text-anchor="middle">TIER 2 · GOLDEN SUITE &amp; INVARIANTS</text>
+  <text x="490" y="298" class="mono" font-size="9" font-weight="600" fill="#fcd34d" text-anchor="end">Every PR / Prompt swap</text>
+
+  <text x="296" y="324" class="sans" font-size="11.5" font-weight="700" fill="#fffbeb" text-anchor="middle">Regression Parity &amp; Metamorphic Properties</text>
+  <text x="296" y="344" class="sans" font-size="10.2" fill="#fde68a" text-anchor="middle">• Model swap parity: Ollama phi3:mini vs. Groq Llama 3.3 70B</text>
+  <text x="296" y="362" class="sans" font-size="10.2" fill="#cbd5e1" text-anchor="middle">• Corroboration monotonicity (more wire sources &gt;= score)</text>
+  <text x="296" y="380" class="sans" font-size="10.2" fill="#cbd5e1" text-anchor="middle">• Partisan-adjective &amp; contradiction flagging checks</text>
+
+  <!-- TIER 1 (BASE - CYAN): cx=296, w=504, x=44..548, y=410..542 (h=132) -->
+  <rect x="44" y="410" width="504" height="132" rx="10" fill="#0d222e" stroke="#22d3ee" stroke-width="1.5"/>
+  <rect x="58" y="421" width="268" height="19" rx="4" fill="#093040" stroke="#22d3ee" stroke-opacity="0.65"/>
+  <text x="192" y="434" class="mono" font-size="9.2" font-weight="700" fill="#67e8f9" text-anchor="middle">TIER 1 · DETERMINISTIC CONTRACT GUARDS</text>
+  <rect x="378" y="421" width="156" height="19" rx="4" fill="#0891b2" stroke="#67e8f9"/>
+  <text x="456" y="434" class="mono" font-size="8.8" font-weight="700" fill="#ecfeff" text-anchor="middle">100% TRAFFIC · ~0ms · $0</text>
+
+  <text x="296" y="460" class="sans" font-size="12" font-weight="700" fill="#ecfeff" text-anchor="middle">Zero-LLM Structural, Range &amp; Truncation Assertions</text>
+  <text x="64" y="482" class="mono" font-size="10" fill="#a5f3fc">• Pydantic v2 strict JSON schema + enum validation</text>
+  <text x="64" y="500" class="mono" font-size="10" fill="#a5f3fc">• Score bounds: 0.0 &lt;= truth.score &lt;= 1.0, confidence bounds</text>
+  <text x="64" y="518" class="mono" font-size="10" fill="#67e8f9">• finish_reason != "length" + unclosed &lt;think&gt; tag guard</text>
+  <text x="64" y="534" class="sans" font-size="9.8" fill="#9aa7bc">• Latency &amp; token budget gate before DB commit</text>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT PANEL: 3 JUDGE BIASES & CALIBRATION GATE (x=580..932, w=352)    -->
+  <!-- ===================================================================== -->
+  <rect x="580" y="92" width="352" height="466" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <text x="598" y="117" class="mono" font-size="11" font-weight="700" fill="#eef2f7" letter-spacing="0.7">3 JUDGE BIASES &amp; GATE</text>
+  <text x="914" y="117" class="mono" font-size="9.5" fill="#fcd34d" text-anchor="end">Zheng et al. 2023</text>
+  <line x1="596" y1="126" x2="916" y2="126" stroke="#232d3f"/>
+
+  <!-- Bias 1: Position Bias -->
+  <rect x="596" y="142" width="320" height="88" rx="9" fill="#0f1520" stroke="#22d3ee" stroke-opacity="0.5"/>
+  <text x="610" y="162" class="mono" font-size="10" font-weight="700" fill="#67e8f9">1. POSITION BIAS</text>
+  <text x="610" y="180" class="sans" font-size="10.2" fill="#cbd5e1">Judge favors slot A (or B) regardless of quality.</text>
+  <rect x="610" y="192" width="292" height="26" rx="5" fill="#093040" stroke="#22d3ee" stroke-opacity="0.5"/>
+  <text x="756" y="209" class="mono" font-size="9.4" font-weight="600" fill="#a5f3fc" text-anchor="middle">Fix: Swap A/B order; require BOTH-order win</text>
+
+  <!-- Bias 2: Verbosity Bias -->
+  <rect x="596" y="242" width="320" height="88" rx="9" fill="#0f1520" stroke="#f59e0b" stroke-opacity="0.5"/>
+  <text x="610" y="262" class="mono" font-size="10" font-weight="700" fill="#fcd34d">2. VERBOSITY BIAS</text>
+  <text x="610" y="280" class="sans" font-size="10.2" fill="#cbd5e1">Judge rewards longer, wordier outputs over terse truth.</text>
+  <rect x="610" y="292" width="292" height="26" rx="5" fill="#2b2110" stroke="#f59e0b" stroke-opacity="0.5"/>
+  <text x="756" y="309" class="mono" font-size="9.4" font-weight="600" fill="#fde68a" text-anchor="middle">Fix: Matched-length + rubric anchoring</text>
+
+  <!-- Bias 3: Self-Enhancement Bias -->
+  <rect x="596" y="342" width="320" height="88" rx="9" fill="#0f1520" stroke="#f43f5e" stroke-opacity="0.55"/>
+  <text x="610" y="362" class="mono" font-size="10" font-weight="700" fill="#fda4af">3. SELF-ENHANCEMENT BIAS</text>
+  <text x="610" y="380" class="sans" font-size="10.2" fill="#cbd5e1">Model inflates scores for its own family's style.</text>
+  <rect x="610" y="392" width="292" height="26" rx="5" fill="#2c131c" stroke="#f43f5e" stroke-opacity="0.55"/>
+  <text x="756" y="409" class="mono" font-size="9.4" font-weight="600" fill="#fecdd3" text-anchor="middle">Fix: Cross-family judge (distinct vendor)</text>
+
+  <!-- Calibration Gate Box -->
+  <rect x="596" y="444" width="320" height="98" rx="10" fill="#0b2822" stroke="#10b981" stroke-width="1.4"/>
+  <rect x="610" y="454" width="188" height="18" rx="4" fill="#065f46" stroke="#34d399"/>
+  <text x="704" y="466.5" class="mono" font-size="9" font-weight="700" fill="#ecfdf5" text-anchor="middle">HUMAN CALIBRATION GATE</text>
+  <text x="902" y="466.5" class="mono" font-size="9.5" font-weight="700" fill="#34d399" text-anchor="end">CI BLOCKING</text>
+
+  <text x="610" y="490" class="mono" font-size="10.8" font-weight="700" fill="#ecfdf5">Cohen's kappa = (p_o - p_e) / (1 - p_e)</text>
+  <text x="610" y="510" class="mono" font-size="10.5" font-weight="700" fill="#34d399">Ship Gate: kappa &gt;= 0.75 - 0.80</text>
+  <text x="610" y="528" class="sans" font-size="9.8" fill="#a7f3d0">Calibrated against Retool admin_*_override labels</text>
+</svg>

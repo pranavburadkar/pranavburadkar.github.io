@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="fig2-title fig2-desc">
+  <title id="fig2-title">VLM Visual Tokenization Pipeline and 1080p BF16 KV-Cache Footprint</title>
+  <desc id="fig2-desc">Top pipeline traces a 1080p (1920x1080) image smart-resized to 1932x1092 through a ViT with patch size 14 producing [N_v, D_v] (10,549 raw tokens), into a 2x2 Spatial Merger and MLP projector compressing [N_v/4, 4*D_v] to [2,691, D_llm] (Qwen2.5-VL-7B: 1280 to 5120 to 3584), tagged with 3D M-RoPE (t, h, w) and interleaved with text tokens in the LLM decoder. Bottom horizontal bar chart compares exact 1080p BF16 KV-cache footprint per image between unmerged 10,549 tokens and 2x2 merged 2,691 tokens (4x compression): Llama-3.1-8B (128 KiB/tok) drops from 1,318.6 MiB to 336.4 MiB, and Qwen2.5-VL-7B (56 KiB/tok) drops from 576.9 MiB to 147.2 MiB.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="598" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 02 // VLM VISUAL TOKENIZATION &amp; KV-CACHE MATH</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">From 1080p Pixels to LLM Tokens: Spatial Merger &amp; 3D M-RoPE</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">2×2 spatial patch merging achieves ~4× token compression and slashes BF16 KV-cache per image</text>
+
+  <rect x="726" y="24" width="206" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="743" cy="40" r="3.5" fill="#10b981"/>
+  <text x="755" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">1920×1080 · BF16 KV</text>
+
+  <!-- ===================================================================== -->
+  <!-- TOP SECTION: TENSOR-SHAPE PIPELINE (y=92..342, h=250)                 -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="904" height="250" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.3"/>
+  <text x="44" y="114" class="mono" font-size="10" font-weight="700" fill="#cbd5e1" letter-spacing="0.7">TENSOR-SHAPE PIPELINE (QWEN2.5-VL-7B · 1080P FRAME)</text>
+  <rect x="738" y="100" width="178" height="20" rx="5" fill="#0b2822" stroke="#10b981" stroke-opacity="0.6"/>
+  <text x="827" y="113.5" class="mono" font-size="9.2" font-weight="700" fill="#6ee7b7" text-anchor="middle">~4× TOKEN COMPRESSION</text>
+
+  <!-- Stage 1: 1080p Input Frame (x=42..166, w=124, y=130..274) -->
+  <rect x="42" y="130" width="124" height="144" rx="9" fill="#18202f" stroke="#364257"/>
+  <text x="104" y="149" class="mono" font-size="9.5" font-weight="700" fill="#eef2f7" text-anchor="middle">1 · 1080p Frame</text>
+  <rect x="58" y="160" width="92" height="54" rx="4" fill="#0d1118" stroke="#22d3ee" stroke-opacity="0.65"/>
+  <line x1="58" y1="178" x2="150" y2="178" stroke="#22d3ee" stroke-opacity="0.25"/>
+  <line x1="58" y1="196" x2="150" y2="196" stroke="#22d3ee" stroke-opacity="0.25"/>
+  <line x1="88" y1="160" x2="88" y2="214" stroke="#22d3ee" stroke-opacity="0.25"/>
+  <line x1="120" y1="160" x2="120" y2="214" stroke="#22d3ee" stroke-opacity="0.25"/>
+  <text x="104" y="191" class="mono" font-size="9.5" font-weight="700" fill="#67e8f9" text-anchor="middle">1920×1080</text>
+  <text x="104" y="234" class="mono" font-size="8.6" fill="#9aa7bc" text-anchor="middle">smart_resize (×28):</text>
+  <rect x="52" y="242" width="104" height="22" rx="4" fill="#1a2232"/>
+  <text x="104" y="257" class="mono" font-size="9.2" font-weight="600" fill="#cbd5e1" text-anchor="middle">1932 × 1092</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="166" y1="202" x2="180" y2="202" stroke="#22d3ee" stroke-width="1.8"/>
+  <polygon points="178,198 178,206 185,202" fill="#22d3ee"/>
+
+  <!-- Stage 2: ViT Encoder (x=186..348, w=162, y=130..274) -->
+  <rect x="186" y="130" width="162" height="144" rx="9" fill="#111d29" stroke="#22d3ee" stroke-opacity="0.7"/>
+  <text x="267" y="149" class="mono" font-size="9.5" font-weight="700" fill="#67e8f9" text-anchor="middle">2 · ViT (patch=14)</text>
+  <text x="267" y="168" class="mono" font-size="9" fill="#cbd5e1" text-anchor="middle">Grid: 137 × 77</text>
+  <rect x="198" y="179" width="138" height="32" rx="5" fill="#0a2530" stroke="#22d3ee" stroke-opacity="0.6"/>
+  <text x="267" y="194" class="mono" font-size="9.5" font-weight="700" fill="#e0f2fe" text-anchor="middle">[N_v, D_v]</text>
+  <text x="267" y="206" class="mono" font-size="8.6" fill="#67e8f9" text-anchor="middle">[10,549, 1280]</text>
+  <text x="267" y="232" class="sans" font-size="10" fill="#fda4af" text-anchor="middle">10,549 raw patches</text>
+  <rect x="198" y="242" width="138" height="22" rx="4" fill="#2c131c" stroke="#f43f5e" stroke-opacity="0.5"/>
+  <text x="267" y="257" class="mono" font-size="8.8" font-weight="600" fill="#fda4af" text-anchor="middle">Too long for LLM KV</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="348" y1="202" x2="362" y2="202" stroke="#34d399" stroke-width="1.8"/>
+  <polygon points="360,198 360,206 367,202" fill="#34d399"/>
+
+  <!-- Stage 3: 2x2 Spatial Merger + MLP (x=368..582, w=214, y=130..274) -->
+  <rect x="368" y="130" width="214" height="144" rx="9" fill="#0d2621" stroke="#10b981" stroke-width="1.5"/>
+  <text x="475" y="149" class="mono" font-size="9.5" font-weight="700" fill="#34d399" text-anchor="middle">3 · 2×2 SPATIAL MERGER + MLP</text>
+
+  <!-- Mini 2x2 -> 1 icon -->
+  <g transform="translate(382, 162)">
+    <rect x="0" y="0" width="13" height="13" rx="2" fill="#0a2d3a" stroke="#22d3ee"/>
+    <rect x="15" y="0" width="13" height="13" rx="2" fill="#0a2d3a" stroke="#22d3ee"/>
+    <rect x="0" y="15" width="13" height="13" rx="2" fill="#0a2d3a" stroke="#22d3ee"/>
+    <rect x="15" y="15" width="13" height="13" rx="2" fill="#0a2d3a" stroke="#22d3ee"/>
+    <line x1="32" y1="14" x2="46" y2="14" stroke="#34d399" stroke-width="1.6"/>
+    <polygon points="44,11 44,17 49,14" fill="#34d399"/>
+    <rect x="52" y="4" width="20" height="20" rx="3" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+  </g>
+  <text x="466" y="173" class="mono" font-size="8.8" fill="#a7f3d0">Concat 4 patches:</text>
+  <text x="466" y="187" class="mono" font-size="9.2" font-weight="700" fill="#6ee7b7">[N_v/4, 4·D_v]</text>
+
+  <rect x="380" y="201" width="190" height="32" rx="5" fill="#063729" stroke="#34d399" stroke-opacity="0.7"/>
+  <text x="475" y="216" class="mono" font-size="9.2" font-weight="700" fill="#ecfdf5" text-anchor="middle">1280 → 5120 → 3584 (MLP)</text>
+  <text x="475" y="228" class="mono" font-size="8.4" fill="#a7f3d0" text-anchor="middle">Qwen2.5-VL-7B Projector</text>
+
+  <rect x="380" y="242" width="190" height="22" rx="4" fill="#0b3124" stroke="#10b981"/>
+  <text x="475" y="257" class="mono" font-size="9.2" font-weight="700" fill="#6ee7b7" text-anchor="middle">Output: [2,691, D_llm]</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="582" y1="202" x2="596" y2="202" stroke="#22d3ee" stroke-width="1.8"/>
+  <polygon points="594,198 594,206 601,202" fill="#22d3ee"/>
+
+  <!-- Stage 4: 3D M-RoPE (x=602..740, w=138, y=130..274) -->
+  <rect x="602" y="130" width="138" height="144" rx="9" fill="#111d29" stroke="#22d3ee" stroke-opacity="0.7"/>
+  <text x="671" y="149" class="mono" font-size="9.5" font-weight="700" fill="#67e8f9" text-anchor="middle">4 · 3D M-RoPE</text>
+  <rect x="614" y="162" width="114" height="38" rx="5" fill="#0a2530" stroke="#22d3ee" stroke-opacity="0.6"/>
+  <text x="671" y="178" class="mono" font-size="10" font-weight="700" fill="#e0f2fe" text-anchor="middle">(t, h, w)</text>
+  <text x="671" y="193" class="mono" font-size="8.4" fill="#67e8f9" text-anchor="middle">sec = [16, 24, 24]</text>
+  <text x="671" y="218" class="sans" font-size="9.8" fill="#cbd5e1" text-anchor="middle">Splits rotary dims</text>
+  <text x="671" y="232" class="sans" font-size="9.8" fill="#cbd5e1" text-anchor="middle">across time + 2D grid</text>
+  <rect x="614" y="242" width="114" height="22" rx="4" fill="#1a2232"/>
+  <text x="671" y="257" class="mono" font-size="8.6" font-weight="600" fill="#67e8f9" text-anchor="middle">69 × 39 coords</text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="740" y1="202" x2="754" y2="202" stroke="#f59e0b" stroke-width="1.8"/>
+  <polygon points="752,198 752,206 759,202" fill="#f59e0b"/>
+
+  <!-- Stage 5: LLM Decoder (x=760..918, w=158, y=130..274) -->
+  <rect x="760" y="130" width="158" height="144" rx="9" fill="#1c1914" stroke="#f59e0b" stroke-opacity="0.75"/>
+  <text x="839" y="149" class="mono" font-size="9.5" font-weight="700" fill="#fcd34d" text-anchor="middle">5 · LLM Decoder</text>
+  <text x="839" y="167" class="sans" font-size="9.8" fill="#fde68a" text-anchor="middle">Interleaved Sequence</text>
+  <!-- Token strips -->
+  <rect x="772" y="176" width="36" height="22" rx="3" fill="#1a2232" stroke="#364257"/>
+  <text x="790" y="191" class="mono" font-size="8.2" fill="#cbd5e1" text-anchor="middle">SYS</text>
+  <rect x="811" y="176" width="60" height="22" rx="3" fill="#0b3124" stroke="#34d399"/>
+  <text x="841" y="191" class="mono" font-size="8.2" font-weight="700" fill="#6ee7b7" text-anchor="middle">IMG×2691</text>
+  <rect x="874" y="176" width="32" height="22" rx="3" fill="#2b2110" stroke="#f59e0b"/>
+  <text x="890" y="191" class="mono" font-size="8.2" font-weight="700" fill="#fcd34d" text-anchor="middle">TXT</text>
+
+  <text x="839" y="218" class="sans" font-size="9.8" fill="#cbd5e1" text-anchor="middle">Unified self-attention</text>
+  <text x="839" y="232" class="sans" font-size="9.8" fill="#cbd5e1" text-anchor="middle">over visual + text</text>
+  <rect x="772" y="242" width="134" height="22" rx="4" fill="#2b2110" stroke="#f59e0b" stroke-opacity="0.5"/>
+  <text x="839" y="257" class="mono" font-size="8.6" font-weight="600" fill="#fcd34d" text-anchor="middle">28L · GQA · BF16 KV</text>
+
+  <!-- Projector Comparison Strip inside Top Panel (y=286..328) -->
+  <rect x="42" y="286" width="876" height="42" rx="7" fill="#0d1118" stroke="#232d3f"/>
+  <text x="56" y="311" class="mono" font-size="9" font-weight="700" fill="#9aa7bc">OTHER PROJECTORS:</text>
+  <text x="180" y="311" class="mono" font-size="9" fill="#cbd5e1">LLaVA-1.5 (336px → 576 tok, 2-layer GELU MLP)</text>
+  <line x1="472" y1="295" x2="472" y2="319" stroke="#232d3f"/>
+  <text x="486" y="311" class="mono" font-size="9" fill="#67e8f9">InternVL 1.5 (448px tile: 1,024 → pixel_shuffle(0.5) → 256 tok)</text>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM SECTION: 1080P BF16 KV-CACHE BAR CHART (y=356..580, h=224)     -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="356" width="904" height="224" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.3"/>
+  <text x="44" y="380" class="mono" font-size="10.2" font-weight="700" fill="#eef2f7" letter-spacing="0.6">EXACT 1080P BF16 KV-CACHE FOOTPRINT PER IMAGE</text>
+
+  <!-- Legend -->
+  <rect x="524" y="366" width="12" height="12" rx="2" fill="#f43f5e"/>
+  <text x="542" y="376" class="mono" font-size="9.2" fill="#fda4af">Unmerged (10,549 tok)</text>
+  <rect x="694" y="366" width="12" height="12" rx="2" fill="#10b981"/>
+  <text x="712" y="376" class="mono" font-size="9.2" fill="#6ee7b7">2×2 Merged (2,691 tok · 4× smaller)</text>
+
+  <!-- Chart Grid Lines: x=280..810 (width=530px = 1500 MiB -> 1 MiB = 0.3533px) -->
+  <g stroke="#1f2937" stroke-width="1">
+    <line x1="280" y1="398" x2="280" y2="546"/>
+    <line x1="456.7" y1="398" x2="456.7" y2="546" stroke-dasharray="3 3"/>
+    <line x1="633.3" y1="398" x2="633.3" y2="546" stroke-dasharray="3 3"/>
+    <line x1="810" y1="398" x2="810" y2="546" stroke-dasharray="3 3"/>
+  </g>
+  <g class="mono" font-size="8.8" fill="#64748b" text-anchor="middle">
+    <text x="280" y="562">0 MiB</text>
+    <text x="456.7" y="562">500 MiB</text>
+    <text x="633.3" y="562">1,000 MiB</text>
+    <text x="810" y="562">1,500 MiB</text>
+  </g>
+
+  <!-- Group 1: Llama-3.1-8B (128 KiB/tok) -->
+  <text x="44" y="422" class="sans" font-size="12" font-weight="700" fill="#eef2f7">Llama-3.1-8B</text>
+  <text x="44" y="438" class="mono" font-size="9.2" fill="#9aa7bc">128 KiB / token (GQA)</text>
+
+  <!-- 1318.6 MiB -> 1318.6 * 0.35333 = 465.9px -->
+  <rect x="280" y="405" width="465.9" height="22" rx="4" fill="#f43f5e" fill-opacity="0.85" stroke="#fb7185"/>
+  <text x="755" y="420" class="mono" font-size="9.8" font-weight="700" fill="#ffe4e6">1,318.6 MiB (1.29 GiB)</text>
+
+  <!-- 336.4 MiB -> 336.4 * 0.35333 = 118.9px -->
+  <rect x="280" y="433" width="118.9" height="22" rx="4" fill="#10b981" fill-opacity="0.88" stroke="#34d399"/>
+  <text x="408" y="448" class="mono" font-size="9.8" font-weight="700" fill="#6ee7b7">336.4 MiB</text>
+  <rect x="484" y="434" width="114" height="20" rx="4" fill="#0b2822" stroke="#10b981" stroke-opacity="0.6"/>
+  <text x="541" y="447.5" class="mono" font-size="8.8" font-weight="700" fill="#34d399" text-anchor="middle">−74.5% (3.92×)</text>
+
+  <!-- Divider between models -->
+  <line x1="44" y1="468" x2="916" y2="468" stroke="#1f2937"/>
+
+  <!-- Group 2: Qwen2.5-VL-7B (56 KiB/tok) -->
+  <text x="44" y="497" class="sans" font-size="12" font-weight="700" fill="#eef2f7">Qwen2.5-VL-7B</text>
+  <text x="44" y="513" class="mono" font-size="9.2" fill="#67e8f9">L=28, n_kv=4, d_h=128</text>
+  <text x="44" y="527" class="mono" font-size="9.2" fill="#9aa7bc">56 KiB / token</text>
+
+  <!-- 576.9 MiB -> 576.9 * 0.35333 = 203.8px -->
+  <rect x="280" y="482" width="203.8" height="22" rx="4" fill="#fb7185" fill-opacity="0.82" stroke="#fda4af"/>
+  <text x="493" y="497" class="mono" font-size="9.8" font-weight="700" fill="#ffe4e6">576.9 MiB (unmerged)</text>
+
+  <!-- 147.2 MiB -> 147.2 * 0.35333 = 52.0px -->
+  <rect x="280" y="510" width="52.0" height="22" rx="4" fill="#22d3ee" fill-opacity="0.88" stroke="#67e8f9"/>
+  <text x="342" y="525" class="mono" font-size="9.8" font-weight="700" fill="#67e8f9">147.2 MiB</text>
+  <rect x="418" y="511" width="180" height="20" rx="4" fill="#0a2530" stroke="#22d3ee" stroke-opacity="0.6"/>
+  <text x="508" y="524.5" class="mono" font-size="8.8" font-weight="700" fill="#67e8f9" text-anchor="middle">9.0× smaller vs. unmerged Llama</text>
+</svg>

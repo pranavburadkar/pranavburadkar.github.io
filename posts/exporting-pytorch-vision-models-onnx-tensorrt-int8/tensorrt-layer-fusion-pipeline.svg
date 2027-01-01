@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="fig3-title fig3-desc">
+  <title id="fig3-title">Unfused PyTorch/ONNX Eager Graph vs. TensorRT Fused Engine (.plan)</title>
+  <desc id="fig3-desc">Top row shows an unfused PyTorch or ONNX eager graph with separate HBM memory read/write hops between Conv2d, HBM, BatchNorm, HBM, SiLU, and HBM highlighted with rose latency markers, alongside separate parallel 1x1 conv branches. Bottom row shows the compiled TensorRT fused .plan engine applying vertical and horizontal fusion to collapse Conv+Bias+SiLU into a single register-resident CBS kernel and merge parallel 1x1 branches, paired with the GPU Tactic Auto-Tuner (Winograd, Implicit GEMM, Tensor Core tiles) and TensorRT 10 enqueueV3(stream) named-tensor runtime.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="558" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 03 // GRAPH COMPILATION &amp; KERNEL FUSION</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">Unfused Eager Graph vs. TensorRT Fused Engine (.plan)</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Collapsing HBM memory roundtrips into register-resident CBS kernels with GPU-tuned tactics</text>
+
+  <rect x="708" y="24" width="224" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="725" cy="40" r="3.5" fill="#f59e0b"/>
+  <text x="737" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">TENSORRT 10.X · ENQUEUEV3</text>
+
+  <!-- ===================================================================== -->
+  <!-- TOP ROW: UNFUSED PYTORCH / ONNX EAGER GRAPH (y=92..300, h=208)        -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="904" height="208" rx="12" fill="#131924" stroke="#f43f5e" stroke-opacity="0.6" stroke-width="1.3"/>
+  <path d="M 28 104 Q 28 92 40 92 L 920 92 Q 932 92 932 104 L 932 124 L 28 124 Z" fill="#21131b"/>
+  <line x1="28" y1="124" x2="932" y2="124" stroke="#f43f5e" stroke-opacity="0.35"/>
+  <circle cx="45" cy="108" r="3.8" fill="#f43f5e"/>
+  <text x="57" y="112.5" class="mono" font-size="10.5" font-weight="700" fill="#ffe4e6" letter-spacing="0.4">UNFUSED PYTORCH / ONNX EAGER GRAPH — MEMORY-BOUND</text>
+  <rect x="708" y="98" width="210" height="19" rx="4" fill="#2c131c" stroke="#f43f5e" stroke-opacity="0.6"/>
+  <text x="813" y="111" class="mono" font-size="9" font-weight="700" fill="#fda4af" text-anchor="middle">3× KERNELS · 3× HBM STALLS</text>
+
+  <!-- Rose HBM Roundtrip Latency Markers above HBM boxes -->
+  <g class="mono" font-size="8.4" font-weight="700" fill="#fda4af" text-anchor="middle">
+    <rect x="234" y="136" width="84" height="20" rx="4" fill="#2c131c" stroke="#f43f5e" stroke-opacity="0.6"/>
+    <text x="276" y="149.5">W+R HBM Stall</text>
+    <rect x="444" y="136" width="84" height="20" rx="4" fill="#2c131c" stroke="#f43f5e" stroke-opacity="0.6"/>
+    <text x="486" y="149.5">W+R HBM Stall</text>
+    <rect x="632" y="136" width="84" height="20" rx="4" fill="#2c131c" stroke="#f43f5e" stroke-opacity="0.6"/>
+    <text x="674" y="149.5">W HBM Stall</text>
+  </g>
+
+  <!-- Main Sequential Chain: Input -> Conv2d -> HBM -> BN -> HBM -> SiLU -> HBM -->
+  <!-- Input -->
+  <rect x="44" y="172" width="66" height="52" rx="7" fill="#1a2232" stroke="#364257"/>
+  <text x="77" y="195" class="mono" font-size="10" font-weight="700" fill="#eef2f7" text-anchor="middle">Input</text>
+  <text x="77" y="211" class="mono" font-size="8.5" fill="#9aa7bc" text-anchor="middle">FP16</text>
+
+  <line x1="110" y1="198" x2="124" y2="198" stroke="#9aa7bc" stroke-width="1.6"/>
+  <polygon points="122,194.5 122,201.5 128,198" fill="#9aa7bc"/>
+
+  <!-- Conv2d -->
+  <rect x="129" y="172" width="90" height="52" rx="7" fill="#0e2c38" stroke="#22d3ee"/>
+  <text x="174" y="195" class="mono" font-size="10.2" font-weight="700" fill="#e0f2fe" text-anchor="middle">Conv2d</text>
+  <text x="174" y="211" class="mono" font-size="8.5" fill="#67e8f9" text-anchor="middle">Kernel #1</text>
+
+  <line x1="219" y1="198" x2="233" y2="198" stroke="#f43f5e" stroke-width="1.6"/>
+  <polygon points="231,194.5 231,201.5 237,198" fill="#f43f5e"/>
+
+  <!-- HBM 1 -->
+  <rect x="238" y="172" width="76" height="52" rx="7" fill="#2c131c" stroke="#f43f5e" stroke-width="1.4"/>
+  <text x="276" y="195" class="mono" font-size="10.5" font-weight="700" fill="#ffe4e6" text-anchor="middle">HBM</text>
+  <text x="276" y="211" class="mono" font-size="8.2" fill="#fda4af" text-anchor="middle">Write/Read</text>
+
+  <line x1="314" y1="198" x2="328" y2="198" stroke="#f43f5e" stroke-width="1.6"/>
+  <polygon points="326,194.5 326,201.5 332,198" fill="#f43f5e"/>
+
+  <!-- BatchNorm -->
+  <rect x="333" y="172" width="96" height="52" rx="7" fill="#0e2c38" stroke="#22d3ee"/>
+  <text x="381" y="195" class="mono" font-size="10" font-weight="700" fill="#e0f2fe" text-anchor="middle">BatchNorm</text>
+  <text x="381" y="211" class="mono" font-size="8.5" fill="#67e8f9" text-anchor="middle">Kernel #2</text>
+
+  <line x1="429" y1="198" x2="443" y2="198" stroke="#f43f5e" stroke-width="1.6"/>
+  <polygon points="441,194.5 441,201.5 447,198" fill="#f43f5e"/>
+
+  <!-- HBM 2 -->
+  <rect x="448" y="172" width="76" height="52" rx="7" fill="#2c131c" stroke="#f43f5e" stroke-width="1.4"/>
+  <text x="486" y="195" class="mono" font-size="10.5" font-weight="700" fill="#ffe4e6" text-anchor="middle">HBM</text>
+  <text x="486" y="211" class="mono" font-size="8.2" fill="#fda4af" text-anchor="middle">Write/Read</text>
+
+  <line x1="524" y1="198" x2="538" y2="198" stroke="#f43f5e" stroke-width="1.6"/>
+  <polygon points="536,194.5 536,201.5 542,198" fill="#f43f5e"/>
+
+  <!-- SiLU -->
+  <rect x="543" y="172" width="76" height="52" rx="7" fill="#0e2c38" stroke="#22d3ee"/>
+  <text x="581" y="195" class="mono" font-size="10.2" font-weight="700" fill="#e0f2fe" text-anchor="middle">SiLU</text>
+  <text x="581" y="211" class="mono" font-size="8.5" fill="#67e8f9" text-anchor="middle">Kernel #3</text>
+
+  <line x1="619" y1="198" x2="633" y2="198" stroke="#f43f5e" stroke-width="1.6"/>
+  <polygon points="631,194.5 631,201.5 637,198" fill="#f43f5e"/>
+
+  <!-- HBM 3 -->
+  <rect x="638" y="172" width="72" height="52" rx="7" fill="#2c131c" stroke="#f43f5e" stroke-width="1.4"/>
+  <text x="674" y="195" class="mono" font-size="10.5" font-weight="700" fill="#ffe4e6" text-anchor="middle">HBM</text>
+  <text x="674" y="211" class="mono" font-size="8.2" fill="#fda4af" text-anchor="middle">Out Write</text>
+
+  <!-- Parallel 1x1 Conv Branches Card (x=728..918, y=134..250) -->
+  <rect x="728" y="134" width="190" height="116" rx="8" fill="#181c28" stroke="#f59e0b" stroke-opacity="0.55"/>
+  <text x="823" y="152" class="mono" font-size="8.8" font-weight="700" fill="#fcd34d" text-anchor="middle">PARALLEL 1×1 BRANCHES</text>
+  <rect x="742" y="162" width="162" height="24" rx="4" fill="#1a2232" stroke="#364257"/>
+  <text x="823" y="177.5" class="mono" font-size="8.8" fill="#e2e8f0" text-anchor="middle">1×1 Conv A → HBM</text>
+  <rect x="742" y="192" width="162" height="24" rx="4" fill="#1a2232" stroke="#364257"/>
+  <text x="823" y="207.5" class="mono" font-size="8.8" fill="#e2e8f0" text-anchor="middle">1×1 Conv B → HBM</text>
+  <text x="823" y="238" class="sans" font-size="9.5" fill="#fda4af" text-anchor="middle">2 launches + Concat overhead</text>
+
+  <!-- ONNX Cleanup Note Strip -->
+  <rect x="44" y="260" width="874" height="28" rx="6" fill="#0d1118" stroke="#2b3648"/>
+  <text x="481" y="278" class="mono" font-size="9.2" fill="#cbd5e1" text-anchor="middle">Pre-TRT Cleanup: onnxsim / onnx_graphsurgeon folds Shape → Gather → Unsqueeze → Concat boilerplate</text>
+
+  <!-- Compiler Transition Pill (y=302..334) -->
+  <line x1="480" y1="300" x2="480" y2="338" stroke="#34d399" stroke-width="2"/>
+  <polygon points="475,333 485,333 480,340" fill="#34d399"/>
+  <rect x="274" y="306" width="412" height="26" rx="13" fill="#0b2822" stroke="#10b981" stroke-width="1.3"/>
+  <text x="480" y="323" class="mono" font-size="9.5" font-weight="700" fill="#6ee7b7" text-anchor="middle">trtexec / IBuilder  →  Vertical + Horizontal Graph Fusion</text>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM ROW: TENSORRT FUSED ENGINE (.PLAN) (y=342..542, h=200)         -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="342" width="904" height="200" rx="12" fill="#0d1a18" stroke="#10b981" stroke-width="1.5"/>
+  <path d="M 28 354 Q 28 342 40 342 L 920 342 Q 932 342 932 354 L 932 374 L 28 374 Z" fill="#0f2c23"/>
+  <line x1="28" y1="374" x2="932" y2="374" stroke="#10b981" stroke-opacity="0.45"/>
+  <circle cx="45" cy="358" r="3.8" fill="#34d399"/>
+  <text x="57" y="362.5" class="mono" font-size="10.5" font-weight="700" fill="#ecfdf5" letter-spacing="0.4">TENSORRT FUSED ENGINE (.PLAN) — REGISTER-RESIDENT COMPUTE</text>
+  <rect x="708" y="348" width="210" height="19" rx="4" fill="#063729" stroke="#34d399" stroke-opacity="0.65"/>
+  <text x="813" y="361" class="mono" font-size="9" font-weight="700" fill="#6ee7b7" text-anchor="middle">1× LAUNCH · ZERO INTERMEDIATE HBM</text>
+
+  <!-- Block 1: Vertical + Horizontal Fusion (x=44..406, w=362, y=388..526) -->
+  <rect x="44" y="388" width="362" height="138" rx="9" fill="#0b2822" stroke="#34d399" stroke-width="1.3"/>
+  <text x="58" y="408" class="mono" font-size="9.5" font-weight="700" fill="#6ee7b7">1 · VERTICAL + HORIZONTAL FUSION</text>
+
+  <!-- Vertical CBS Kernel -->
+  <rect x="58" y="420" width="166" height="58" rx="6" fill="#063729" stroke="#34d399" stroke-width="1.4"/>
+  <text x="141" y="440" class="mono" font-size="10.2" font-weight="700" fill="#ecfdf5" text-anchor="middle">CBS Fused Kernel</text>
+  <text x="141" y="455" class="mono" font-size="8.8" fill="#a7f3d0" text-anchor="middle">Conv + Bias(BN) + SiLU</text>
+  <text x="141" y="469" class="mono" font-size="8.2" fill="#6ee7b7" text-anchor="middle">Registers only · 1× HBM write</text>
+
+  <!-- Horizontal 1x1 Merge -->
+  <rect x="234" y="420" width="158" height="58" rx="6" fill="#0a2530" stroke="#22d3ee"/>
+  <text x="313" y="440" class="mono" font-size="9.8" font-weight="700" fill="#e0f2fe" text-anchor="middle">Horizontal Merge</text>
+  <text x="313" y="455" class="mono" font-size="8.6" fill="#67e8f9" text-anchor="middle">1×1 A + 1×1 B → 1 GEMM</text>
+  <text x="313" y="469" class="mono" font-size="8.2" fill="#a5f3fc" text-anchor="middle">[K, C₁+C₂] · Zero Concat</text>
+
+  <rect x="58" y="488" width="334" height="26" rx="5" fill="#081614" stroke="#10b981" stroke-opacity="0.45"/>
+  <text x="225" y="505" class="mono" font-size="9" font-weight="600" fill="#a7f3d0" text-anchor="middle">BN affine weights folded into Conv W′, b′ at compile time</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="406" y1="457" x2="422" y2="457" stroke="#22d3ee" stroke-width="1.8"/>
+  <polygon points="420,453 420,461 427,457" fill="#22d3ee"/>
+
+  <!-- Block 2: Tactic Auto-Tuner (x=428..670, w=242, y=388..526) -->
+  <rect x="428" y="388" width="242" height="138" rx="9" fill="#111d29" stroke="#22d3ee" stroke-width="1.3"/>
+  <text x="442" y="408" class="mono" font-size="9.5" font-weight="700" fill="#67e8f9">2 · GPU TACTIC AUTO-TUNER</text>
+
+  <rect x="442" y="420" width="214" height="24" rx="4" fill="#0a2530" stroke="#22d3ee" stroke-opacity="0.5"/>
+  <text x="549" y="436" class="mono" font-size="9" fill="#e0f2fe" text-anchor="middle">Winograd F(2×2, 3×3) Tiles</text>
+
+  <rect x="442" y="450" width="214" height="24" rx="4" fill="#0a2530" stroke="#22d3ee" stroke-opacity="0.5"/>
+  <text x="549" y="466" class="mono" font-size="9" fill="#e0f2fe" text-anchor="middle">Implicit GEMM / Tensor Core MMA</text>
+
+  <rect x="442" y="480" width="214" height="34" rx="4" fill="#081520" stroke="#22d3ee" stroke-opacity="0.4"/>
+  <text x="549" y="495" class="sans" font-size="9.5" fill="#67e8f9" text-anchor="middle">Benchmarks SM-specific kernels</text>
+  <text x="549" y="508" class="mono" font-size="8.4" fill="#9aa7bc" text-anchor="middle">--dumpLayerInfo --dumpProfile</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="670" y1="457" x2="686" y2="457" stroke="#f59e0b" stroke-width="1.8"/>
+  <polygon points="684,453 684,461 691,457" fill="#f59e0b"/>
+
+  <!-- Block 3: TensorRT 10 Runtime (x=692..916, w=224, y=388..526) -->
+  <rect x="692" y="388" width="224" height="138" rx="9" fill="#1c1914" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="706" y="408" class="mono" font-size="9.5" font-weight="700" fill="#fcd34d">3 · TRT 10 NAMED EXECUTION</text>
+
+  <rect x="706" y="420" width="196" height="24" rx="4" fill="#131924" stroke="#f59e0b" stroke-opacity="0.5"/>
+  <text x="804" y="435.5" class="mono" font-size="8.8" fill="#fef3c7" text-anchor="middle">setInputShape("images", dims)</text>
+
+  <rect x="706" y="450" width="196" height="24" rx="4" fill="#131924" stroke="#f59e0b" stroke-opacity="0.5"/>
+  <text x="804" y="465.5" class="mono" font-size="8.8" fill="#fef3c7" text-anchor="middle">setTensorAddress(name, ptr)</text>
+
+  <rect x="706" y="482" width="196" height="32" rx="5" fill="#2b2110" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="804" y="502" class="mono" font-size="9.8" font-weight="700" fill="#fcd34d" text-anchor="middle">enqueueV3(cudaStream)</text>
+</svg>

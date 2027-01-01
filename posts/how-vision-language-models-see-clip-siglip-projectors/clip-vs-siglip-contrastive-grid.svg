@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="fig1-title fig1-desc">
+  <title id="fig1-title">CLIP Symmetric InfoNCE Softmax vs. SigLIP Pairwise Sigmoid BCE</title>
+  <desc id="fig1-desc">Side-by-side comparison of CLIP symmetric InfoNCE contrastive loss versus SigLIP pairwise sigmoid binary cross-entropy. Left panel shows CLIP's N by N cosine similarity grid (I_e T_e^T) * exp(t) with emerald diagonal positives, row and column softmax normalization arrows, cross-GPU torch.distributed.all_gather barrier, and a rose callout noting O(N_local * N_global) memory and global denominator synchronization. Right panel shows SigLIP's independent pairwise y_ij in {+1, -1} sigmoid tiles with learnable scale t and bias b (init -10) computed over chunked peer-to-peer ring blocks [B_local, D] x [C, D], achieving O(B * C) peak memory with zero global softmax barrier.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="578" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 01 // CONTRASTIVE PRETRAINING TOPOLOGY</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">CLIP (InfoNCE Softmax) vs. SigLIP (Pairwise Sigmoid BCE)</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Decoupling rows removes global all_gather softmax barriers and reduces memory to O(B × C)</text>
+
+  <rect x="728" y="24" width="204" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="745" cy="40" r="3.5" fill="#22d3ee"/>
+  <text x="757" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">CONTRASTIVE LOSSES</text>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT PANEL: CLIP SYMMETRIC INFONCE (x=28..470, w=442, y=92..560)      -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="442" height="468" rx="12" fill="#131924" stroke="#f43f5e" stroke-opacity="0.55" stroke-width="1.3"/>
+  <path d="M 28 104 Q 28 92 40 92 L 458 92 Q 470 92 470 104 L 470 126 L 28 126 Z" fill="#1f141c"/>
+  <line x1="28" y1="126" x2="470" y2="126" stroke="#f43f5e" stroke-opacity="0.35"/>
+  <circle cx="45" cy="109" r="3.8" fill="#f43f5e"/>
+  <text x="57" y="114" class="mono" font-size="10.8" font-weight="700" fill="#ffe4e6" letter-spacing="0.4">CLIP · SYMMETRIC INFONCE SOFTMAX</text>
+  <rect x="358" y="100" width="98" height="19" rx="4" fill="#2c131c" stroke="#f43f5e" stroke-opacity="0.6"/>
+  <text x="407" y="113" class="mono" font-size="9" font-weight="700" fill="#fda4af" text-anchor="middle">arXiv:2103.00020</text>
+
+  <!-- Equation Strip -->
+  <rect x="42" y="136" width="414" height="32" rx="6" fill="#0d1118" stroke="#2b3648"/>
+  <text x="249" y="156" class="mono" font-size="10.2" font-weight="600" fill="#e2e8f0" text-anchor="middle">S = (I_e · T_eᵀ) · exp(t)   |   t₀ ≈ 2.659 (1/0.07)</text>
+
+  <!-- N x N Similarity Grid (6x6 cells, x=70..256, y=194..380) -->
+  <text x="163" y="185" class="mono" font-size="9.5" font-weight="600" fill="#9aa7bc" text-anchor="middle">Text Embeddings T_e [N, d_e]</text>
+  <text x="45" y="290" class="mono" font-size="9.5" font-weight="600" fill="#9aa7bc" text-anchor="middle" transform="rotate(-90 45 290)">Image I_e [N, d_e]</text>
+
+  <!-- Grid cells: 6x6, cell size 28x28, step 30 -->
+  <g stroke-width="1">
+    <!-- Row 0 -->
+    <rect x="73" y="196" width="28" height="28" rx="4" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+    <rect x="103" y="196" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="133" y="196" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="163" y="196" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="193" y="196" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="223" y="196" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <!-- Row 1 -->
+    <rect x="73" y="226" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="103" y="226" width="28" height="28" rx="4" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+    <rect x="133" y="226" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="163" y="226" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="193" y="226" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="223" y="226" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <!-- Row 2 -->
+    <rect x="73" y="256" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="103" y="256" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="133" y="256" width="28" height="28" rx="4" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+    <rect x="163" y="256" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="193" y="256" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="223" y="256" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <!-- Row 3 -->
+    <rect x="73" y="286" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="103" y="286" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="133" y="286" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="163" y="286" width="28" height="28" rx="4" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+    <rect x="193" y="286" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="223" y="286" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <!-- Row 4 -->
+    <rect x="73" y="316" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="103" y="316" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="133" y="316" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="163" y="316" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="193" y="316" width="28" height="28" rx="4" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+    <rect x="223" y="316" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <!-- Row 5 -->
+    <rect x="73" y="346" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="103" y="346" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="133" y="346" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="163" y="346" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="193" y="346" width="28" height="28" rx="4" fill="#1a2232" stroke="#2b3648"/>
+    <rect x="223" y="346" width="28" height="28" rx="4" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+  </g>
+
+  <!-- Diagonal positive labels -->
+  <g class="mono" font-size="10.5" font-weight="700" fill="#6ee7b7" text-anchor="middle">
+    <text x="87" y="214">+</text>
+    <text x="117" y="244">+</text>
+    <text x="147" y="274">+</text>
+    <text x="177" y="304">+</text>
+    <text x="207" y="334">+</text>
+    <text x="237" y="364">+</text>
+  </g>
+
+  <!-- Row & Column Softmax Normalization Arrows -->
+  <rect x="71" y="194" width="182" height="32" rx="5" fill="none" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <line x1="255" y1="210" x2="274" y2="210" stroke="#f59e0b" stroke-width="1.6"/>
+  <polygon points="272,206.5 272,213.5 279,210" fill="#f59e0b"/>
+  <text x="268" y="195" class="mono" font-size="8.2" font-weight="700" fill="#fcd34d" text-anchor="middle">Row Σ</text>
+
+  <rect x="71" y="194" width="32" height="182" rx="5" fill="none" stroke="#fb7185" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <line x1="87" y1="378" x2="87" y2="395" stroke="#fb7185" stroke-width="1.6"/>
+  <polygon points="83.5,393 90.5,393 87,399" fill="#fb7185"/>
+  <text x="165" y="395" class="mono" font-size="9" font-weight="600" fill="#fda4af" text-anchor="middle">Col Softmax (global Σ exp)</text>
+
+  <!-- Multi-GPU All-Gather Bottleneck Diagram (x=284..456, y=184..376) -->
+  <rect x="284" y="184" width="172" height="192" rx="8" fill="#181b26" stroke="#2b3648"/>
+  <text x="370" y="202" class="mono" font-size="9.2" font-weight="700" fill="#fda4af" text-anchor="middle">MULTI-GPU SYNC BARRIER</text>
+
+  <g class="mono" font-size="8.8" font-weight="600" fill="#cbd5e1" text-anchor="middle">
+    <rect x="296" y="213" width="68" height="24" rx="4" fill="#1a2232" stroke="#364257"/>
+    <text x="330" y="228">GPU 0</text>
+    <rect x="376" y="213" width="68" height="24" rx="4" fill="#1a2232" stroke="#364257"/>
+    <text x="410" y="228">GPU 1</text>
+    <rect x="296" y="339" width="68" height="24" rx="4" fill="#1a2232" stroke="#364257"/>
+    <text x="330" y="354">GPU 2</text>
+    <rect x="376" y="339" width="68" height="24" rx="4" fill="#1a2232" stroke="#364257"/>
+    <text x="410" y="354">GPU 3</text>
+  </g>
+
+  <!-- Arrows into all_gather -->
+  <line x1="330" y1="237" x2="330" y2="262" stroke="#f43f5e" stroke-width="1.4"/>
+  <line x1="410" y1="237" x2="410" y2="262" stroke="#f43f5e" stroke-width="1.4"/>
+  <line x1="330" y1="339" x2="330" y2="314" stroke="#f43f5e" stroke-width="1.4"/>
+  <line x1="410" y1="339" x2="410" y2="314" stroke="#f43f5e" stroke-width="1.4"/>
+
+  <rect x="296" y="264" width="148" height="48" rx="6" fill="#2c131c" stroke="#f43f5e" stroke-width="1.3"/>
+  <text x="370" y="284" class="mono" font-size="9.5" font-weight="700" fill="#ffe4e6" text-anchor="middle">all_gather(I_e, T_e)</text>
+  <text x="370" y="301" class="sans" font-size="9.5" fill="#fda4af" text-anchor="middle">Global stall before loss</text>
+
+  <!-- Bottom Rose Warning Callout -->
+  <rect x="42" y="410" width="414" height="136" rx="9" fill="#241219" stroke="#f43f5e" stroke-opacity="0.75" stroke-width="1.2"/>
+  <text x="58" y="432" class="mono" font-size="9.8" font-weight="700" fill="#fb7185" letter-spacing="0.5">GLOBAL SOFTMAX BOTTLENECK · O(N²) DENOMINATOR</text>
+  <text x="58" y="456" class="sans" font-size="11.2" fill="#ffe4e6">• Every row/col denominator sums exp(S_ij) over all N pairs</text>
+  <text x="58" y="479" class="sans" font-size="11.2" fill="#fecdd3">• Cross-GPU all_gather barrier needed for N = 32,768 batches</text>
+  <text x="58" y="502" class="sans" font-size="11.2" fill="#fecdd3">• Logit matrix memory scales O(N_local · N_global) (~1.07B entries)</text>
+  <rect x="58" y="514" width="382" height="22" rx="4" fill="#180d12" stroke="#f43f5e" stroke-opacity="0.4"/>
+  <text x="249" y="529" class="mono" font-size="9.5" font-weight="600" fill="#fda4af" text-anchor="middle">Coupled rows/cols → cannot tile independently</text>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT PANEL: SIGLIP PAIRWISE SIGMOID (x=490..932, w=442, y=92..560)   -->
+  <!-- ===================================================================== -->
+  <rect x="490" y="92" width="442" height="468" rx="12" fill="#0d1a18" stroke="#10b981" stroke-opacity="0.75" stroke-width="1.3"/>
+  <path d="M 490 104 Q 490 92 502 92 L 920 92 Q 932 92 932 104 L 932 126 L 490 126 Z" fill="#0e2a23"/>
+  <line x1="490" y1="126" x2="932" y2="126" stroke="#10b981" stroke-opacity="0.4"/>
+  <circle cx="507" cy="109" r="3.8" fill="#34d399"/>
+  <text x="519" y="114" class="mono" font-size="10.8" font-weight="700" fill="#ecfdf5" letter-spacing="0.4">SIGLIP · PAIRWISE SIGMOID BCE</text>
+  <rect x="820" y="100" width="98" height="19" rx="4" fill="#063729" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="869" y="113" class="mono" font-size="9" font-weight="700" fill="#6ee7b7" text-anchor="middle">arXiv:2303.15343</text>
+
+  <!-- Equation Strip -->
+  <rect x="504" y="136" width="414" height="32" rx="6" fill="#081210" stroke="#10b981" stroke-opacity="0.5"/>
+  <text x="711" y="156" class="mono" font-size="9.8" font-weight="600" fill="#a7f3d0" text-anchor="middle">L = −1/N ∑ log σ(y_ij·(t·z_iᵀz'_j + b))  |  t=10, b=−10</text>
+
+  <!-- Independent Pairwise Tiles (6x6 cells partitioned into 3x3 independent 2x2 blocks) -->
+  <text x="615" y="185" class="mono" font-size="9.5" font-weight="600" fill="#67e8f9" text-anchor="middle">Independent Pairwise Tiles y_ij ∈ {+1, −1}</text>
+
+  <g stroke-width="1">
+    <!-- Row 0 -->
+    <rect x="525" y="196" width="28" height="28" rx="4" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+    <rect x="555" y="196" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="585" y="196" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="615" y="196" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="645" y="196" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="675" y="196" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <!-- Row 1 -->
+    <rect x="525" y="226" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="555" y="226" width="28" height="28" rx="4" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+    <rect x="585" y="226" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="615" y="226" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="645" y="226" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="675" y="226" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <!-- Row 2 -->
+    <rect x="525" y="256" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="555" y="256" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="585" y="256" width="28" height="28" rx="4" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+    <rect x="615" y="256" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="645" y="256" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="675" y="256" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <!-- Row 3 -->
+    <rect x="525" y="286" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="555" y="286" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="585" y="286" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="615" y="286" width="28" height="28" rx="4" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+    <rect x="645" y="286" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="675" y="286" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <!-- Row 4 -->
+    <rect x="525" y="316" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="555" y="316" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="585" y="316" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="615" y="316" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="645" y="316" width="28" height="28" rx="4" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+    <rect x="675" y="316" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <!-- Row 5 -->
+    <rect x="525" y="346" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="555" y="346" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="585" y="346" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="615" y="346" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="645" y="346" width="28" height="28" rx="4" fill="#16212c" stroke="#2b3648"/>
+    <rect x="675" y="346" width="28" height="28" rx="4" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+  </g>
+
+  <!-- +1 and -1 Tile Values -->
+  <g class="mono" font-size="8.8" font-weight="700" text-anchor="middle">
+    <text x="539" y="213" fill="#6ee7b7">+1</text>
+    <text x="569" y="243" fill="#6ee7b7">+1</text>
+    <text x="599" y="273" fill="#6ee7b7">+1</text>
+    <text x="629" y="303" fill="#6ee7b7">+1</text>
+    <text x="659" y="333" fill="#6ee7b7">+1</text>
+    <text x="689" y="363" fill="#6ee7b7">+1</text>
+    <text x="569" y="213" fill="#64748b">−1</text>
+    <text x="539" y="243" fill="#64748b">−1</text>
+    <text x="629" y="273" fill="#64748b">−1</text>
+    <text x="599" y="303" fill="#64748b">−1</text>
+    <text x="689" y="333" fill="#64748b">−1</text>
+    <text x="659" y="363" fill="#64748b">−1</text>
+  </g>
+
+  <!-- Active Independent Chunk Box (cyan dashed highlight on 2x2 block) -->
+  <rect x="522" y="193" width="64" height="64" rx="5" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-dasharray="4 2"/>
+  <rect x="582" y="253" width="64" height="64" rx="5" fill="none" stroke="#22d3ee" stroke-width="1.2" stroke-opacity="0.6" stroke-dasharray="4 2"/>
+  <rect x="642" y="313" width="64" height="64" rx="5" fill="none" stroke="#22d3ee" stroke-width="1.2" stroke-opacity="0.6" stroke-dasharray="4 2"/>
+  <text x="614" y="395" class="mono" font-size="9" font-weight="600" fill="#67e8f9" text-anchor="middle">Independent [B_loc, D] × [C, D] chunks</text>
+
+  <!-- Chunked Peer-to-Peer Ring Diagram (x=722..918, y=184..376) -->
+  <rect x="722" y="184" width="196" height="192" rx="8" fill="#0d1820" stroke="#22d3ee" stroke-opacity="0.55"/>
+  <text x="820" y="202" class="mono" font-size="9.2" font-weight="700" fill="#67e8f9" text-anchor="middle">CHUNKED P2P RING SWAP</text>
+
+  <!-- 4 GPU Ring Nodes -->
+  <g class="mono" font-size="8.8" font-weight="700" text-anchor="middle">
+    <rect x="736" y="216" width="68" height="26" rx="5" fill="#0a2530" stroke="#22d3ee"/>
+    <text x="770" y="232" fill="#e0f2fe">GPU 0</text>
+
+    <rect x="836" y="216" width="68" height="26" rx="5" fill="#0a2530" stroke="#22d3ee"/>
+    <text x="870" y="232" fill="#e0f2fe">GPU 1</text>
+
+    <rect x="836" y="336" width="68" height="26" rx="5" fill="#0a2530" stroke="#22d3ee"/>
+    <text x="870" y="352" fill="#e0f2fe">GPU 2</text>
+
+    <rect x="736" y="336" width="68" height="26" rx="5" fill="#0a2530" stroke="#22d3ee"/>
+    <text x="770" y="352" fill="#e0f2fe">GPU 3</text>
+  </g>
+
+  <!-- Clockwise P2P Ring Arrows -->
+  <line x1="804" y1="229" x2="830" y2="229" stroke="#22d3ee" stroke-width="1.8"/>
+  <polygon points="828,225.5 828,232.5 835,229" fill="#22d3ee"/>
+
+  <line x1="870" y1="242" x2="870" y2="330" stroke="#22d3ee" stroke-width="1.8"/>
+  <polygon points="866.5,328 873.5,328 870,335" fill="#22d3ee"/>
+
+  <line x1="836" y1="349" x2="810" y2="349" stroke="#22d3ee" stroke-width="1.8"/>
+  <polygon points="812,345.5 812,352.5 805,349" fill="#22d3ee"/>
+
+  <line x1="770" y1="336" x2="770" y2="248" stroke="#22d3ee" stroke-width="1.8"/>
+  <polygon points="766.5,250 773.5,250 770,243" fill="#22d3ee"/>
+
+  <!-- Center Ring Pill -->
+  <rect x="782" y="266" width="76" height="46" rx="6" fill="#0b2822" stroke="#10b981"/>
+  <text x="820" y="285" class="mono" font-size="8.6" font-weight="700" fill="#6ee7b7" text-anchor="middle">[B_loc, D]</text>
+  <text x="820" y="298" class="mono" font-size="8.6" font-weight="700" fill="#67e8f9" text-anchor="middle">× [C, D]</text>
+  <text x="820" y="309" class="sans" font-size="8" fill="#a7f3d0" text-anchor="middle">Local accum</text>
+
+  <!-- Bottom Emerald Callout -->
+  <rect x="504" y="410" width="414" height="136" rx="9" fill="#0b2822" stroke="#10b981" stroke-width="1.2"/>
+  <text x="520" y="432" class="mono" font-size="9.8" font-weight="700" fill="#34d399" letter-spacing="0.5">ZERO GLOBAL BARRIER · O(B × C) PEAK MEMORY</text>
+  <text x="520" y="456" class="sans" font-size="11.2" fill="#ecfdf5">• Learnable bias b (init −10) offsets N:1 negative class skew</text>
+  <text x="520" y="479" class="sans" font-size="11.2" fill="#d1fae5">• Each chunk computes independent binary BCE locally</text>
+  <text x="520" y="502" class="sans" font-size="11.2" fill="#d1fae5">• Peak memory is O(B × C) — scales cleanly to 1M batch sizes</text>
+  <rect x="520" y="514" width="382" height="22" rx="4" fill="#06221b" stroke="#34d399" stroke-opacity="0.45"/>
+  <text x="711" y="529" class="mono" font-size="9.5" font-weight="600" fill="#6ee7b7" text-anchor="middle">SigLIP 2 adds LocCa captioning + NaFlex native aspect ratio</text>
+</svg>

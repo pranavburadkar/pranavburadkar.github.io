@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="vis1-title vis1-desc">
+  <title id="vis1-title">How Every Major Vision Model Fixed the Bottleneck Before It</title>
+  <desc id="vis1-desc">Five-column architectural evolution diagram tracing computer vision from flattened pixels and MLP walls through LeNet, AlexNet, VGG, ResNet, MobileNet, ConvNeXt, FCN, U-Net, Faster R-CNN with FPN, YOLO, DETR, Vision Transformer (ViT), Swin Transformer, CLIP/SigLIP, DINOv2, SAM, VAE, Latent Diffusion, and DiT.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+    <marker id="v-em" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="v-cy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="v-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="v-vi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#a78bfa"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="558" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 01 // COMPLETE VISION ARCHITECTURE LINEAGE</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">How Every Major Vision Model Fixed the Bottleneck Before It</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Each generation solved one concrete limit: parameter blow-up, depth degradation, fixed scales, local sight, labels, or pixel cost</text>
+
+  <rect x="744" y="24" width="188" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="761" cy="40" r="3.5" fill="#10b981"/>
+  <text x="773" y="44" class="mono" font-size="10.2" font-weight="600" fill="#cbd5e1">5 ERAS · 14 FAMILIES</text>
+
+  <!-- Column headers -->
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9.2" font-weight="700" text-anchor="middle" letter-spacing="0.6">
+    <text x="98" y="102" fill="#f87171">1. PIXELS &amp; MLP</text>
+    <text x="282" y="102" fill="#34d399">2. CONV BACKBONES</text>
+    <text x="488" y="102" fill="#22d3ee">3. TASK &amp; GLOBAL ERA</text>
+    <text x="692" y="102" fill="#a78bfa">4. FOUNDATION</text>
+    <text x="862" y="102" fill="#f59e0b">5. GENERATIVE</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- COL 1: PIXELS & MLP (x=24..172, w=148)                                -->
+  <!-- ===================================================================== -->
+  <rect x="24" y="114" width="148" height="380" rx="12" fill="#131924" stroke="#2b3648"/>
+
+  <rect x="36" y="148" width="124" height="62" rx="8" fill="#1a2232" stroke="#475569"/>
+  <text x="98" y="172" class="mono" font-size="10.8" font-weight="700" fill="#eef2f7" text-anchor="middle">Raw Pixels</text>
+  <text x="98" y="190" class="mono" font-size="9.2" fill="#9aa7bc" text-anchor="middle">224×224×3</text>
+  <text x="98" y="203" class="mono" font-size="8.6" fill="#64748b" text-anchor="middle">150,528 inputs</text>
+
+  <line x1="98" y1="210" x2="98" y2="238" stroke="#f87171" stroke-width="1.6"/>
+
+  <rect x="36" y="240" width="124" height="62" rx="8" fill="#3a161a" stroke="#f87171"/>
+  <text x="98" y="264" class="mono" font-size="10.8" font-weight="700" fill="#fecaca" text-anchor="middle">Dense MLP</text>
+  <text x="98" y="281" class="sans" font-size="9.5" fill="#fca5a5" text-anchor="middle">154.1M L1 weights</text>
+  <text x="98" y="294" class="sans" font-size="9" fill="#fca5a5" text-anchor="middle">Breaks on 1px shift</text>
+
+  <rect x="36" y="330" width="124" height="58" rx="8" fill="#231417" stroke="#5a262c" stroke-dasharray="4 3"/>
+  <text x="98" y="352" class="mono" font-size="8.8" font-weight="700" fill="#f87171" text-anchor="middle">BOTTLENECK</text>
+  <text x="98" y="367" class="sans" font-size="9.3" fill="#cbd5e1" text-anchor="middle">No locality or</text>
+  <text x="98" y="379" class="sans" font-size="9.3" fill="#cbd5e1" text-anchor="middle">weight sharing</text>
+
+  <!-- Arrow Col 1 -> Col 2 -->
+  <line x1="160" y1="271" x2="196" y2="205" stroke="#34d399" stroke-width="1.8" marker-end="url(#v-em)"/>
+
+  <!-- ===================================================================== -->
+  <!-- COL 2: CONV BACKBONES (x=196..368, w=172)                             -->
+  <!-- ===================================================================== -->
+  <rect x="196" y="114" width="172" height="380" rx="12" fill="#131924" stroke="#1f5c45"/>
+
+  <rect x="210" y="138" width="144" height="68" rx="8" fill="#0b3124" stroke="#34d399"/>
+  <text x="282" y="160" class="mono" font-size="10.4" font-weight="700" fill="#6ee7b7" text-anchor="middle">LeNet → AlexNet</text>
+  <text x="282" y="176" class="mono" font-size="9.8" font-weight="700" fill="#eef2f7" text-anchor="middle">→ VGG (3×3)</text>
+  <text x="282" y="194" class="sans" font-size="9.1" fill="#d1fae5" text-anchor="middle">1,728 L1 weights (89k× less)</text>
+
+  <line x1="282" y1="206" x2="282" y2="226" stroke="#f59e0b" stroke-width="1.6"/>
+  <rect x="210" y="228" width="144" height="36" rx="6" fill="#2a200c" stroke="#f59e0b" stroke-dasharray="4 3"/>
+  <text x="282" y="244" class="mono" font-size="8.4" font-weight="700" fill="#fcd34d" text-anchor="middle">DEGRADATION WALL</text>
+  <text x="282" y="257" class="sans" font-size="8.8" fill="#fde68a" text-anchor="middle">50+ plain layers stall</text>
+
+  <line x1="282" y1="264" x2="282" y2="286" stroke="#34d399" stroke-width="1.8" marker-end="url(#v-em)"/>
+
+  <rect x="210" y="288" width="144" height="68" rx="8" fill="#0b3124" stroke="#34d399" stroke-width="1.7"/>
+  <text x="282" y="312" class="mono" font-size="11" font-weight="700" fill="#6ee7b7" text-anchor="middle">ResNet</text>
+  <text x="282" y="328" class="mono" font-size="9.4" fill="#eef2f7" text-anchor="middle">y = x + F(x)</text>
+  <text x="282" y="344" class="sans" font-size="9" fill="#d1fae5" text-anchor="middle">Skip highway (100+ layers)</text>
+
+  <line x1="282" y1="356" x2="282" y2="380" stroke="#34d399" stroke-width="1.6" marker-end="url(#v-em)"/>
+
+  <rect x="210" y="382" width="144" height="68" rx="8" fill="#132620" stroke="#34d399"/>
+  <text x="282" y="406" class="mono" font-size="10.2" font-weight="700" fill="#6ee7b7" text-anchor="middle">MobileNet ·</text>
+  <text x="282" y="422" class="mono" font-size="10.2" font-weight="700" fill="#eef2f7" text-anchor="middle">ConvNeXt</text>
+  <text x="282" y="439" class="sans" font-size="9" fill="#9aa7bc" text-anchor="middle">DW-Sep &amp; 7×7 modernized</text>
+
+  <!-- Branch Arrows Col 2 -> Col 3 -->
+  <path d="M 354 316 C 378 316 378 182 406 182" fill="none" stroke="#22d3ee" stroke-width="1.7" marker-end="url(#v-cy)"/>
+  <line x1="354" y1="316" x2="406" y2="306" stroke="#22d3ee" stroke-width="1.7" marker-end="url(#v-cy)"/>
+  <path d="M 354 328 C 378 328 378 424 406 424" fill="none" stroke="#22d3ee" stroke-width="1.7" marker-end="url(#v-cy)"/>
+
+  <!-- ===================================================================== -->
+  <!-- COL 3: TASK & GLOBAL ERA (x=392..584, w=192)                          -->
+  <!-- ===================================================================== -->
+  <rect x="392" y="114" width="192" height="380" rx="12" fill="#131924" stroke="#1e4e63"/>
+
+  <!-- Top: Segmentation -->
+  <rect x="406" y="138" width="164" height="88" rx="8" fill="#0a2d3a" stroke="#22d3ee"/>
+  <text x="488" y="158" class="mono" font-size="8.6" font-weight="700" fill="#67e8f9" text-anchor="middle">PIXEL MASKS</text>
+  <text x="488" y="177" class="mono" font-size="11" font-weight="700" fill="#eef2f7" text-anchor="middle">FCN → U-Net</text>
+  <text x="488" y="195" class="sans" font-size="9.2" fill="#cffafe" text-anchor="middle">Encoder-decoder +</text>
+  <text x="488" y="209" class="sans" font-size="9.2" fill="#cffafe" text-anchor="middle">sharp concat skip bridges</text>
+
+  <!-- Mid: Detection -->
+  <rect x="406" y="254" width="164" height="96" rx="8" fill="#0a2d3a" stroke="#22d3ee"/>
+  <text x="488" y="274" class="mono" font-size="8.6" font-weight="700" fill="#67e8f9" text-anchor="middle">BOXES &amp; OBJECTS</text>
+  <text x="488" y="293" class="mono" font-size="10.1" font-weight="700" fill="#eef2f7" text-anchor="middle">R-CNN + FPN</text>
+  <text x="488" y="310" class="mono" font-size="10.1" font-weight="700" fill="#67e8f9" text-anchor="middle">→ YOLO → DETR</text>
+  <text x="488" y="328" class="sans" font-size="9" fill="#cffafe" text-anchor="middle">Multi-scale pyramids,</text>
+  <text x="488" y="341" class="sans" font-size="9" fill="#cffafe" text-anchor="middle">1-shot &amp; Hungarian match</text>
+
+  <!-- Bottom: Global ViT / Swin -->
+  <rect x="406" y="378" width="164" height="96" rx="8" fill="#0c2536" stroke="#22d3ee" stroke-width="1.6"/>
+  <text x="488" y="398" class="mono" font-size="8.6" font-weight="700" fill="#67e8f9" text-anchor="middle">GLOBAL CONTEXT</text>
+  <text x="488" y="417" class="mono" font-size="10.8" font-weight="700" fill="#eef2f7" text-anchor="middle">ViT → Swin</text>
+  <text x="488" y="435" class="sans" font-size="9.1" fill="#cffafe" text-anchor="middle">16×16 patches (O(N²))</text>
+  <text x="488" y="449" class="sans" font-size="9.1" fill="#6ee7b7" text-anchor="middle">→ 7×7 shifted windows</text>
+  <text x="488" y="463" class="sans" font-size="9" fill="#9aa7bc" text-anchor="middle">(661× cheaper at 4K)</text>
+
+  <!-- Arrows Col 3 -> Col 4 -->
+  <path d="M 570 416 C 594 416 594 186 620 186" fill="none" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#v-vi)"/>
+  <path d="M 570 426 C 596 426 596 300 620 300" fill="none" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#v-vi)"/>
+  <line x1="570" y1="434" x2="620" y2="424" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#v-vi)"/>
+
+  <!-- ===================================================================== -->
+  <!-- COL 4: FOUNDATION MODELS (x=608..776, w=168)                          -->
+  <!-- ===================================================================== -->
+  <rect x="608" y="114" width="168" height="380" rx="12" fill="#131924" stroke="#5b3e82"/>
+
+  <rect x="620" y="142" width="144" height="84" rx="8" fill="#241938" stroke="#a78bfa"/>
+  <text x="692" y="165" class="mono" font-size="10.5" font-weight="700" fill="#ddd6fe" text-anchor="middle">CLIP / SigLIP</text>
+  <text x="692" y="185" class="sans" font-size="9.2" fill="#cbd5e1" text-anchor="middle">Contrastive image-text</text>
+  <text x="692" y="199" class="sans" font-size="9.2" fill="#cbd5e1" text-anchor="middle">alignment (zero-shot)</text>
+  <text x="692" y="214" class="mono" font-size="8.6" fill="#c4b5fd" text-anchor="middle">Feeds modern VLMs</text>
+
+  <rect x="620" y="256" width="144" height="84" rx="8" fill="#241938" stroke="#a78bfa"/>
+  <text x="692" y="279" class="mono" font-size="10.8" font-weight="700" fill="#ddd6fe" text-anchor="middle">DINOv2</text>
+  <text x="692" y="299" class="sans" font-size="9.2" fill="#cbd5e1" text-anchor="middle">Self-supervised visual</text>
+  <text x="692" y="313" class="sans" font-size="9.2" fill="#cbd5e1" text-anchor="middle">distillation, zero text</text>
+  <text x="692" y="328" class="mono" font-size="8.6" fill="#c4b5fd" text-anchor="middle">Depth, pose &amp; tracking</text>
+
+  <rect x="620" y="370" width="144" height="84" rx="8" fill="#241938" stroke="#a78bfa"/>
+  <text x="692" y="393" class="mono" font-size="10.8" font-weight="700" fill="#ddd6fe" text-anchor="middle">SAM / SAM 2</text>
+  <text x="692" y="413" class="sans" font-size="9.2" fill="#cbd5e1" text-anchor="middle">Cached image encoder</text>
+  <text x="692" y="427" class="sans" font-size="9.2" fill="#cbd5e1" text-anchor="middle">+ promptable masks</text>
+  <text x="692" y="442" class="mono" font-size="8.6" fill="#c4b5fd" text-anchor="middle">Click, box, or video</text>
+
+  <!-- Arrow U-Net -> Col 5 & ViT -> DiT -->
+  <path d="M 570 162 C 630 124 736 124 798 180" fill="none" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#v-am)"/>
+
+  <!-- ===================================================================== -->
+  <!-- COL 5: GENERATIVE VISION (x=792..936, w=144)                          -->
+  <!-- ===================================================================== -->
+  <rect x="792" y="114" width="144" height="380" rx="12" fill="#131924" stroke="#6b4b13"/>
+
+  <rect x="802" y="142" width="124" height="72" rx="8" fill="#2a200c" stroke="#f59e0b"/>
+  <text x="864" y="166" class="mono" font-size="10.5" font-weight="700" fill="#fcd34d" text-anchor="middle">VAE + GAN</text>
+  <text x="864" y="185" class="sans" font-size="9.1" fill="#fde68a" text-anchor="middle">48× latent compress</text>
+  <text x="864" y="199" class="mono" font-size="8.6" fill="#9aa7bc" text-anchor="middle">512²×3 → 64²×4</text>
+
+  <line x1="864" y1="214" x2="864" y2="246" stroke="#f59e0b" stroke-width="1.6" marker-end="url(#v-am)"/>
+
+  <rect x="802" y="248" width="124" height="84" rx="8" fill="#2a200c" stroke="#f59e0b"/>
+  <text x="864" y="271" class="mono" font-size="10.2" font-weight="700" fill="#fcd34d" text-anchor="middle">Latent</text>
+  <text x="864" y="287" class="mono" font-size="10.2" font-weight="700" fill="#eef2f7" text-anchor="middle">Diffusion</text>
+  <text x="864" y="305" class="sans" font-size="9" fill="#fde68a" text-anchor="middle">Iterative denoising</text>
+  <text x="864" y="319" class="sans" font-size="9" fill="#9aa7bc" text-anchor="middle">with U-Net (SD 1.5/XL)</text>
+
+  <line x1="864" y1="332" x2="864" y2="366" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#v-am)"/>
+
+  <rect x="802" y="368" width="124" height="86" rx="8" fill="#3a2a0a" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="864" y="393" class="mono" font-size="11.2" font-weight="700" fill="#fcd34d" text-anchor="middle">DiT</text>
+  <text x="864" y="411" class="sans" font-size="9.1" fill="#eef2f7" text-anchor="middle">Diffusion Transformer</text>
+  <text x="864" y="427" class="sans" font-size="8.9" fill="#fde68a" text-anchor="middle">Patches replace U-Net</text>
+  <text x="864" y="442" class="mono" font-size="8.4" fill="#cbd5e1" text-anchor="middle">SD3 · Flux · Sora</text>
+
+  <!-- Bottom note -->
+  <rect x="24" y="508" width="912" height="36" rx="9" fill="#131924" stroke="#2b3648"/>
+  <text x="480" y="530" class="sans" font-size="11" fill="#cbd5e1" text-anchor="middle">Dashed amber bridge: U-Net started in biomedical segmentation (2015), became the denoiser inside Stable Diffusion (2022), then gave way to patch-based Transformers (DiT).</text>
+</svg>

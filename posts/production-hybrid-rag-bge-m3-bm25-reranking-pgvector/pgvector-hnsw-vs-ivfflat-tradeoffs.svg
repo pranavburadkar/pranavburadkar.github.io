@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="fig2-title fig2-desc">
+  <title id="fig2-title">pgvector Storage Footprint and Index Tradeoffs: halfvec vs. FP32 and IVFFlat vs. HNSW</title>
+  <desc id="fig2-desc">Two-panel architectural comparison of pgvector 0.7/0.8 storage and indexing tradeoffs. The left panel compares 1 million 1024-dimensional embeddings stored as FP32 vector(1024) (~4.0 GB raw, ~4.5+ GB with HNSW, 2000-dim cap) against FP16 halfvec(1024) (~2.0 GB raw, ~2.5 GB with HNSW, 4000-dim cap), delivering a 50 percent RAM cut with minimal recall loss. The right panel contrasts IVFFlat Voronoi cell probing (ivfflat.probes, stale centroids on empty tables, post-filter recall drop) against HNSW multi-layer graph traversal (m=16, ef_construction=64, ef_search=100) and pgvector 0.8 hnsw.iterative_scan = 'strict_order' fixing filtered queries that otherwise return fewer than LIMIT rows.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="558" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">PGVECTOR 0.8 INTERNALS // STORAGE &amp; INDEX TRADEOFFS</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">halfvec vs. FP32 Memory &amp; IVFFlat vs. HNSW iterative_scan</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Halving index RAM for 1M x 1024-d vectors and solving filtered LIMIT dropoffs in pgvector 0.8</text>
+
+  <rect x="738" y="24" width="194" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="755" cy="40" r="3.5" fill="#10b981"/>
+  <text x="767" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">1M x 1024-DIM BENCH</text>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT PANEL: STORAGE & MEMORY COMPARISON (x=28..444, w=416)            -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="416" height="446" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <text x="46" y="117" class="mono" font-size="11" font-weight="700" fill="#eef2f7" letter-spacing="0.7">STORAGE &amp; MEMORY (1M x 1024-D)</text>
+  <text x="426" y="117" class="mono" font-size="9.5" fill="#34d399" text-anchor="end">FP32 vs. FP16</text>
+  <line x1="44" y1="126" x2="428" y2="126" stroke="#232d3f"/>
+
+  <!-- Card 1: vector(1024) FP32 -->
+  <rect x="44" y="142" width="384" height="122" rx="10" fill="#18141c" stroke="#f43f5e" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="60" y="164" class="mono" font-size="12" font-weight="700" fill="#ffe4e6">vector(1024) · FP32</text>
+  <rect x="318" y="149" width="94" height="20" rx="5" fill="#2c131c" stroke="#f43f5e" stroke-opacity="0.65"/>
+  <text x="365" y="162.5" class="mono" font-size="9.2" font-weight="700" fill="#fda4af" text-anchor="middle">4 BYTES / DIM</text>
+
+  <!-- Proportional Bar: ~4.0 GB raw + HNSW overhead (full width 352px) -->
+  <rect x="60" y="180" width="302" height="30" rx="5" fill="#9f1239" stroke="#fb7185" stroke-width="1"/>
+  <text x="211" y="199" class="mono" font-size="10.5" font-weight="700" fill="#fff1f2" text-anchor="middle">~4.0 GB Raw Vectors</text>
+  <rect x="363" y="180" width="49" height="30" rx="4" fill="#4c1d30" stroke="#fb7185" stroke-dasharray="3 2"/>
+  <text x="387.5" y="199" class="mono" font-size="9" font-weight="600" fill="#fecdd3" text-anchor="middle">+HNSW</text>
+
+  <text x="60" y="232" class="mono" font-size="9.8" fill="#cbd5e1">Total HNSW Index (m=16): ~4.5+ GB RAM</text>
+  <text x="60" y="250" class="mono" font-size="9.8" fill="#fda4af">HNSW Dimension Ceiling: 2,000 dims max</text>
+
+  <!-- Card 2: halfvec(1024) FP16 -->
+  <rect x="44" y="278" width="384" height="134" rx="10" fill="#0b2822" stroke="#10b981" stroke-width="1.4"/>
+  <text x="60" y="300" class="mono" font-size="12" font-weight="700" fill="#ecfdf5">halfvec(1024) · FP16</text>
+  <rect x="318" y="285" width="94" height="20" rx="5" fill="#065f46" stroke="#34d399"/>
+  <text x="365" y="298.5" class="mono" font-size="9.2" font-weight="700" fill="#ecfdf5" text-anchor="middle">2 BYTES / DIM</text>
+
+  <!-- Proportional Bar: ~2.0 GB raw (half of 302 = 151px) -->
+  <rect x="60" y="316" width="151" height="30" rx="5" fill="#059669" stroke="#34d399" stroke-width="1.2"/>
+  <text x="135.5" y="335" class="mono" font-size="10.2" font-weight="700" fill="#ecfdf5" text-anchor="middle">~2.0 GB Raw</text>
+  <rect x="212" y="316" width="38" height="30" rx="4" fill="#064e3b" stroke="#34d399" stroke-dasharray="3 2"/>
+  <text x="231" y="335" class="mono" font-size="8.8" font-weight="600" fill="#a7f3d0" text-anchor="middle">+Graph</text>
+
+  <!-- 50% Savings Callout Pill right of halfvec bar -->
+  <rect x="262" y="316" width="150" height="30" rx="6" fill="#063729" stroke="#34d399" stroke-opacity="0.7"/>
+  <text x="337" y="335" class="mono" font-size="10.2" font-weight="700" fill="#34d399" text-anchor="middle">50% RAM REDUCTION</text>
+
+  <text x="60" y="368" class="mono" font-size="9.8" fill="#d1fae5">Total HNSW Index (m=16): ~2.5 GB RAM</text>
+  <text x="60" y="386" class="mono" font-size="9.8" fill="#6ee7b7">HNSW Dimension Ceiling: 4,000 dims (2x limit)</text>
+  <text x="60" y="402" class="sans" font-size="9.8" fill="#9aa7bc">Retains &gt;99.5% cosine recall for BGE-M3 dense vectors</text>
+
+  <!-- Left Panel SQL Snippet -->
+  <rect x="44" y="426" width="384" height="96" rx="8" fill="#0f1520" stroke="#232d3f"/>
+  <text x="58" y="446" class="mono" font-size="9.2" font-weight="700" fill="#22d3ee">DDL · HALFVEC HNSW INDEX</text>
+  <text x="58" y="466" class="mono" font-size="10" fill="#cbd5e1">CREATE INDEX idx_chunks_hnsw ON chunks</text>
+  <text x="58" y="483" class="mono" font-size="10" fill="#34d399">USING hnsw (embedding halfvec_cosine_ops)</text>
+  <text x="58" y="500" class="mono" font-size="10" fill="#fcd34d">WITH (m = 16, ef_construction = 64);</text>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT PANEL: IVFFLAT VS. HNSW + ITERATIVE_SCAN (x=460..932, w=472)    -->
+  <!-- ===================================================================== -->
+  <rect x="460" y="92" width="472" height="446" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <text x="478" y="117" class="mono" font-size="11" font-weight="700" fill="#eef2f7" letter-spacing="0.7">IVFFLAT VS. HNSW + ITERATIVE_SCAN</text>
+  <text x="914" y="117" class="mono" font-size="9.5" fill="#22d3ee" text-anchor="end">FILTERED QUERIES</text>
+  <line x1="476" y1="126" x2="916" y2="126" stroke="#232d3f"/>
+
+  <!-- Top Sub-Card: IVFFlat (Voronoi Cells) -->
+  <rect x="476" y="142" width="440" height="148" rx="10" fill="#1a1715" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.2"/>
+  <rect x="490" y="153" width="160" height="19" rx="4" fill="#2b2110" stroke="#f59e0b" stroke-opacity="0.6"/>
+  <text x="570" y="166" class="mono" font-size="9.2" font-weight="700" fill="#fcd34d" text-anchor="middle">IVFFLAT · VORONOI CELLS</text>
+  <text x="900" y="166" class="mono" font-size="9.2" fill="#fda4af" text-anchor="end">Stale on empty tables</text>
+
+  <!-- Mini Voronoi Diagram (x=492..612, y=180..274) -->
+  <rect x="492" y="180" width="120" height="94" rx="7" fill="#10151e" stroke="#2b3648"/>
+  <!-- Voronoi cell lines -->
+  <polygon points="492,180 550,180 544,225 492,232" fill="#2b2110" fill-opacity="0.65" stroke="#f59e0b" stroke-width="1"/>
+  <polygon points="550,180 612,180 612,218 544,225" fill="#141c29" stroke="#334155" stroke-width="1"/>
+  <polygon points="492,232 544,225 560,274 492,274" fill="#141c29" stroke="#334155" stroke-width="1"/>
+  <polygon points="544,225 612,218 612,274 560,274" fill="#2b2110" fill-opacity="0.45" stroke="#f59e0b" stroke-width="1"/>
+  <!-- Centroids & Query Point -->
+  <circle cx="520" cy="204" r="3" fill="#fcd34d"/>
+  <circle cx="580" cy="200" r="3" fill="#64748b"/>
+  <circle cx="525" cy="252" r="3" fill="#64748b"/>
+  <circle cx="582" cy="248" r="3" fill="#fcd34d"/>
+  <circle cx="546" cy="224" r="4" fill="#22d3ee"/>
+  <text x="552" y="268" class="mono" font-size="8" fill="#fcd34d">probes=10</text>
+
+  <!-- IVFFlat Bullet Points -->
+  <text x="626" y="196" class="sans" font-size="11.2" font-weight="700" fill="#eef2f7">k-Means Centroid Partitioning</text>
+  <text x="626" y="215" class="sans" font-size="10.2" fill="#cbd5e1">• Needs data BEFORE build; empty table</text>
+  <text x="636" y="230" class="sans" font-size="10.2" fill="#fda4af">creates broken/unclustered lists</text>
+  <text x="626" y="249" class="sans" font-size="10.2" fill="#cbd5e1">• Scans fixed ivfflat.probes cells</text>
+  <text x="626" y="266" class="sans" font-size="10.2" fill="#cbd5e1">• Hard cell cutoffs hurt filtered recall</text>
+
+  <!-- Bottom Sub-Card: HNSW + iterative_scan -->
+  <rect x="476" y="302" width="440" height="220" rx="10" fill="#0d222e" stroke="#22d3ee" stroke-width="1.3"/>
+  <rect x="490" y="313" width="184" height="19" rx="4" fill="#093040" stroke="#22d3ee" stroke-opacity="0.6"/>
+  <text x="582" y="326" class="mono" font-size="9.2" font-weight="700" fill="#67e8f9" text-anchor="middle">HNSW · MULTI-LAYER GRAPH</text>
+  <text x="900" y="326" class="mono" font-size="9.2" font-weight="600" fill="#34d399" text-anchor="end">No training step</text>
+
+  <!-- Mini HNSW Layered Graph (x=492..612, y=340..446) -->
+  <rect x="492" y="340" width="120" height="106" rx="7" fill="#081620" stroke="#1e3a4c"/>
+  <!-- Layer planes -->
+  <line x1="500" y1="364" x2="604" y2="364" stroke="#1e3a4c" stroke-width="1"/>
+  <line x1="500" y1="396" x2="604" y2="396" stroke="#1e3a4c" stroke-width="1"/>
+  <line x1="500" y1="428" x2="604" y2="428" stroke="#1e3a4c" stroke-width="1"/>
+  <text x="502" y="357" class="mono" font-size="7.5" fill="#7c8aa3">L2</text>
+  <text x="502" y="389" class="mono" font-size="7.5" fill="#7c8aa3">L1</text>
+  <text x="502" y="421" class="mono" font-size="7.5" fill="#7c8aa3">L0</text>
+  <!-- Traversal path -->
+  <path d="M 526 364 L 568 364 L 568 396 L 544 396 L 544 428 L 586 428" fill="none" stroke="#34d399" stroke-width="1.6"/>
+  <circle cx="526" cy="364" r="3.5" fill="#22d3ee"/>
+  <circle cx="568" cy="364" r="3.5" fill="#34d399"/>
+  <circle cx="568" cy="396" r="3.5" fill="#34d399"/>
+  <circle cx="544" cy="396" r="3.5" fill="#34d399"/>
+  <circle cx="520" cy="428" r="2.5" fill="#475569"/>
+  <circle cx="544" cy="428" r="3.5" fill="#34d399"/>
+  <circle cx="566" cy="428" r="2.5" fill="#475569"/>
+  <circle cx="586" cy="428" r="4" fill="#10b981" stroke="#ecfdf5" stroke-width="1"/>
+  <text x="552" y="442" class="mono" font-size="7.5" fill="#6ee7b7" text-anchor="middle">ef_search=100</text>
+
+  <!-- HNSW Bullet Points -->
+  <text x="626" y="356" class="sans" font-size="11.2" font-weight="700" fill="#eef2f7">Hierarchical Navigable Small World</text>
+  <text x="626" y="375" class="sans" font-size="10.2" fill="#cbd5e1">• Incremental inserts, high recall</text>
+  <text x="626" y="393" class="sans" font-size="10.2" fill="#fda4af">• Problem: Post-WHERE filters exhaust</text>
+  <text x="636" y="408" class="sans" font-size="10.2" fill="#fda4af">ef_search -&gt; returns &lt; LIMIT rows!</text>
+  <text x="626" y="427" class="sans" font-size="10.2" fill="#6ee7b7">• pgvector 0.8 expands scan on demand</text>
+
+  <!-- pgvector 0.8 Fix Callout Box -->
+  <rect x="492" y="454" width="408" height="54" rx="7" fill="#071f1a" stroke="#10b981" stroke-opacity="0.75"/>
+  <text x="506" y="472" class="mono" font-size="10" font-weight="700" fill="#34d399">SET hnsw.iterative_scan = 'strict_order';</text>
+  <text x="506" y="487" class="mono" font-size="9.5" fill="#a7f3d0">SET hnsw.max_scan_tuples = 20000;</text>
+  <text x="506" y="501" class="sans" font-size="9.5" fill="#9aa7bc">Continues graph traversal until full LIMIT rows satisfy WHERE filter.</text>
+</svg>

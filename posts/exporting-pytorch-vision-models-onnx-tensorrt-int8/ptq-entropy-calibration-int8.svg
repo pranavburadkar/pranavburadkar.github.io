@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 590" width="960" height="590" role="img" aria-labelledby="fig4-title fig4-desc">
+  <title id="fig4-title">INT8 Entropy Calibration (KL-Divergence) and Mixed-Precision Detection Recovery</title>
+  <desc id="fig4-desc">Left panel plots an FP32 activation bell curve with a long outlier tail across 2,048 histogram bins, contrasting IInt8MinMaxCalibrator (which places |T| at the extreme outlier max and wastes quantization bins on empty tail space) against IInt8EntropyCalibrator2 (which chooses optimal threshold |T| minimizing KL-divergence D_KL(P || Q) before symmetric quantization x_q = clip(round(x/s), -127, 127) with s = |T|/127). Right panel explains why YOLO Detect, DFL, and Sigmoid regression heads lose mAP under pure INT8 and how mixed precision restores accuracy by running Backbone and Neck in INT8 Tensor Cores while pinning Detect/DFL heads to FP16 via OBEY_PRECISION_CONSTRAINTS or fine-tuning explicit Q/DQ nodes with nvidia-modelopt.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="588" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 04 // INT8 POST-TRAINING QUANTIZATION</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">Entropy Calibration (KL-Divergence) &amp; Mixed-Precision Recovery</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Clipping outlier tails preserves 127 INT8 levels for dense activations; FP16 heads protect box mAP</text>
+
+  <rect x="708" y="24" width="224" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="725" cy="40" r="3.5" fill="#22d3ee"/>
+  <text x="737" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">2048 BINS · D_KL(P || Q)</text>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT PANEL: HISTOGRAM & CALIBRATORS (x=28..484, w=456, y=92..570)     -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="456" height="478" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.3"/>
+  <path d="M 28 104 Q 28 92 40 92 L 472 92 Q 484 92 484 104 L 484 124 L 28 124 Z" fill="#1a2232"/>
+  <line x1="28" y1="124" x2="484" y2="124" stroke="#2b3648"/>
+  <text x="44" y="112.5" class="mono" font-size="10.2" font-weight="700" fill="#eef2f7" letter-spacing="0.4">MINMAX vs. ENTROPY CALIBRATOR (2,048 BINS)</text>
+
+  <!-- Histogram Plot Area (x=48..464, y=138..356) -->
+  <rect x="48" y="138" width="416" height="218" rx="8" fill="#0d1118" stroke="#232d3f"/>
+
+  <!-- Subtle Grid Lines -->
+  <g stroke="#1a2232" stroke-width="1">
+    <line x1="66" y1="185" x2="450" y2="185" stroke-dasharray="3 3"/>
+    <line x1="66" y1="230" x2="450" y2="230" stroke-dasharray="3 3"/>
+    <line x1="66" y1="275" x2="450" y2="275" stroke-dasharray="3 3"/>
+    <line x1="66" y1="322" x2="450" y2="322" stroke="#364257"/>
+    <line x1="66" y1="150" x2="66" y2="322" stroke="#364257"/>
+  </g>
+
+  <!-- Shaded Active INT8 Region under Entropy |T| (x=66..270) -->
+  <path d="M 66 322 L 66 298 C 86 286, 104 205, 134 166 C 154 140, 174 144, 196 184 C 222 232, 242 292, 270 309 L 270 322 Z" fill="#10b981" fill-opacity="0.2"/>
+
+  <!-- Shaded Wasted Tail Region (x=270..442) -->
+  <path d="M 270 322 L 270 309 C 304 316, 360 319, 442 320 L 442 322 Z" fill="#f43f5e" fill-opacity="0.22"/>
+
+  <!-- Smooth FP32 Activation Curve P -->
+  <path d="M 66 298 C 86 286, 104 205, 134 166 C 154 140, 174 144, 196 184 C 222 232, 242 292, 270 309 C 304 316, 360 319, 442 320" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
+
+  <!-- Outlier spike blip near max -->
+  <path d="M 432 320 L 436 306 L 440 320" fill="none" stroke="#fb7185" stroke-width="1.8"/>
+
+  <!-- Optimal Entropy Threshold |T| line at x=270 -->
+  <line x1="270" y1="148" x2="270" y2="322" stroke="#34d399" stroke-width="2" stroke-dasharray="5 3"/>
+  <rect x="206" y="146" width="128" height="28" rx="4" fill="#063729" stroke="#34d399"/>
+  <text x="270" y="159" class="mono" font-size="8.6" font-weight="700" fill="#ecfdf5" text-anchor="middle">Entropy |T|_opt</text>
+  <text x="270" y="170" class="mono" font-size="7.8" fill="#6ee7b7" text-anchor="middle">min D_KL(P || Q)</text>
+
+  <!-- MinMax Threshold |T|_max line at x=438 -->
+  <line x1="438" y1="184" x2="438" y2="322" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5 3"/>
+  <rect x="358" y="182" width="98" height="28" rx="4" fill="#2c131c" stroke="#f43f5e"/>
+  <text x="407" y="195" class="mono" font-size="8.6" font-weight="700" fill="#ffe4e6" text-anchor="middle">MinMax |T|_max</text>
+  <text x="407" y="206" class="mono" font-size="7.8" fill="#fda4af" text-anchor="middle">Outlier driven</text>
+
+  <!-- Wasted Quantization Bins Bracket (x=274..434, y=268) -->
+  <line x1="274" y1="268" x2="434" y2="268" stroke="#fb7185" stroke-width="1.4"/>
+  <line x1="274" y1="263" x2="274" y2="273" stroke="#fb7185" stroke-width="1.4"/>
+  <line x1="434" y1="263" x2="434" y2="273" stroke="#fb7185" stroke-width="1.4"/>
+  <rect x="292" y="242" width="124" height="20" rx="4" fill="#241219" stroke="#f43f5e" stroke-opacity="0.6"/>
+  <text x="354" y="255.5" class="mono" font-size="8.2" font-weight="700" fill="#fda4af" text-anchor="middle">Wasted INT8 bins</text>
+
+  <!-- Dense 127 levels indicator inside core -->
+  <text x="164" y="252" class="mono" font-size="8.6" font-weight="700" fill="#6ee7b7" text-anchor="middle">127 dense</text>
+  <text x="164" y="264" class="mono" font-size="8.6" font-weight="700" fill="#6ee7b7" text-anchor="middle">INT8 levels</text>
+
+  <!-- Axis Labels -->
+  <text x="258" y="341" class="mono" font-size="8.8" fill="#9aa7bc" text-anchor="middle">FP32 Activation Magnitude |x|  (2,048 Histogram Bins)</text>
+
+  <!-- Symmetric Quantization Equation Box (y=368..408) -->
+  <rect x="48" y="368" width="416" height="40" rx="7" fill="#0a2530" stroke="#22d3ee" stroke-opacity="0.6"/>
+  <text x="256" y="385" class="mono" font-size="9.5" font-weight="700" fill="#e0f2fe" text-anchor="middle">s = |T| / 127     |     x_q = clip(round(x / s), −127, 127)</text>
+  <text x="256" y="400" class="sans" font-size="9.5" fill="#67e8f9" text-anchor="middle">Symmetric INT8 quantization with per-tensor activation scale s</text>
+
+  <!-- MinMax Card (y=420..484) -->
+  <rect x="48" y="420" width="416" height="64" rx="8" fill="#241219" stroke="#f43f5e" stroke-opacity="0.7"/>
+  <text x="64" y="440" class="mono" font-size="9.5" font-weight="700" fill="#fb7185">IInt8MinMaxCalibrator (Outlier-Sensitive)</text>
+  <text x="64" y="458" class="sans" font-size="10.8" fill="#ffe4e6">Sets |T| = max(|x|). A single tail spike inflates step size s,</text>
+  <text x="64" y="474" class="sans" font-size="10.8" fill="#fecdd3">crushing normal activations into a handful of coarse integer buckets.</text>
+
+  <!-- Entropy Card (y=494..558) -->
+  <rect x="48" y="494" width="416" height="64" rx="8" fill="#0b2822" stroke="#10b981"/>
+  <text x="64" y="514" class="mono" font-size="9.5" font-weight="700" fill="#34d399">IInt8EntropyCalibrator2 (KL-Optimal)</text>
+  <text x="64" y="532" class="sans" font-size="10.8" fill="#ecfdf5">Sweeps bin i ∈ [128, 2048) to find |T| minimizing D_KL(P || Q),</text>
+  <text x="64" y="548" class="sans" font-size="10.8" fill="#a7f3d0">trading negligible tail clipping for high core resolution.</text>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT PANEL: YOLO HEAD MIXED PRECISION (x=500..932, w=432, y=92..570) -->
+  <!-- ===================================================================== -->
+  <rect x="500" y="92" width="432" height="478" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.3"/>
+  <path d="M 500 104 Q 500 92 512 92 L 920 92 Q 932 92 932 104 L 932 124 L 500 124 Z" fill="#1a2232"/>
+  <line x1="500" y1="124" x2="932" y2="124" stroke="#2b3648"/>
+  <text x="516" y="112.5" class="mono" font-size="10.2" font-weight="700" fill="#eef2f7" letter-spacing="0.4">WHY YOLO HEADS DROP mAP &amp; MIXED-PRECISION FIX</text>
+
+  <!-- Failure Mechanism Card (y=138..206) -->
+  <rect x="516" y="138" width="400" height="68" rx="8" fill="#241219" stroke="#f43f5e" stroke-opacity="0.7"/>
+  <text x="532" y="157" class="mono" font-size="9.5" font-weight="700" fill="#fb7185">BOTTLENECK: REGRESSION SENSITIVITY</text>
+  <text x="532" y="175" class="sans" font-size="10.8" fill="#ffe4e6">Detect / DFL / Sigmoid layers decode sub-pixel box offsets.</text>
+  <text x="532" y="192" class="sans" font-size="10.8" fill="#fecdd3">INT8 rounding shifts coordinates (Δpx) → severe mAP@50:95 drop.</text>
+
+  <!-- Mixed-Precision Layer Stack (y=218..424) -->
+  <rect x="516" y="218" width="400" height="204" rx="8" fill="#0d1118" stroke="#232d3f"/>
+  <text x="532" y="238" class="mono" font-size="9.2" font-weight="700" fill="#9aa7bc">MIXED-PRECISION EXECUTION GRAPH</text>
+
+  <!-- Layer 1: Backbone -->
+  <rect x="532" y="248" width="218" height="36" rx="6" fill="#0b2822" stroke="#10b981"/>
+  <text x="641" y="264" class="mono" font-size="9.5" font-weight="700" fill="#ecfdf5" text-anchor="middle">Backbone (CSPDarknet / C2f)</text>
+  <text x="641" y="277" class="mono" font-size="8.2" fill="#6ee7b7" text-anchor="middle">~70% FLOPs · Feature extraction</text>
+  <rect x="760" y="253" width="140" height="26" rx="5" fill="#063729" stroke="#34d399"/>
+  <text x="830" y="270" class="mono" font-size="9" font-weight="700" fill="#34d399" text-anchor="middle">INT8 Tensor Cores</text>
+
+  <line x1="641" y1="284" x2="641" y2="294" stroke="#34d399" stroke-width="1.5"/>
+
+  <!-- Layer 2: Neck -->
+  <rect x="532" y="294" width="218" height="36" rx="6" fill="#0b2822" stroke="#10b981"/>
+  <text x="641" y="310" class="mono" font-size="9.5" font-weight="700" fill="#ecfdf5" text-anchor="middle">Neck (PAN / FPN Fusion)</text>
+  <text x="641" y="323" class="mono" font-size="8.2" fill="#6ee7b7" text-anchor="middle">Multi-scale P3 / P4 / P5</text>
+  <rect x="760" y="299" width="140" height="26" rx="5" fill="#063729" stroke="#34d399"/>
+  <text x="830" y="316" class="mono" font-size="9" font-weight="700" fill="#34d399" text-anchor="middle">INT8 Tensor Cores</text>
+
+  <line x1="641" y1="330" x2="641" y2="340" stroke="#f59e0b" stroke-width="1.5"/>
+
+  <!-- Layer 3: Detect / DFL Convs -->
+  <rect x="532" y="340" width="218" height="36" rx="6" fill="#2b2110" stroke="#f59e0b" stroke-width="1.3"/>
+  <text x="641" y="356" class="mono" font-size="9.5" font-weight="700" fill="#fef3c7" text-anchor="middle">Detect / DFL Head Convs</text>
+  <text x="641" y="369" class="mono" font-size="8.2" fill="#fcd34d" text-anchor="middle">BBox dist + class logits</text>
+  <rect x="760" y="345" width="140" height="26" rx="5" fill="#1e1a12" stroke="#f59e0b"/>
+  <text x="830" y="362" class="mono" font-size="9" font-weight="700" fill="#fcd34d" text-anchor="middle">FP16 Pinned</text>
+
+  <line x1="641" y1="376" x2="641" y2="386" stroke="#f59e0b" stroke-width="1.5"/>
+
+  <!-- Layer 4: Concat / Sigmoid -->
+  <rect x="532" y="386" width="218" height="28" rx="6" fill="#1c1914" stroke="#f59e0b" stroke-opacity="0.7"/>
+  <text x="641" y="404" class="mono" font-size="9.2" font-weight="700" fill="#fde68a" text-anchor="middle">Concat + Sigmoid / BBox Decode</text>
+  <rect x="760" y="387" width="140" height="26" rx="5" fill="#1e1a12" stroke="#f59e0b"/>
+  <text x="830" y="404" class="mono" font-size="9" font-weight="700" fill="#fcd34d" text-anchor="middle">FP16 / FP32</text>
+
+  <!-- Two Production Fixes (y=434..558) -->
+  <rect x="516" y="434" width="400" height="58" rx="8" fill="#1c1914" stroke="#f59e0b" stroke-opacity="0.8"/>
+  <text x="532" y="453" class="mono" font-size="9.2" font-weight="700" fill="#fcd34d">FIX 1 · LAYER PRECISION PINNING (TRT BUILDER)</text>
+  <text x="532" y="470" class="mono" font-size="8.8" fill="#fef3c7">layer.precision = trt.float16</text>
+  <text x="532" y="484" class="mono" font-size="8.5" fill="#fde68a">+ BuilderFlag.OBEY_PRECISION_CONSTRAINTS</text>
+
+  <rect x="516" y="500" width="400" height="58" rx="8" fill="#0d1822" stroke="#22d3ee" stroke-opacity="0.75"/>
+  <text x="532" y="519" class="mono" font-size="9.2" font-weight="700" fill="#67e8f9">FIX 2 · EXPLICIT Q/DQ + QAT (NVIDIA-MODELOPT)</text>
+  <text x="532" y="536" class="mono" font-size="8.8" fill="#e0f2fe">mtq.quantize() → QuantizeLinear / DequantizeLinear</text>
+  <text x="532" y="550" class="sans" font-size="9.8" fill="#a5f3fc">Brief QAT fine-tuning adapts weights to INT8 step grids.</text>
+</svg>

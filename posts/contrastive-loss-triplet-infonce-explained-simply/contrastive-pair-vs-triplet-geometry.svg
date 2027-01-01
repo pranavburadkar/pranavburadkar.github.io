@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="cl1-title cl1-desc">
+  <title id="cl1-title">Pairwise Fence (Contrastive) vs. Three-Way Zones (Triplet Loss)</title>
+  <desc id="cl1-desc">Side-by-side embedding map comparing Siamese pairwise contrastive loss against triplet loss. Left panel shows an Anchor point A inside a dashed amber margin fence of radius m: matching twin P is pulled closer while close mismatch N1 inside the fence is pushed out and distant mismatch N2 outside the fence gets zero loss. Right panel shows triplet loss concentric zones around A: Hard Negative inside radius D(A,P), Semi-Hard Negative between D(A,P) and D(A,P)+m (the stable training sweet spot), and Easy Negative outside the outer ring where loss equals zero.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+    <marker id="m-em" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="m-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f87171"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="468" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 01 // EMBEDDING MAP INTUITION</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">Pairwise Fence (Contrastive) vs. Three-Way Zones (Triplet Loss)</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Think of the embedding space like a map: matching items act like magnets, mismatches stay outside the fence</text>
+
+  <rect x="742" y="24" width="190" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="759" cy="40" r="3.5" fill="#10b981"/>
+  <text x="771" y="44" class="mono" font-size="10.2" font-weight="600" fill="#cbd5e1">PULL IN · PUSH OUT</text>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT PANEL: PAIRWISE CONTRASTIVE LOSS (x=28..468, w=440, y=92..394)   -->
+  <!-- Anchor A = (212, 248), Margin fence r = 92                            -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="440" height="302" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <path d="M 28 104 Q 28 92 40 92 L 456 92 Q 468 92 468 104 L 468 126 L 28 126 Z" fill="#1a2232"/>
+  <line x1="28" y1="126" x2="468" y2="126" stroke="#2b3648"/>
+  <text x="46" y="114" class="mono" font-size="10.5" font-weight="700" fill="#eef2f7" letter-spacing="0.5">1. PAIRWISE CONTRASTIVE LOSS</text>
+  <text x="452" y="114" class="mono" font-size="9.5" fill="#f59e0b" text-anchor="end">FIXED FENCE (m)</text>
+
+  <!-- Safety fence circle -->
+  <circle cx="212" cy="248" r="92" fill="#3a2a0a" fill-opacity="0.18" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <!-- Radius m annotation -->
+  <line x1="212" y1="248" x2="212" y2="156" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7"/>
+  <text x="220" y="176" class="mono" font-size="9.6" font-weight="700" fill="#fcd34d">margin m</text>
+  <text x="212" y="357" class="sans" font-size="9.6" fill="#fde68a" text-anchor="middle">Safety fence — strangers pushed past this ring</text>
+
+  <!-- Anchor A -->
+  <circle cx="212" cy="248" r="14" fill="#0a2d3a" stroke="#22d3ee" stroke-width="2"/>
+  <text x="212" y="253" class="mono" font-size="12" font-weight="700" fill="#cffafe" text-anchor="middle">A</text>
+
+  <!-- Positive P pulled inward -->
+  <line x1="150" y1="216" x2="195" y2="239" stroke="#34d399" stroke-width="2.1" marker-end="url(#m-em)"/>
+  <circle cx="141" cy="211" r="13" fill="#0b3124" stroke="#34d399" stroke-width="2"/>
+  <text x="141" y="216" class="mono" font-size="11.5" font-weight="700" fill="#6ee7b7" text-anchor="middle">P</text>
+  <text x="90" y="190" class="sans" font-size="10" font-weight="600" fill="#6ee7b7" text-anchor="middle">Same (Y=1)</text>
+  <text x="90" y="203" class="sans" font-size="9.2" fill="#9aa7bc" text-anchor="middle">Pull closer!</text>
+
+  <!-- Close Negative N1 inside fence pushed outward -->
+  <line x1="274" y1="272" x2="318" y2="289" stroke="#f87171" stroke-width="2.1" marker-end="url(#m-red)"/>
+  <circle cx="264" cy="268" r="13" fill="#3a161a" stroke="#f87171" stroke-width="2"/>
+  <text x="264" y="273" class="mono" font-size="10.5" font-weight="700" fill="#fca5a5" text-anchor="middle">N₁</text>
+  <text x="282" y="315" class="sans" font-size="9.6" font-weight="600" fill="#fca5a5" text-anchor="middle">Too close (Y=0)</text>
+  <text x="282" y="328" class="sans" font-size="9" fill="#9aa7bc" text-anchor="middle">Push outside fence</text>
+
+  <!-- Far Negative N2 outside fence (ignored, Loss=0) -->
+  <circle cx="388" cy="204" r="13" fill="#1e293b" stroke="#64748b" stroke-width="1.8"/>
+  <text x="388" y="209" class="mono" font-size="10.5" font-weight="700" fill="#cbd5e1" text-anchor="middle">N₂</text>
+  <rect x="338" y="226" width="102" height="32" rx="6" fill="#18202f" stroke="#334155"/>
+  <text x="389" y="241" class="mono" font-size="9.2" font-weight="700" fill="#cbd5e1" text-anchor="middle">Loss = 0</text>
+  <text x="389" y="253" class="sans" font-size="8.6" fill="#9aa7bc" text-anchor="middle">Already safe</text>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT PANEL: TRIPLET LOSS ZONES (x=492..932, w=440, y=92..394)        -->
+  <!-- Anchor A = (670, 250), inner r=52 (D(A,P)), outer r=96 (D(A,P)+m)     -->
+  <!-- ===================================================================== -->
+  <rect x="492" y="92" width="440" height="302" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <path d="M 492 104 Q 492 92 504 92 L 920 92 Q 932 92 932 104 L 932 126 L 492 126 Z" fill="#1a2232"/>
+  <line x1="492" y1="126" x2="932" y2="126" stroke="#2b3648"/>
+  <text x="510" y="114" class="mono" font-size="10.5" font-weight="700" fill="#eef2f7" letter-spacing="0.5">2. TRIPLET LOSS NEGATIVE ZONES</text>
+  <text x="916" y="114" class="mono" font-size="9.5" fill="#22d3ee" text-anchor="end">RELATIVE GAP</text>
+
+  <!-- Outer ring: Easy boundary D(A,P) + m -->
+  <circle cx="670" cy="250" r="98" fill="#3a2a0a" fill-opacity="0.22" stroke="#f59e0b" stroke-width="1.7" stroke-dasharray="6 4"/>
+  <!-- Inner ring: Hard boundary D(A,P) -->
+  <circle cx="670" cy="250" r="52" fill="#3a161a" fill-opacity="0.38" stroke="#34d399" stroke-width="1.9"/>
+
+  <!-- Anchor A -->
+  <circle cx="670" cy="250" r="14" fill="#0a2d3a" stroke="#22d3ee" stroke-width="2"/>
+  <text x="670" y="255" class="mono" font-size="12" font-weight="700" fill="#cffafe" text-anchor="middle">A</text>
+
+  <!-- Positive P sitting on inner ring -->
+  <circle cx="634" cy="213" r="11" fill="#0b3124" stroke="#34d399" stroke-width="2"/>
+  <text x="634" y="217" class="mono" font-size="10.5" font-weight="700" fill="#6ee7b7" text-anchor="middle">P</text>
+
+  <!-- Zone dots -->
+  <!-- Hard negative inside inner ring -->
+  <circle cx="702" cy="240" r="9" fill="#f87171" stroke="#0d1118" stroke-width="1.4"/>
+  <text x="702" y="243.5" class="mono" font-size="8.2" font-weight="700" fill="#3a161a" text-anchor="middle">H</text>
+
+  <!-- Semi-hard negative between rings -->
+  <circle cx="732" cy="296" r="9" fill="#f59e0b" stroke="#0d1118" stroke-width="1.4"/>
+  <text x="732" y="299.5" class="mono" font-size="8.2" font-weight="700" fill="#2a1a03" text-anchor="middle">S</text>
+
+  <!-- Easy negative outside outer ring -->
+  <circle cx="788" cy="198" r="9" fill="#64748b" stroke="#0d1118" stroke-width="1.4"/>
+  <text x="788" y="201.5" class="mono" font-size="8.2" font-weight="700" fill="#0f172a" text-anchor="middle">E</text>
+
+  <!-- Zone labels with clean right column legend -->
+  <rect x="784" y="240" width="134" height="40" rx="6" fill="#3a161a" stroke="#f87171" stroke-width="1.1"/>
+  <text x="851" y="256" class="mono" font-size="9.2" font-weight="700" fill="#fca5a5" text-anchor="middle">HARD (H)</text>
+  <text x="851" y="270" class="sans" font-size="8.7" fill="#fecaca" text-anchor="middle">Closer than P · huge push</text>
+  <line x1="712" y1="241" x2="784" y2="255" stroke="#f87171" stroke-width="1.1" stroke-dasharray="3 2"/>
+
+  <rect x="784" y="290" width="134" height="44" rx="6" fill="#3a2a0a" stroke="#f59e0b" stroke-width="1.1"/>
+  <text x="851" y="306" class="mono" font-size="9.2" font-weight="700" fill="#fcd34d" text-anchor="middle">SEMI-HARD (S) ★</text>
+  <text x="851" y="320" class="sans" font-size="8.7" fill="#fde68a" text-anchor="middle">Best zone for stable</text>
+  <text x="851" y="330" class="sans" font-size="8.7" fill="#fde68a" text-anchor="middle">training gradients</text>
+  <line x1="741" y1="297" x2="784" y2="309" stroke="#f59e0b" stroke-width="1.1" stroke-dasharray="3 2"/>
+
+  <rect x="784" y="142" width="134" height="40" rx="6" fill="#18202f" stroke="#475569" stroke-width="1.1"/>
+  <text x="851" y="158" class="mono" font-size="9.2" font-weight="700" fill="#cbd5e1" text-anchor="middle">EASY (E)</text>
+  <text x="851" y="172" class="sans" font-size="8.7" fill="#9aa7bc" text-anchor="middle">Loss = 0 · wasted batch</text>
+  <line x1="794" y1="190" x2="820" y2="182" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3 2"/>
+
+  <!-- Ring distance captions -->
+  <text x="670" y="366" class="mono" font-size="9.1" fill="#9aa7bc" text-anchor="middle">Inner ring = D(A,P)  ·  Outer ring = D(A,P) + margin</text>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM TAKEAWAY BAR (y=408..456)                                      -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="408" width="904" height="46" rx="10" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <text x="48" y="428" class="mono" font-size="9.8" font-weight="700" fill="#34d399">PLAIN-ENGLISH RULE:</text>
+  <text x="190" y="428" class="sans" font-size="11.5" font-weight="600" fill="#eef2f7">Pairwise loss asks “are these two the same?” using one fixed distance fence.</text>
+  <text x="48" y="445" class="sans" font-size="10.8" fill="#9aa7bc">Triplet loss only asks a relative question: “is my twin closer to me than this stranger, by at least a comfortable margin?”</text>
+</svg>

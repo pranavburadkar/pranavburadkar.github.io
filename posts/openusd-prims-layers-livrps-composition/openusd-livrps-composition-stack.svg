@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-labelledby="fig1-title fig1-desc">
+  <title id="fig1-title">OpenUSD 24.08+ LIVERPS Value Resolution Priority Cascade</title>
+  <desc id="fig1-desc">Vertical priority cascade showing OpenUSD LIVERPS (LIVRPS plus Relocates) composition strength from strongest at the top to weakest at the bottom: L Local (SessionLayer and root subLayerPaths[0..n]), I Inherits (class overrides), V VariantSets (sensor_rig options), E Relocates (OpenUSD 24.08+ layer-level namespace remapping), R References (eager mounted assets like robot_base.usd), P Payloads (deferred lazy-load arcs skipped under LoadNone), and S Specializes (weak fallback defaults). Right panel shows a live worked resolution for /World/Robot.physics:mass where a Session or Sublayer opinion of 5.2 kg overrides a weaker Reference opinion of 4.8 kg.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+    <linearGradient id="strengthGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="35%" stop-color="#22d3ee"/>
+      <stop offset="65%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="598" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 01 // OPENUSD 24.08+ COMPOSITION ENGINE</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">LIVERPS Value Resolution Priority Cascade</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Strongest opinion wins across LIVRPS + Relocates arcs; base assets stay immutable</text>
+
+  <rect x="706" y="24" width="226" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="723" cy="40" r="3.5" fill="#10b981"/>
+  <text x="735" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">OPENUSD 24.08+ · LIVERPS</text>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT PANEL: VERTICAL PRIORITY CASCADE (x=28..568, y=92..576)          -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="540" height="484" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.3"/>
+  <path d="M 28 104 Q 28 92 40 92 L 556 92 Q 568 92 568 104 L 568 124 L 28 124 Z" fill="#1a2232"/>
+  <line x1="28" y1="124" x2="568" y2="124" stroke="#2b3648"/>
+  <circle cx="45" cy="108" r="3.8" fill="#10b981"/>
+  <text x="57" y="112.5" class="mono" font-size="10.5" font-weight="700" fill="#eef2f7" letter-spacing="0.4">PRIORITY ORDER (STRONGEST → WEAKEST)</text>
+
+  <!-- Vertical Strength Bar -->
+  <text x="52" y="143" class="mono" font-size="8.2" font-weight="700" fill="#34d399" text-anchor="middle">HIGH</text>
+  <rect x="49" y="150" width="6" height="388" rx="3" fill="url(#strengthGrad)"/>
+  <polygon points="46,536 58,536 52,546" fill="#475569"/>
+  <text x="52" y="560" class="mono" font-size="8.2" font-weight="700" fill="#64748b" text-anchor="middle">LOW</text>
+
+  <!-- Tier 1: L - Local (y=138, h=52) -->
+  <rect x="74" y="138" width="478" height="52" rx="8" fill="#0b2822" stroke="#10b981" stroke-width="1.4"/>
+  <rect x="86" y="149" width="30" height="30" rx="6" fill="#10b981"/>
+  <text x="101" y="170" class="mono" font-size="15" font-weight="800" fill="#052e16" text-anchor="middle">L</text>
+  <text x="128" y="160" class="sans" font-size="13" font-weight="700" fill="#ecfdf5">Local Opinions</text>
+  <text x="128" y="178" class="mono" font-size="9.3" fill="#a7f3d0">SessionLayer (top) + subLayerPaths[0..n] (idx 0 wins)</text>
+  <rect x="456" y="148" width="84" height="20" rx="4" fill="#064e3b" stroke="#34d399" stroke-opacity="0.5"/>
+  <text x="498" y="161.5" class="mono" font-size="8.5" font-weight="700" fill="#6ee7b7" text-anchor="middle">STRONGEST</text>
+
+  <!-- Tier 2: I - Inherits (y=199, h=52) -->
+  <rect x="74" y="199" width="478" height="52" rx="8" fill="#0a2530" stroke="#22d3ee" stroke-width="1.2"/>
+  <rect x="86" y="210" width="30" height="30" rx="6" fill="#0e7490"/>
+  <text x="101" y="231" class="mono" font-size="15" font-weight="800" fill="#ecfeff" text-anchor="middle">I</text>
+  <text x="128" y="221" class="sans" font-size="13" font-weight="700" fill="#e0f2fe">Inherits</text>
+  <text x="128" y="239" class="mono" font-size="9.3" fill="#67e8f9">Class / abstract prim overrides broadcast across instances</text>
+  <rect x="456" y="209" width="84" height="20" rx="4" fill="#164e63" stroke="#22d3ee" stroke-opacity="0.45"/>
+  <text x="498" y="222.5" class="mono" font-size="8.5" font-weight="700" fill="#a5f3fc" text-anchor="middle">CLASS ARC</text>
+
+  <!-- Tier 3: V - VariantSets (y=260, h=52) -->
+  <rect x="74" y="260" width="478" height="52" rx="8" fill="#0c222e" stroke="#22d3ee" stroke-opacity="0.7" stroke-width="1.1"/>
+  <rect x="86" y="271" width="30" height="30" rx="6" fill="#155e75"/>
+  <text x="101" y="292" class="mono" font-size="15" font-weight="800" fill="#e0f2fe" text-anchor="middle">V</text>
+  <text x="128" y="282" class="sans" font-size="13" font-weight="700" fill="#eef2f7">VariantSets</text>
+  <text x="128" y="300" class="mono" font-size="9.3" fill="#9aa7bc">sensor_rig = "lidar_only" | "stereo" (per-prim switcher)</text>
+  <rect x="456" y="270" width="84" height="20" rx="4" fill="#1a2232" stroke="#22d3ee" stroke-opacity="0.4"/>
+  <text x="498" y="283.5" class="mono" font-size="8.5" font-weight="700" fill="#67e8f9" text-anchor="middle">VARIANT</text>
+
+  <!-- Tier 4: E - Relocates (y=321, h=52) -->
+  <rect x="74" y="321" width="478" height="52" rx="8" fill="#261c0a" stroke="#f59e0b" stroke-width="1.3"/>
+  <rect x="86" y="332" width="30" height="30" rx="6" fill="#d97706"/>
+  <text x="101" y="353" class="mono" font-size="15" font-weight="800" fill="#fffbeb" text-anchor="middle">E</text>
+  <text x="128" y="343" class="sans" font-size="13" font-weight="700" fill="#fef3c7">Relocates</text>
+  <text x="128" y="361" class="mono" font-size="9.3" fill="#fcd34d">Layer-level namespace remapping (UsdNamespaceEditor)</text>
+  <rect x="440" y="331" width="100" height="20" rx="4" fill="#451a03" stroke="#f59e0b" stroke-opacity="0.6"/>
+  <text x="490" y="344.5" class="mono" font-size="8.5" font-weight="700" fill="#fcd34d" text-anchor="middle">OPENUSD 24.08+</text>
+
+  <!-- Tier 5: R - References (y=382, h=52) -->
+  <rect x="74" y="382" width="478" height="52" rx="8" fill="#1a2232" stroke="#3b82f6" stroke-opacity="0.7" stroke-width="1.1"/>
+  <rect x="86" y="393" width="30" height="30" rx="6" fill="#1e3a5f"/>
+  <text x="101" y="414" class="mono" font-size="15" font-weight="800" fill="#dbeafe" text-anchor="middle">R</text>
+  <text x="128" y="404" class="sans" font-size="13" font-weight="700" fill="#eef2f7">References</text>
+  <text x="128" y="422" class="mono" font-size="9.3" fill="#9aa7bc">Eagerly mounted external assets (e.g. robot_base.usd)</text>
+  <rect x="456" y="392" width="84" height="20" rx="4" fill="#172554" stroke="#60a5fa" stroke-opacity="0.45"/>
+  <text x="498" y="405.5" class="mono" font-size="8.5" font-weight="700" fill="#93c5fd" text-anchor="middle">EAGER MOUNT</text>
+
+  <!-- Tier 6: P - Payloads (y=443, h=52) -->
+  <rect x="74" y="443" width="478" height="52" rx="8" fill="#18202f" stroke="#475569" stroke-dasharray="5 3" stroke-width="1.1"/>
+  <rect x="86" y="454" width="30" height="30" rx="6" fill="#273244"/>
+  <text x="101" y="475" class="mono" font-size="15" font-weight="800" fill="#cbd5e1" text-anchor="middle">P</text>
+  <text x="128" y="465" class="sans" font-size="13" font-weight="700" fill="#cbd5e1">Payloads</text>
+  <text x="128" y="483" class="mono" font-size="9.3" fill="#9aa7bc">Deferred lazy-load arcs; skipped under LoadNone</text>
+  <rect x="456" y="453" width="84" height="20" rx="4" fill="#0d1118" stroke="#475569"/>
+  <text x="498" y="466.5" class="mono" font-size="8.5" font-weight="700" fill="#9aa7bc" text-anchor="middle">LAZY / DEFER</text>
+
+  <!-- Tier 7: S - Specializes (y=504, h=52) -->
+  <rect x="74" y="504" width="478" height="52" rx="8" fill="#141a26" stroke="#2b3648" stroke-width="1.1"/>
+  <rect x="86" y="515" width="30" height="30" rx="6" fill="#1e2736"/>
+  <text x="101" y="536" class="mono" font-size="15" font-weight="800" fill="#9aa7bc" text-anchor="middle">S</text>
+  <text x="128" y="526" class="sans" font-size="13" font-weight="700" fill="#cbd5e1">Specializes</text>
+  <text x="128" y="544" class="mono" font-size="9.3" fill="#7c8ba1">Weak base archetype fallbacks; overridden by any arc above</text>
+  <rect x="456" y="514" width="84" height="20" rx="4" fill="#0d1118" stroke="#2b3648"/>
+  <text x="498" y="527.5" class="mono" font-size="8.5" font-weight="700" fill="#64748b" text-anchor="middle">WEAKEST</text>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT PANEL: WORKED RESOLUTION EXAMPLE (x=584..932, y=92..576)        -->
+  <!-- ===================================================================== -->
+  <rect x="584" y="92" width="348" height="484" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.3"/>
+  <path d="M 584 104 Q 584 92 596 92 L 920 92 Q 932 92 932 104 L 932 124 L 584 124 Z" fill="#1a2232"/>
+  <line x1="584" y1="124" x2="932" y2="124" stroke="#2b3648"/>
+  <circle cx="601" cy="108" r="3.8" fill="#22d3ee"/>
+  <text x="613" y="112.5" class="mono" font-size="10.5" font-weight="700" fill="#eef2f7" letter-spacing="0.4">WORKED VALUE RESOLUTION</text>
+
+  <!-- Target Attribute Query -->
+  <rect x="600" y="138" width="316" height="52" rx="8" fill="#1a2232" stroke="#364257"/>
+  <text x="614" y="157" class="mono" font-size="9" font-weight="600" fill="#9aa7bc">TARGET PRIM PROPERTY</text>
+  <text x="614" y="177" class="mono" font-size="11.2" font-weight="700" fill="#22d3ee">/World/Robot.physics:mass</text>
+
+  <!-- Resolved Winner Card -->
+  <rect x="600" y="202" width="316" height="64" rx="8" fill="#0b2822" stroke="#10b981" stroke-width="1.5"/>
+  <text x="614" y="221" class="mono" font-size="9" font-weight="700" fill="#6ee7b7">RESOLVED VALUE</text>
+  <text x="614" y="246" class="mono" font-size="20" font-weight="800" fill="#ecfdf5">5.2 kg</text>
+  <rect x="752" y="218" width="150" height="34" rx="6" fill="#064e3b" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="827" y="233" class="mono" font-size="8.5" font-weight="700" fill="#a7f3d0" text-anchor="middle">WINNER: L (LOCAL)</text>
+  <text x="827" y="245" class="mono" font-size="8" fill="#6ee7b7" text-anchor="middle">Session / Sublayer[0]</text>
+
+  <!-- Opinion Stack Inspection -->
+  <text x="600" y="289" class="mono" font-size="9.2" font-weight="700" fill="#9aa7bc" letter-spacing="0.6">PCP INDEX OPINION SCAN (TOP → DOWN)</text>
+
+  <!-- Opinion 1: SessionLayer (Winner) -->
+  <rect x="600" y="300" width="316" height="52" rx="7" fill="#0b3124" stroke="#34d399" stroke-width="1.3"/>
+  <rect x="610" y="311" width="24" height="24" rx="5" fill="#10b981"/>
+  <text x="622" y="328" class="mono" font-size="11" font-weight="800" fill="#052e16" text-anchor="middle">L</text>
+  <text x="644" y="322" class="mono" font-size="10" font-weight="700" fill="#ecfdf5">SessionLayer / sweep</text>
+  <text x="644" y="339" class="mono" font-size="9" fill="#a7f3d0">physics:mass = 5.2 kg</text>
+  <rect x="838" y="313" width="66" height="22" rx="4" fill="#10b981"/>
+  <text x="871" y="327.5" class="mono" font-size="8.8" font-weight="800" fill="#052e16" text-anchor="middle">WINS</text>
+
+  <!-- Opinion 2: Sublayer[0] -->
+  <rect x="600" y="360" width="316" height="48" rx="7" fill="#18202f" stroke="#2b3648"/>
+  <rect x="610" y="370" width="24" height="24" rx="5" fill="#1e293b"/>
+  <text x="622" y="387" class="mono" font-size="11" font-weight="700" fill="#9aa7bc" text-anchor="middle">L</text>
+  <text x="644" y="380" class="mono" font-size="9.5" font-weight="600" fill="#cbd5e1">sim_overrides.usda [0]</text>
+  <text x="644" y="396" class="mono" font-size="8.8" fill="#64748b">physics:mass = 5.0 kg</text>
+  <text x="898" y="387" class="mono" font-size="8.2" font-weight="600" fill="#64748b" text-anchor="end">SHADOWED</text>
+
+  <!-- Opinion 3: VariantSet -->
+  <rect x="600" y="416" width="316" height="48" rx="7" fill="#18202f" stroke="#2b3648"/>
+  <rect x="610" y="426" width="24" height="24" rx="5" fill="#1e293b"/>
+  <text x="622" y="443" class="mono" font-size="11" font-weight="700" fill="#9aa7bc" text-anchor="middle">V</text>
+  <text x="644" y="436" class="mono" font-size="9.5" font-weight="600" fill="#cbd5e1">VariantSet (lidar_only)</text>
+  <text x="644" y="452" class="mono" font-size="8.8" fill="#64748b">physics:mass = 4.9 kg</text>
+  <text x="898" y="443" class="mono" font-size="8.2" font-weight="600" fill="#64748b" text-anchor="end">SHADOWED</text>
+
+  <!-- Opinion 4: Reference (Overridden) -->
+  <rect x="600" y="472" width="316" height="48" rx="7" fill="#21131b" stroke="#f43f5e" stroke-opacity="0.45"/>
+  <rect x="610" y="482" width="24" height="24" rx="5" fill="#4c0519"/>
+  <text x="622" y="499" class="mono" font-size="11" font-weight="700" fill="#fda4af" text-anchor="middle">R</text>
+  <text x="644" y="492" class="mono" font-size="9.5" font-weight="600" fill="#ffe4e6">robot_base.usd (Ref)</text>
+  <text x="644" y="508" class="mono" font-size="8.8" fill="#fda4af" text-decoration="line-through">physics:mass = 4.8 kg</text>
+  <text x="898" y="499" class="mono" font-size="8.2" font-weight="700" fill="#f43f5e" text-anchor="end">OVERRIDDEN</text>
+
+  <!-- Bottom Note -->
+  <rect x="600" y="529" width="316" height="33" rx="6" fill="#0d1118" stroke="#232d3f"/>
+  <text x="758" y="544" class="sans" font-size="9.5" fill="#9aa7bc" text-anchor="middle">Base CAD/URDF file stays untouched on disk;</text>
+  <text x="758" y="556" class="mono" font-size="8.6" fill="#67e8f9" text-anchor="middle">stronger L opinion supersedes R cleanly.</text>
+</svg>

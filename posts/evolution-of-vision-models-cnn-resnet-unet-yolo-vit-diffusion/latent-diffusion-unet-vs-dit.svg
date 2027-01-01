@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="vis3-title vis3-desc">
+  <title id="vis3-title">How Latent Diffusion Works: VAE Compression + U-Net vs. DiT Denoiser</title>
+  <desc id="vis3-desc">Pipeline diagram of Latent Diffusion comparing U-Net and DiT denoisers. On the left, a 512x512x3 RGB image (786,432 values) is compressed 48x by a frozen VAE encoder into a 64x64x4 latent grid (16,384 values), then corrupted into noisy latent z_t. In the center, two parallel denoiser backbones are shown: classic U-Net with text cross-attention (SD 1.5 / SDXL) and modern DiT splitting z_t into 2x2 patches through Transformer blocks with AdaLN-Zero conditioning (SD3 / Flux / Sora). On the right, iterative reverse steps with Classifier-Free Guidance (CFG) feed into the frozen VAE decoder to output the final 512x512x3 image.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+    <marker id="d-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="d-cy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="d-em" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="438" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#f59e0b" letter-spacing="1.4">FIG 08 // LATENT DIFFUSION BACKBONES</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">Latent Diffusion: VAE Compression + U-Net vs. DiT Denoiser</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Denoising inside a 48× smaller VAE latent space makes high-resolution generation practical on consumer GPUs</text>
+
+  <rect x="744" y="24" width="188" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="761" cy="40" r="3.5" fill="#f59e0b"/>
+  <text x="773" y="44" class="mono" font-size="10.2" font-weight="600" fill="#cbd5e1">48× LATENT COMPRESS</text>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT: PIXELS -> VAE ENCODER -> NOISY LATENT z_t (x=28..264)           -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="104" width="234" height="266" rx="12" fill="#131924" stroke="#2b3648"/>
+  <text x="46" y="128" class="mono" font-size="9.8" font-weight="700" fill="#cbd5e1">1. COMPRESS &amp; NOISE</text>
+
+  <rect x="46" y="142" width="198" height="46" rx="7" fill="#1a2232" stroke="#475569"/>
+  <text x="145" y="162" class="mono" font-size="10.2" font-weight="700" fill="#eef2f7" text-anchor="middle">Pixel Image x₀</text>
+  <text x="145" y="178" class="mono" font-size="8.8" fill="#9aa7bc" text-anchor="middle">512×512×3 = 786,432 vals</text>
+
+  <line x1="145" y1="188" x2="145" y2="210" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#d-am)"/>
+  <text x="155" y="203" class="mono" font-size="8.4" fill="#fcd34d">Frozen VAE Enc</text>
+
+  <rect x="46" y="214" width="198" height="46" rx="7" fill="#2a200c" stroke="#f59e0b"/>
+  <text x="145" y="234" class="mono" font-size="10.2" font-weight="700" fill="#fcd34d" text-anchor="middle">Clean Latent z₀</text>
+  <text x="145" y="250" class="mono" font-size="8.8" fill="#fde68a" text-anchor="middle">64×64×4 = 16,384 (48× less)</text>
+
+  <line x1="145" y1="260" x2="145" y2="288" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#d-am)"/>
+  <text x="155" y="278" class="mono" font-size="8.4" fill="#9aa7bc">+ Gaussian noise ε</text>
+
+  <rect x="46" y="292" width="198" height="58" rx="7" fill="#211924" stroke="#a78bfa"/>
+  <text x="145" y="313" class="mono" font-size="10.2" font-weight="700" fill="#ddd6fe" text-anchor="middle">Noisy Latent z_t</text>
+  <text x="145" y="330" class="mono" font-size="8.4" fill="#cbd5e1" text-anchor="middle">DDPM: √ᾱ_t z₀ + √(1−ᾱ_t) ε</text>
+  <text x="145" y="343" class="mono" font-size="8.4" fill="#67e8f9" text-anchor="middle">Flow: (1−t) z₀ + t ε</text>
+
+  <!-- Split arrows to Center -->
+  <path d="M 244 321 L 284 321 L 284 176 L 314 176" fill="none" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#d-cy)"/>
+  <path d="M 244 321 L 314 321" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#d-em)"/>
+
+  <!-- ===================================================================== -->
+  <!-- CENTER: TWO DENOISER BACKBONES (x=318..680, w=362)                    -->
+  <!-- ===================================================================== -->
+  <!-- Top: Classic U-Net Denoiser -->
+  <rect x="318" y="104" width="362" height="126" rx="12" fill="#131924" stroke="#1e4e63" stroke-width="1.4"/>
+  <rect x="336" y="116" width="198" height="20" rx="5" fill="#0a2d3a" stroke="#22d3ee"/>
+  <text x="435" y="130" class="mono" font-size="9" font-weight="700" fill="#67e8f9" text-anchor="middle">2A. CLASSIC U-NET (SD 1.5 / SDXL)</text>
+
+  <rect x="336" y="148" width="98" height="36" rx="6" fill="#1a2232" stroke="#22d3ee"/>
+  <text x="385" y="164" class="mono" font-size="9.2" font-weight="700" fill="#eef2f7" text-anchor="middle">Down + Skip</text>
+  <text x="385" y="177" class="mono" font-size="8.2" fill="#9aa7bc" text-anchor="middle">ResBlocks</text>
+
+  <line x1="434" y1="166" x2="452" y2="166" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#d-cy)"/>
+
+  <rect x="456" y="148" width="104" height="36" rx="6" fill="#0c2536" stroke="#22d3ee"/>
+  <text x="508" y="164" class="mono" font-size="9.2" font-weight="700" fill="#67e8f9" text-anchor="middle">Cross-Attn</text>
+  <text x="508" y="177" class="mono" font-size="8.2" fill="#9aa7bc" text-anchor="middle">Text Prompt c</text>
+
+  <line x1="560" y1="166" x2="578" y2="166" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#d-cy)"/>
+
+  <rect x="582" y="148" width="82" height="36" rx="6" fill="#1a2232" stroke="#22d3ee"/>
+  <text x="623" y="164" class="mono" font-size="9.2" font-weight="700" fill="#eef2f7" text-anchor="middle">Up + Cat</text>
+  <text x="623" y="177" class="mono" font-size="8.2" fill="#9aa7bc" text-anchor="middle">pred ε_θ</text>
+
+  <text x="499" y="210" class="sans" font-size="10" fill="#9aa7bc" text-anchor="middle">Strong spatial inductive bias, harder to scale cleanly past a few billion params</text>
+
+  <!-- Bottom: Modern DiT Denoiser -->
+  <rect x="318" y="244" width="362" height="126" rx="12" fill="#131924" stroke="#1f5c45" stroke-width="1.5"/>
+  <rect x="336" y="256" width="222" height="20" rx="5" fill="#0b3124" stroke="#34d399"/>
+  <text x="447" y="270" class="mono" font-size="9" font-weight="700" fill="#6ee7b7" text-anchor="middle">2B. MODERN DiT (SD3 / FLUX / SORA)</text>
+
+  <rect x="336" y="288" width="92" height="36" rx="6" fill="#1a2232" stroke="#34d399"/>
+  <text x="382" y="304" class="mono" font-size="9.2" font-weight="700" fill="#eef2f7" text-anchor="middle">2×2 Patch</text>
+  <text x="382" y="317" class="mono" font-size="8.2" fill="#6ee7b7" text-anchor="middle">1,024 tokens</text>
+
+  <line x1="428" y1="306" x2="446" y2="306" stroke="#34d399" stroke-width="1.5" marker-end="url(#d-em)"/>
+
+  <rect x="450" y="288" width="122" height="36" rx="6" fill="#0b3124" stroke="#34d399"/>
+  <text x="511" y="304" class="mono" font-size="9.2" font-weight="700" fill="#6ee7b7" text-anchor="middle">Transformer × L</text>
+  <text x="511" y="317" class="mono" font-size="8.2" fill="#d1fae5" text-anchor="middle">AdaLN-Zero (t, c)</text>
+
+  <line x1="572" y1="306" x2="590" y2="306" stroke="#34d399" stroke-width="1.5" marker-end="url(#d-em)"/>
+
+  <rect x="594" y="288" width="70" height="36" rx="6" fill="#1a2232" stroke="#34d399"/>
+  <text x="629" y="304" class="mono" font-size="9.2" font-weight="700" fill="#eef2f7" text-anchor="middle">Unpatch</text>
+  <text x="629" y="317" class="mono" font-size="8.2" fill="#6ee7b7" text-anchor="middle">pred v/ε</text>
+
+  <text x="499" y="350" class="sans" font-size="10" fill="#d1fae5" text-anchor="middle">Unified Transformer scaling for images and video (joint MMDiT text+image tokens)</text>
+
+  <!-- Merge arrows to Right -->
+  <path d="M 680 176 L 704 176 L 704 236 L 722 236" fill="none" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#d-cy)"/>
+  <path d="M 680 306 L 704 306 L 704 236 L 722 236" fill="none" stroke="#34d399" stroke-width="1.8" marker-end="url(#d-em)"/>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT: CFG + ITERATIVE DENOISE -> VAE DECODER (x=726..932, w=206)     -->
+  <!-- ===================================================================== -->
+  <rect x="726" y="104" width="206" height="266" rx="12" fill="#131924" stroke="#2b3648"/>
+  <text x="744" y="128" class="mono" font-size="9.8" font-weight="700" fill="#cbd5e1">3. GUIDE &amp; DECODE</text>
+
+  <rect x="744" y="144" width="170" height="62" rx="7" fill="#2a200c" stroke="#f59e0b"/>
+  <text x="829" y="164" class="mono" font-size="9.8" font-weight="700" fill="#fcd34d" text-anchor="middle">CFG Denoise Loop</text>
+  <text x="829" y="180" class="mono" font-size="8.2" fill="#fde68a" text-anchor="middle">ε̂ = ε_u + s(ε_c − ε_u)</text>
+  <text x="829" y="195" class="sans" font-size="8.8" fill="#9aa7bc" text-anchor="middle">4–30 ODE / DDIM steps</text>
+
+  <line x1="829" y1="206" x2="829" y2="234" stroke="#34d399" stroke-width="1.8" marker-end="url(#d-em)"/>
+  <text x="838" y="224" class="mono" font-size="8.4" fill="#6ee7b7">Clean z₀</text>
+
+  <rect x="744" y="238" width="170" height="40" rx="7" fill="#1a2232" stroke="#475569"/>
+  <text x="829" y="262" class="mono" font-size="9.8" font-weight="700" fill="#eef2f7" text-anchor="middle">Frozen VAE Decoder</text>
+
+  <line x1="829" y1="278" x2="829" y2="300" stroke="#34d399" stroke-width="1.8" marker-end="url(#d-em)"/>
+
+  <rect x="744" y="304" width="170" height="48" rx="7" fill="#0b3124" stroke="#34d399" stroke-width="1.5"/>
+  <text x="829" y="325" class="mono" font-size="10.2" font-weight="700" fill="#6ee7b7" text-anchor="middle">Generated Image</text>
+  <text x="829" y="341" class="mono" font-size="8.8" fill="#d1fae5" text-anchor="middle">512×512×3 RGB</text>
+
+  <!-- Bottom note -->
+  <rect x="28" y="384" width="904" height="38" rx="9" fill="#131924" stroke="#2b3648"/>
+  <text x="480" y="407" class="sans" font-size="10.8" fill="#cbd5e1" text-anchor="middle">AdaLN-Zero initializes each DiT block's residual gate α = 0 so every Transformer layer starts as an identity pass, echoing ResNet's core stability trick.</text>
+</svg>

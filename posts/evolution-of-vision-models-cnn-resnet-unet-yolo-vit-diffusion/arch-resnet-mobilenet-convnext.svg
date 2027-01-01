@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="ares-title ares-desc">
+  <title id="ares-title">Modern Conv Blocks: ResNet-50 Bottleneck, MobileNetV2 Inverted Residual, and ConvNeXt</title>
+  <desc id="ares-desc">Three side-by-side residual block diagrams comparing channel widths and operations. Panel 1 shows ResNet-50 Bottleneck squeezing 256 channels down to 64 with 1x1 conv, running 3x3 conv, and expanding back to 256 (69,632 weights, 16.94x fewer than two plain 3x3 layers) with identity skip. Panel 2 shows MobileNetV2 Inverted Residual expanding 32 channels to 192, running 3x3 depthwise conv, and linearly projecting back to 32 without ReLU on the narrow bottleneck. Panel 3 shows ConvNeXt starting with 7x7 depthwise conv, LayerNorm, 1x1 4x expansion, GELU, and 1x1 projection back to C.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+    <marker id="r-em" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34d399"/>
+    </marker>
+    <marker id="r-cy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="r-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="r-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="458" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 03 // RESIDUAL &amp; MODERN CONV BLOCKS</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">ResNet-50 Bottleneck vs. MobileNetV2 vs. ConvNeXt</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">All three share the identity highway (+ x), but invert where channels get wide vs. narrow</text>
+
+  <!-- PANEL 1: RESNET-50 BOTTLENECK (x=28..318) -->
+  <rect x="28" y="94" width="290" height="346" rx="12" fill="#131924" stroke="#1f5c45" stroke-width="1.3"/>
+  <path d="M 28 106 Q 28 94 40 94 L 306 94 Q 318 94 318 106 L 318 128 L 28 128 Z" fill="#112620"/>
+  <line x1="28" y1="128" x2="318" y2="128" stroke="#1f5c45"/>
+  <text x="44" y="116" class="mono" font-size="10.6" font-weight="700" fill="#6ee7b7">1. ResNet-50 Bottleneck</text>
+  <text x="304" y="116" class="mono" font-size="8.6" fill="#34d399" text-anchor="end">WIDE → NARROW → WIDE</text>
+
+  <rect x="86" y="142" width="128" height="26" rx="6" fill="#0b3124" stroke="#34d399"/>
+  <text x="150" y="159" class="mono" font-size="9.5" font-weight="700" fill="#eef2f7" text-anchor="middle">x  (256 ch)</text>
+  <line x1="150" y1="168" x2="150" y2="188" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#r-w)"/>
+  <path d="M 150 176 L 274 176 L 274 366 L 169 366" fill="none" stroke="#34d399" stroke-width="2.4" marker-end="url(#r-em)"/>
+  <text x="288" y="272" class="mono" font-size="8.4" font-weight="700" fill="#6ee7b7" transform="rotate(90 288 272)" text-anchor="middle">SKIP (+ x)</text>
+
+  <!-- Narrow squeeze -->
+  <rect x="92" y="192" width="116" height="36" rx="6" fill="#2a200c" stroke="#f59e0b"/>
+  <text x="150" y="208" class="mono" font-size="9" font-weight="700" fill="#fcd34d" text-anchor="middle">1×1 Conv + BN + ReLU</text>
+  <text x="150" y="221" class="mono" font-size="8.2" fill="#fde68a" text-anchor="middle">256 → 64 (squeeze)</text>
+  <line x1="150" y1="228" x2="150" y2="244" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#r-w)"/>
+
+  <rect x="102" y="248" width="96" height="36" rx="6" fill="#1a2232" stroke="#475569"/>
+  <text x="150" y="264" class="mono" font-size="9" font-weight="700" fill="#eef2f7" text-anchor="middle">3×3 Conv + BN</text>
+  <text x="150" y="277" class="mono" font-size="8.2" fill="#9aa7bc" text-anchor="middle">64 → 64 + ReLU</text>
+  <line x1="150" y1="284" x2="150" y2="300" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#r-w)"/>
+
+  <rect x="86" y="304" width="128" height="36" rx="6" fill="#0b3124" stroke="#34d399"/>
+  <text x="150" y="320" class="mono" font-size="9" font-weight="700" fill="#6ee7b7" text-anchor="middle">1×1 Conv + BN</text>
+  <text x="150" y="333" class="mono" font-size="8.2" fill="#d1fae5" text-anchor="middle">64 → 256 (expand)</text>
+  <line x1="150" y1="340" x2="150" y2="351" stroke="#94a3b8" stroke-width="1.6"/>
+
+  <circle cx="150" cy="366" r="14" fill="#0b3124" stroke="#34d399" stroke-width="2"/>
+  <text x="150" y="371" class="mono" font-size="15" font-weight="700" fill="#eef2f7" text-anchor="middle">+</text>
+  <line x1="150" y1="380" x2="150" y2="396" stroke="#34d399" stroke-width="1.8" marker-end="url(#r-em)"/>
+  <text x="150" y="413" class="mono" font-size="9.2" font-weight="700" fill="#6ee7b7" text-anchor="middle">69,632 weights (16.9× less)</text>
+  <text x="150" y="428" class="sans" font-size="9.2" fill="#9aa7bc" text-anchor="middle">ReLU after residual sum</text>
+
+  <!-- PANEL 2: MOBILENETV2 INVERTED RESIDUAL (x=335..625) -->
+  <rect x="335" y="94" width="290" height="346" rx="12" fill="#131924" stroke="#1e4e63" stroke-width="1.3"/>
+  <path d="M 335 106 Q 335 94 347 94 L 613 94 Q 625 94 625 106 L 625 128 L 335 128 Z" fill="#0c2633"/>
+  <line x1="335" y1="128" x2="625" y2="128" stroke="#1e4e63"/>
+  <text x="351" y="116" class="mono" font-size="10.4" font-weight="700" fill="#67e8f9">2. MobileNetV2</text>
+  <text x="611" y="116" class="mono" font-size="8.6" fill="#22d3ee" text-anchor="end">NARROW → WIDE → NARROW</text>
+
+  <rect x="415" y="142" width="90" height="26" rx="6" fill="#0a2d3a" stroke="#22d3ee"/>
+  <text x="460" y="159" class="mono" font-size="9.5" font-weight="700" fill="#eef2f7" text-anchor="middle">x  (32 ch)</text>
+  <line x1="460" y1="168" x2="460" y2="188" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#r-w)"/>
+  <path d="M 460 176 L 584 176 L 584 366 L 479 366" fill="none" stroke="#22d3ee" stroke-width="2.4" marker-end="url(#r-cy)"/>
+  <text x="598" y="272" class="mono" font-size="8.4" font-weight="700" fill="#67e8f9" transform="rotate(90 598 272)" text-anchor="middle">SKIP (+ x)</text>
+
+  <!-- Wide expansion -->
+  <rect x="372" y="192" width="176" height="36" rx="6" fill="#0a2d3a" stroke="#22d3ee"/>
+  <text x="460" y="208" class="mono" font-size="9" font-weight="700" fill="#67e8f9" text-anchor="middle">1×1 Expand + BN + ReLU6</text>
+  <text x="460" y="221" class="mono" font-size="8.2" fill="#cffafe" text-anchor="middle">32 → 192 (6× wide)</text>
+  <line x1="460" y1="228" x2="460" y2="244" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#r-w)"/>
+
+  <rect x="372" y="248" width="176" height="36" rx="6" fill="#2a200c" stroke="#f59e0b"/>
+  <text x="460" y="264" class="mono" font-size="9" font-weight="700" fill="#fcd34d" text-anchor="middle">3×3 Depthwise Conv</text>
+  <text x="460" y="277" class="mono" font-size="8.2" fill="#fde68a" text-anchor="middle">groups=192 + BN + ReLU6</text>
+  <line x1="460" y1="284" x2="460" y2="300" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#r-w)"/>
+
+  <rect x="404" y="304" width="112" height="36" rx="6" fill="#1a2232" stroke="#22d3ee"/>
+  <text x="460" y="320" class="mono" font-size="9" font-weight="700" fill="#eef2f7" text-anchor="middle">1×1 Linear + BN</text>
+  <text x="460" y="333" class="mono" font-size="8.2" fill="#fca5a5" text-anchor="middle">192 → 32 (NO ReLU!)</text>
+  <line x1="460" y1="340" x2="460" y2="351" stroke="#94a3b8" stroke-width="1.6"/>
+
+  <circle cx="460" cy="366" r="14" fill="#0a2d3a" stroke="#22d3ee" stroke-width="2"/>
+  <text x="460" y="371" class="mono" font-size="15" font-weight="700" fill="#eef2f7" text-anchor="middle">+</text>
+  <line x1="460" y1="380" x2="460" y2="396" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#r-cy)"/>
+  <text x="460" y="413" class="mono" font-size="9.2" font-weight="700" fill="#67e8f9" text-anchor="middle">8.69× lighter mid-net conv</text>
+  <text x="460" y="428" class="sans" font-size="9.2" fill="#9aa7bc" text-anchor="middle">Linear squeeze avoids info loss</text>
+
+  <!-- PANEL 3: CONVNEXT BLOCK (x=642..932) -->
+  <rect x="642" y="94" width="290" height="346" rx="12" fill="#131924" stroke="#6b4b13" stroke-width="1.3"/>
+  <path d="M 642 106 Q 642 94 654 94 L 920 94 Q 932 94 932 106 L 932 128 L 642 128 Z" fill="#291f0a"/>
+  <line x1="642" y1="128" x2="932" y2="128" stroke="#6b4b13"/>
+  <text x="658" y="116" class="mono" font-size="10.4" font-weight="700" fill="#fcd34d">3. ConvNeXt Block</text>
+  <text x="918" y="116" class="mono" font-size="8.6" fill="#f59e0b" text-anchor="end">7×7 DW + ViT STYLE</text>
+
+  <rect x="716" y="142" width="104" height="26" rx="6" fill="#2a200c" stroke="#f59e0b"/>
+  <text x="768" y="159" class="mono" font-size="9.5" font-weight="700" fill="#eef2f7" text-anchor="middle">x  (C ch)</text>
+  <line x1="768" y1="168" x2="768" y2="188" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#r-w)"/>
+  <path d="M 768 176 L 892 176 L 892 366 L 787 366" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#r-am)"/>
+  <text x="906" y="272" class="mono" font-size="8.4" font-weight="700" fill="#fcd34d" transform="rotate(90 906 272)" text-anchor="middle">SKIP (+ x)</text>
+
+  <rect x="688" y="192" width="160" height="36" rx="6" fill="#2a200c" stroke="#f59e0b"/>
+  <text x="768" y="208" class="mono" font-size="9" font-weight="700" fill="#fcd34d" text-anchor="middle">7×7 Depthwise Conv</text>
+  <text x="768" y="221" class="mono" font-size="8.2" fill="#fde68a" text-anchor="middle">large spatial mixing (C → C)</text>
+  <line x1="768" y1="228" x2="768" y2="244" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#r-w)"/>
+
+  <rect x="688" y="248" width="160" height="36" rx="6" fill="#0a2d3a" stroke="#22d3ee"/>
+  <text x="768" y="264" class="mono" font-size="9" font-weight="700" fill="#67e8f9" text-anchor="middle">LayerNorm → 1×1 (4C)</text>
+  <text x="768" y="277" class="mono" font-size="8.2" fill="#cffafe" text-anchor="middle">+ GELU (fewer norms/acts)</text>
+  <line x1="768" y1="284" x2="768" y2="300" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#r-w)"/>
+
+  <rect x="698" y="304" width="140" height="36" rx="6" fill="#1a2232" stroke="#f59e0b"/>
+  <text x="768" y="320" class="mono" font-size="9" font-weight="700" fill="#eef2f7" text-anchor="middle">1×1 Conv (4C → C)</text>
+  <text x="768" y="333" class="mono" font-size="8.2" fill="#9aa7bc" text-anchor="middle">+ LayerScale γ</text>
+  <line x1="768" y1="340" x2="768" y2="351" stroke="#94a3b8" stroke-width="1.6"/>
+
+  <circle cx="768" cy="366" r="14" fill="#2a200c" stroke="#f59e0b" stroke-width="2"/>
+  <text x="768" y="371" class="mono" font-size="15" font-weight="700" fill="#eef2f7" text-anchor="middle">+</text>
+  <line x1="768" y1="380" x2="768" y2="396" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#r-am)"/>
+  <text x="768" y="413" class="mono" font-size="9.2" font-weight="700" fill="#fcd34d" text-anchor="middle">Pure CNN matching Swin</text>
+  <text x="768" y="428" class="sans" font-size="9.2" fill="#9aa7bc" text-anchor="middle">4×4 patchify stem, no BatchNorm</text>
+</svg>

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480" role="img" aria-labelledby="reg1-title reg1-desc">
+  <title id="reg1-title">Why L1 (Lasso) Hits Exact Zeros While L2 (Ridge) Shrinks Smoothly</title>
+  <desc id="reg1-desc">Side-by-side geometric comparison of L1 (diamond norm ball) and L2 (circle norm ball) constraints meeting concentric tilted MSE loss ellipses centered at the unconstrained OLS optimum. In the L1 panel, the expanding loss ellipse touches the sharp top corner of the diamond on the vertical axis where w1 equals 0 (exact sparsity). In the L2 panel, the loss ellipse kisses the smooth circular boundary off-axis where both w1 and w2 remain non-zero (smooth shrinkage). Bottom banner contrasts gradients and Bayesian MAP priors.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="478" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 01 // CONSTRAINT GEOMETRY &amp; SPARSITY</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">Why L1 (Lasso) Hits Exact Zeros While L2 (Ridge) Shrinks Smoothly</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Constrained view: minimize MSE loss inside a norm ball — sharp corners sit directly on the coordinate axes</text>
+
+  <rect x="738" y="24" width="194" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="755" cy="40" r="3.5" fill="#10b981"/>
+  <text x="767" y="44" class="mono" font-size="10.2" font-weight="600" fill="#cbd5e1">L1: SPARSE · L2: DENSE</text>
+
+  <!-- ===================================================================== -->
+  <!-- LEFT PANEL: L1 NORM BALL (DIAMOND)  x=28..468, w=440, y=92..404       -->
+  <!-- Center (origin) = (210, 270), diamond radius = 84                     -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="440" height="312" rx="12" fill="#131924" stroke="#1f5c45" stroke-width="1.3"/>
+  <path d="M 28 104 Q 28 92 40 92 L 456 92 Q 468 92 468 104 L 468 126 L 28 126 Z" fill="#112620"/>
+  <line x1="28" y1="126" x2="468" y2="126" stroke="#1f5c45"/>
+  <text x="46" y="114" class="mono" font-size="10.8" font-weight="700" fill="#6ee7b7" letter-spacing="0.6">L1 (LASSO):  |w₁| + |w₂| ≤ t</text>
+  <text x="452" y="114" class="mono" font-size="9.5" fill="#34d399" text-anchor="end">DIAMOND BALL</text>
+
+  <!-- Subtle grid inside L1 -->
+  <g stroke="#1c2636" stroke-width="1">
+    <line x1="60" y1="270" x2="436" y2="270"/>
+    <line x1="210" y1="142" x2="210" y2="384"/>
+  </g>
+  <!-- Axes with labels -->
+  <line x1="72" y1="270" x2="424" y2="270" stroke="#475569" stroke-width="1.4"/>
+  <line x1="210" y1="378" x2="210" y2="146" stroke="#475569" stroke-width="1.4"/>
+  <text x="430" y="274" class="mono" font-size="11" font-weight="700" fill="#cbd5e1">w₁</text>
+  <text x="210" y="139" class="mono" font-size="11" font-weight="700" fill="#cbd5e1" text-anchor="middle">w₂</text>
+
+  <!-- Tilted concentric MSE ellipses centered at w_OLS = (306, 174) -->
+  <!-- Wait: top corner of diamond is (210, 186). Distance check: tilted ellipse centered at (310, 198), angle -28 deg -->
+  <g transform="translate(310, 198) rotate(-32)" fill="none">
+    <ellipse cx="0" cy="0" rx="112" ry="52" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3" opacity="0.55"/>
+    <ellipse cx="0" cy="0" rx="94" ry="43" stroke="#f59e0b" stroke-width="1.7" opacity="0.88"/>
+    <ellipse cx="0" cy="0" rx="64" ry="29" stroke="#f59e0b" stroke-width="1.2" opacity="0.60"/>
+    <ellipse cx="0" cy="0" rx="34" ry="15" stroke="#f59e0b" stroke-width="1.1" opacity="0.48"/>
+  </g>
+
+  <!-- L1 Diamond polygon centered at (210, 270), r=84 -> top (210, 186), right (294, 270), bottom (210, 354), left (126, 270) -->
+  <polygon points="210,186 294,270 210,354 126,270" fill="#0b3124" fill-opacity="0.72" stroke="#34d399" stroke-width="2.4"/>
+  <text x="210" y="294" class="mono" font-size="10" font-weight="700" fill="#6ee7b7" text-anchor="middle">‖w‖₁ ≤ t</text>
+
+  <!-- OLS Optimum -->
+  <circle cx="310" cy="198" r="4.5" fill="#f59e0b"/>
+  <text x="322" y="196" class="mono" font-size="10.2" font-weight="700" fill="#fcd34d">ŵ_OLS</text>
+  <text x="322" y="209" class="sans" font-size="9.5" fill="#9aa7bc">unconstrained min</text>
+
+  <!-- Contact point at top corner (210, 186) -> w1 = 0! -->
+  <circle cx="210" cy="186" r="8" fill="#34d399" fill-opacity="0.28"/>
+  <circle cx="210" cy="186" r="4.8" fill="#34d399" stroke="#0d1118" stroke-width="1.4"/>
+
+  <!-- Callout badge pointing to (210, 186) -->
+  <rect x="46" y="152" width="132" height="44" rx="7" fill="#0b3124" stroke="#34d399" stroke-width="1.2"/>
+  <text x="112" y="170" class="mono" font-size="10" font-weight="700" fill="#6ee7b7" text-anchor="middle">w₁ = 0 EXACTLY</text>
+  <text x="112" y="185" class="sans" font-size="9.8" fill="#d1fae5" text-anchor="middle">Corner hits axis first</text>
+  <line x1="178" y1="178" x2="203" y2="185" stroke="#34d399" stroke-width="1.3"/>
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT PANEL: L2 NORM BALL (CIRCLE)  x=492..932, w=440, y=92..404      -->
+  <!-- Center (origin) = (674, 270), circle radius = 84                      -->
+  <!-- ===================================================================== -->
+  <rect x="492" y="92" width="440" height="312" rx="12" fill="#131924" stroke="#1e4e63" stroke-width="1.3"/>
+  <path d="M 492 104 Q 492 92 504 92 L 920 92 Q 932 92 932 104 L 932 126 L 492 126 Z" fill="#0c2633"/>
+  <line x1="492" y1="126" x2="932" y2="126" stroke="#1e4e63"/>
+  <text x="510" y="114" class="mono" font-size="10.8" font-weight="700" fill="#67e8f9" letter-spacing="0.6">L2 (RIDGE):  w₁² + w₂² ≤ t²</text>
+  <text x="916" y="114" class="mono" font-size="9.5" fill="#22d3ee" text-anchor="end">CIRCULAR BALL</text>
+
+  <!-- Subtle grid inside L2 -->
+  <g stroke="#1c2636" stroke-width="1">
+    <line x1="524" y1="270" x2="900" y2="270"/>
+    <line x1="674" y1="142" x2="674" y2="384"/>
+  </g>
+  <line x1="536" y1="270" x2="888" y2="270" stroke="#475569" stroke-width="1.4"/>
+  <line x1="674" y1="378" x2="674" y2="146" stroke="#475569" stroke-width="1.4"/>
+  <text x="894" y="274" class="mono" font-size="11" font-weight="700" fill="#cbd5e1">w₁</text>
+  <text x="674" y="139" class="mono" font-size="11" font-weight="700" fill="#cbd5e1" text-anchor="middle">w₂</text>
+
+  <!-- Same concentric MSE ellipses shifted +464 horizontally -> center (774, 198) -->
+  <g transform="translate(774, 198) rotate(-32)" fill="none">
+    <ellipse cx="0" cy="0" rx="108" ry="50" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 3" opacity="0.50"/>
+    <ellipse cx="0" cy="0" rx="68" ry="32" stroke="#f59e0b" stroke-width="1.7" opacity="0.88"/>
+    <ellipse cx="0" cy="0" rx="44" ry="20" stroke="#f59e0b" stroke-width="1.2" opacity="0.60"/>
+    <ellipse cx="0" cy="0" rx="22" ry="10" stroke="#f59e0b" stroke-width="1.1" opacity="0.48"/>
+  </g>
+
+  <!-- L2 Circle centered at (674, 270), r=84 -->
+  <circle cx="674" cy="270" r="84" fill="#0a2d3a" fill-opacity="0.72" stroke="#22d3ee" stroke-width="2.4"/>
+  <text x="674" y="294" class="mono" font-size="10" font-weight="700" fill="#67e8f9" text-anchor="middle">‖w‖₂² ≤ t²</text>
+
+  <!-- OLS Optimum -->
+  <circle cx="774" cy="198" r="4.5" fill="#f59e0b"/>
+  <text x="786" y="196" class="mono" font-size="10.2" font-weight="700" fill="#fcd34d">ŵ_OLS</text>
+  <text x="786" y="209" class="sans" font-size="9.5" fill="#9aa7bc">unconstrained min</text>
+
+  <!-- Tangent point off-axis on circle: direction toward (774,198) from (674,270) is (+100, -72), len=123.2; r=84 -> (+68, -49) -> (742, 221) -->
+  <!-- Wait ellipse major axis rotates -32 deg so tangent is around (728, 206) -->
+  <circle cx="732" cy="209" r="8" fill="#22d3ee" fill-opacity="0.28"/>
+  <circle cx="732" cy="209" r="4.8" fill="#22d3ee" stroke="#0d1118" stroke-width="1.4"/>
+
+  <!-- Callout badge pointing to (732, 209) -->
+  <rect x="510" y="152" width="144" height="44" rx="7" fill="#0a2d3a" stroke="#22d3ee" stroke-width="1.2"/>
+  <text x="582" y="170" class="mono" font-size="10" font-weight="700" fill="#67e8f9" text-anchor="middle">w₁ ≠ 0,  w₂ ≠ 0</text>
+  <text x="582" y="185" class="sans" font-size="9.8" fill="#cffafe" text-anchor="middle">Smooth off-axis tangent</text>
+  <line x1="654" y1="178" x2="724" y2="207" stroke="#22d3ee" stroke-width="1.3"/>
+
+  <!-- Subtle projection dashes showing both weights non-zero -->
+  <line x1="732" y1="209" x2="732" y2="270" stroke="#22d3ee" stroke-width="1" stroke-dasharray="3 3" opacity="0.8"/>
+  <text x="732" y="284" class="mono" font-size="8.6" fill="#67e8f9" text-anchor="middle">w₁*</text>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM COMPARISON BANNER (y=418..466)                                 -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="418" width="904" height="46" rx="10" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <text x="48" y="438" class="mono" font-size="10" font-weight="700" fill="#34d399">L1 GRADIENT:</text>
+  <text x="134" y="438" class="mono" font-size="10" fill="#eef2f7">+λ · sign(w)  (constant push to 0)</text>
+  <text x="48" y="454" class="sans" font-size="10.2" fill="#9aa7bc">MAP View: Laplace prior p(w) ∝ exp(−|w| / b) — sharp peak at zero</text>
+
+  <line x1="480" y1="426" x2="480" y2="456" stroke="#2b3648" stroke-width="1"/>
+
+  <text x="502" y="438" class="mono" font-size="10" font-weight="700" fill="#22d3ee">L2 GRADIENT:</text>
+  <text x="588" y="438" class="mono" font-size="10" fill="#eef2f7">+λ · w  (shrinks proportionally to |w|)</text>
+  <text x="502" y="454" class="sans" font-size="10.2" fill="#9aa7bc">MAP View: Gaussian prior p(w) ∝ exp(−w² / 2σ²) — smooth tails</text>
+</svg>

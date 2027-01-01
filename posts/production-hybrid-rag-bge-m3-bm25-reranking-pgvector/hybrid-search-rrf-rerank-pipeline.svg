@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" width="960" height="580" role="img" aria-labelledby="fig1-title fig1-desc">
+  <title id="fig1-title">Production Hybrid Search Pipeline: RRF Fusion and Cross-Encoder Reranking</title>
+  <desc id="fig1-desc">End-to-end hybrid RAG retrieval funnel inside PostgreSQL and a Stage-2 cross-encoder reranker. A user query splits into dense semantic search (BGE-M3 1024-d halfvec via HNSW cosine distance ascending, top 60) and lexical keyword search (websearch_to_tsquery with GIN tsvector or ParadeDB BM25, top 60). A single PostgreSQL Reciprocal Rank Fusion CTE using FULL OUTER JOIN and 1/(60 + rank) fuses both lists into 30 candidates without score calibration, followed by Stage-2 cross-encoder reranking with bge-reranker-v2-m3 to return the top 5 precision chunks. A bottom callout contrasts the index-friendly ORDER BY embedding &lt;=&gt; q ASC rule against the broken ORDER BY 1 - (embedding &lt;=&gt; q) DESC expression.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="578" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">HYBRID RAG PIPELINE // PGVECTOR + LEXICAL + CROSS-ENCODER</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">Production Hybrid Search: RRF Fusion &amp; Stage-2 Reranking</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Single-query PostgreSQL CTE merging BGE-M3 halfvec HNSW + Lexical BM25/tsvector into top 5 precision chunks</text>
+
+  <rect x="720" y="24" width="212" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="737" cy="40" r="3.5" fill="#22d3ee"/>
+  <text x="749" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">FUNNEL: 60+60 -&gt; 30 -&gt; 5</text>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 0: USER QUERY (x=28..194, w=166)                                -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="206" width="166" height="142" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <rect x="42" y="218" width="138" height="20" rx="5" fill="#1a2232" stroke="#334155"/>
+  <text x="111" y="231.5" class="mono" font-size="9.5" font-weight="700" fill="#eef2f7" text-anchor="middle">INPUT · USER QUERY</text>
+
+  <rect x="40" y="246" width="142" height="44" rx="7" fill="#0f1520" stroke="#232d3f"/>
+  <text x="111" y="264" class="sans" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="middle">"HNSW iterative_scan</text>
+  <text x="111" y="279" class="sans" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="middle">filtered query fix"</text>
+
+  <text x="111" y="308" class="mono" font-size="9.5" fill="#6ee7b7" text-anchor="middle">1. Embed (BGE-M3 1024d)</text>
+  <text x="111" y="325" class="mono" font-size="9.5" fill="#67e8f9" text-anchor="middle">2. Parse websearch tsquery</text>
+  <text x="111" y="340" class="mono" font-size="8.8" fill="#7c8aa3" text-anchor="middle">Single DB round-trip</text>
+
+  <!-- Fork Arrows: Query -> Dense & Lexical -->
+  <path d="M 194 256 C 212 256, 206 182, 224 182" fill="none" stroke="#34d399" stroke-width="2"/>
+  <polygon points="223,177 231,182 223,187" fill="#34d399"/>
+  <path d="M 194 298 C 212 298, 206 372, 224 372" fill="none" stroke="#22d3ee" stroke-width="2"/>
+  <polygon points="223,367 231,372 223,377" fill="#22d3ee"/>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 1: DUAL-PATH RETRIEVAL IN POSTGRES (x=232..490, w=258)          -->
+  <!-- ===================================================================== -->
+  <!-- Path A: Dense -->
+  <rect x="232" y="96" width="258" height="172" rx="12" fill="#0b2822" stroke="#10b981" stroke-width="1.4"/>
+  <rect x="246" y="108" width="154" height="20" rx="5" fill="#063729" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="323" y="121.5" class="mono" font-size="9.5" font-weight="700" fill="#6ee7b7" text-anchor="middle">PATH A · DENSE VECTOR</text>
+  <rect x="410" y="108" width="66" height="20" rx="5" fill="#065f46" stroke="#34d399"/>
+  <text x="443" y="121.5" class="mono" font-size="9.5" font-weight="700" fill="#ecfdf5" text-anchor="middle">TOP 60</text>
+
+  <text x="248" y="148" class="sans" font-size="13" font-weight="700" fill="#eef2f7">BGE-M3 1024-d halfvec</text>
+  <text x="248" y="165" class="mono" font-size="9.8" fill="#a7f3d0">Index: HNSW (halfvec_cosine_ops)</text>
+
+  <rect x="246" y="176" width="230" height="44" rx="7" fill="#071f1a" stroke="#10b981" stroke-opacity="0.45"/>
+  <text x="256" y="194" class="mono" font-size="9.8" font-weight="600" fill="#34d399">ORDER BY embedding &lt;=&gt; q ASC</text>
+  <text x="256" y="211" class="mono" font-size="9.3" fill="#9aa7bc">ef_search=100 · strict_order</text>
+
+  <text x="248" y="238" class="sans" font-size="10.2" fill="#cbd5e1">Captures paraphrase, synonyms &amp;</text>
+  <text x="248" y="253" class="sans" font-size="10.2" fill="#cbd5e1">cross-lingual intent (100+ langs)</text>
+
+  <!-- Path B: Lexical -->
+  <rect x="232" y="286" width="258" height="172" rx="12" fill="#0d222e" stroke="#22d3ee" stroke-width="1.3"/>
+  <rect x="246" y="298" width="154" height="20" rx="5" fill="#093040" stroke="#22d3ee" stroke-opacity="0.6"/>
+  <text x="323" y="311.5" class="mono" font-size="9.5" font-weight="700" fill="#67e8f9" text-anchor="middle">PATH B · LEXICAL KEYWORD</text>
+  <rect x="410" y="298" width="66" height="20" rx="5" fill="#0891b2" stroke="#67e8f9"/>
+  <text x="443" y="311.5" class="mono" font-size="9.5" font-weight="700" fill="#ecfeff" text-anchor="middle">TOP 60</text>
+
+  <text x="248" y="338" class="sans" font-size="13" font-weight="700" fill="#eef2f7">tsvector GIN / ParadeDB BM25</text>
+  <text x="248" y="355" class="mono" font-size="9.8" fill="#a5f3fc">websearch_to_tsquery / pg_search</text>
+
+  <rect x="246" y="366" width="230" height="44" rx="7" fill="#081822" stroke="#22d3ee" stroke-opacity="0.45"/>
+  <text x="256" y="384" class="mono" font-size="9.8" font-weight="600" fill="#22d3ee">ts_rank_cd(..., 32|2) or pdb.score</text>
+  <text x="256" y="401" class="mono" font-size="9.3" fill="#9aa7bc">BM25 adds TF saturation + IDF</text>
+
+  <text x="248" y="428" class="sans" font-size="10.2" fill="#cbd5e1">Exact match on flags, error codes,</text>
+  <text x="248" y="443" class="sans" font-size="10.2" fill="#cbd5e1">proper nouns, SKUs &amp; identifiers</text>
+
+  <!-- Merge Arrows: Dense & Lexical -> RRF CTE -->
+  <path d="M 490 182 C 510 182, 502 252, 520 252" fill="none" stroke="#34d399" stroke-width="2"/>
+  <polygon points="519,247 527,252 519,257" fill="#34d399"/>
+  <path d="M 490 372 C 510 372, 502 302, 520 302" fill="none" stroke="#22d3ee" stroke-width="2"/>
+  <polygon points="519,297 527,302 519,307" fill="#22d3ee"/>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 2: RECIPROCAL RANK FUSION CTE (x=528..722, w=194)               -->
+  <!-- ===================================================================== -->
+  <rect x="528" y="136" width="194" height="282" rx="12" fill="#1b1610" stroke="#f59e0b" stroke-width="1.4"/>
+  <rect x="542" y="148" width="166" height="20" rx="5" fill="#2b2110" stroke="#f59e0b" stroke-opacity="0.65"/>
+  <text x="625" y="161.5" class="mono" font-size="9.5" font-weight="700" fill="#fcd34d" text-anchor="middle">STAGE 1.5 · RRF CTE</text>
+
+  <text x="625" y="190" class="sans" font-size="14" font-weight="700" fill="#eef2f7" text-anchor="middle">Reciprocal Rank</text>
+  <text x="625" y="207" class="sans" font-size="14" font-weight="700" fill="#eef2f7" text-anchor="middle">Fusion (SQL)</text>
+
+  <!-- SQL Join Box -->
+  <rect x="542" y="220" width="166" height="44" rx="7" fill="#131924" stroke="#334155"/>
+  <text x="625" y="238" class="mono" font-size="9.8" font-weight="600" fill="#fde68a" text-anchor="middle">FULL OUTER JOIN</text>
+  <text x="625" y="254" class="mono" font-size="9.2" fill="#9aa7bc" text-anchor="middle">COALESCE(d.id, l.id)</text>
+
+  <!-- Formula Box -->
+  <rect x="542" y="274" width="166" height="58" rx="7" fill="#241b0c" stroke="#f59e0b" stroke-opacity="0.55"/>
+  <text x="625" y="294" class="mono" font-size="10.2" font-weight="700" fill="#fcd34d" text-anchor="middle">1 / (60 + dense_rank)</text>
+  <text x="625" y="310" class="mono" font-size="10.2" font-weight="700" fill="#fcd34d" text-anchor="middle">+ 1 / (60 + lex_rank)</text>
+  <text x="625" y="325" class="mono" font-size="8.8" fill="#cbd5e1" text-anchor="middle">Cormack et al. (k = 60)</text>
+
+  <text x="625" y="352" class="sans" font-size="10.8" font-weight="700" fill="#fde68a" text-anchor="middle">Zero score calibration!</text>
+  <text x="625" y="368" class="sans" font-size="9.8" fill="#9aa7bc" text-anchor="middle">Rank-only merge avoids</text>
+  <text x="625" y="381" class="sans" font-size="9.8" fill="#9aa7bc" text-anchor="middle">cosine vs. BM25 scale drift</text>
+
+  <rect x="556" y="391" width="138" height="20" rx="5" fill="#92400e" stroke="#fcd34d"/>
+  <text x="625" y="404.5" class="mono" font-size="9.5" font-weight="700" fill="#fffbeb" text-anchor="middle">TOP 30 CANDIDATES</text>
+
+  <!-- Arrow: RRF -> Cross-Encoder -->
+  <line x1="722" y1="277" x2="746" y2="277" stroke="#f59e0b" stroke-width="2.2"/>
+  <polygon points="745,272 753,277 745,282" fill="#f59e0b"/>
+
+  <!-- ===================================================================== -->
+  <!-- STAGE 3: CROSS-ENCODER RERANKER (x=754..932, w=178)                   -->
+  <!-- ===================================================================== -->
+  <rect x="754" y="136" width="178" height="282" rx="12" fill="#131924" stroke="#10b981" stroke-width="1.5"/>
+  <rect x="768" y="148" width="150" height="20" rx="5" fill="#063729" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="843" y="161.5" class="mono" font-size="9.5" font-weight="700" fill="#6ee7b7" text-anchor="middle">STAGE 2 · RERANKER</text>
+
+  <text x="843" y="190" class="sans" font-size="13.5" font-weight="700" fill="#eef2f7" text-anchor="middle">bge-reranker-v2-m3</text>
+  <text x="843" y="207" class="mono" font-size="9.5" fill="#9aa7bc" text-anchor="middle">~568M Cross-Encoder</text>
+
+  <rect x="768" y="220" width="150" height="66" rx="7" fill="#0b2822" stroke="#10b981" stroke-opacity="0.5"/>
+  <text x="843" y="238" class="sans" font-size="10.2" font-weight="700" fill="#a7f3d0" text-anchor="middle">Full Token-to-Token</text>
+  <text x="843" y="253" class="sans" font-size="10.2" font-weight="700" fill="#a7f3d0" text-anchor="middle">Joint Attention</text>
+  <text x="843" y="272" class="mono" font-size="9" fill="#6ee7b7" text-anchor="middle">[CLS] Q [SEP] Doc_i</text>
+
+  <text x="843" y="305" class="mono" font-size="9.2" fill="#cbd5e1" text-anchor="middle">1024 tok rec. (8192 max)</text>
+  <text x="843" y="321" class="sans" font-size="9.8" fill="#9aa7bc" text-anchor="middle">Rescores 30 pairs in ~1</text>
+  <text x="843" y="335" class="sans" font-size="9.8" fill="#9aa7bc" text-anchor="middle">batched forward pass</text>
+
+  <!-- Final Top 5 Output Box -->
+  <rect x="768" y="350" width="150" height="56" rx="8" fill="#065f46" stroke="#34d399" stroke-width="1.4"/>
+  <text x="843" y="372" class="mono" font-size="11.5" font-weight="700" fill="#ecfdf5" text-anchor="middle">TOP 5 CHUNKS</text>
+  <text x="843" y="391" class="sans" font-size="10" font-weight="600" fill="#a7f3d0" text-anchor="middle">-&gt; LLM Context Window</text>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM CALLOUT: CRITICAL PGVECTOR INDEX RULE (y=476..562)              -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="476" width="904" height="86" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <text x="44" y="497" class="mono" font-size="9.8" font-weight="700" fill="#eef2f7" letter-spacing="0.6">CRITICAL SQL GOTCHA // PGVECTOR ANN INDEX SCAN RULE</text>
+
+  <!-- Broken SQL Side -->
+  <rect x="44" y="506" width="424" height="44" rx="7" fill="#2c131c" stroke="#f43f5e" stroke-opacity="0.75"/>
+  <rect x="54" y="514" width="66" height="16" rx="4" fill="#9f1239"/>
+  <text x="87" y="525" class="mono" font-size="8.5" font-weight="700" fill="#fff1f2" text-anchor="middle">BROKEN</text>
+  <text x="130" y="526" class="mono" font-size="10.2" font-weight="600" fill="#fda4af">ORDER BY 1 - (embedding &lt;=&gt; q) DESC</text>
+  <text x="54" y="542" class="sans" font-size="9.8" fill="#fecdd3">Arithmetic expression blocks HNSW index -&gt; forces O(N) Seq Scan!</text>
+
+  <!-- Correct SQL Side -->
+  <rect x="484" y="506" width="432" height="44" rx="7" fill="#0b2822" stroke="#10b981" stroke-opacity="0.8"/>
+  <rect x="494" y="514" width="66" height="16" rx="4" fill="#065f46"/>
+  <text x="527" y="525" class="mono" font-size="8.5" font-weight="700" fill="#ecfdf5" text-anchor="middle">INDEXED</text>
+  <text x="570" y="526" class="mono" font-size="10.2" font-weight="600" fill="#6ee7b7">ORDER BY embedding &lt;=&gt; q ASC LIMIT 60</text>
+  <text x="494" y="542" class="sans" font-size="9.8" fill="#a7f3d0">Matches halfvec_cosine_ops directly; compute 1 - dist only in SELECT.</text>
+</svg>

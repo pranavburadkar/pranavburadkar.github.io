@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="wb2-title wb2-desc">
+  <title id="wb2-title">Why Visionary Moved Preprocessing Onto the GPU</title>
+  <desc id="wb2-desc">Excalidraw-style whiteboard sketch comparing Visionary's old CPU-bound preprocessing lane against its zero-copy GPU pipeline. The top rose lane shows 1080p Camera to CPU cv::resize, cvtColor, FP32 split, and Pageable H2D Copy (23.7 MB) to TRT with a ~3 to 8 ms CPU stall and red diagonal strikethrough. The bottom mint green lane shows 1080p uint8 (5.93 MB) via Pinned DMA (cudaMallocHost) into 1 Fused CUDA Letterbox Kernel (d_input), TensorRT enqueueV3, and ByteTrack, with zero intermediate host round-trips and 2-stream overlap hiding H2D latency.</desc>
+
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', 'Liberation Sans', 'DejaVu Sans', system-ui, -apple-system, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Liberation Mono', 'DejaVu Sans Mono', ui-monospace, monospace; }
+    </style>
+  </defs>
+
+  <!-- Whiteboard Paper Card -->
+  <rect x="2" y="2" width="956" height="436" rx="14" fill="#fdfdfd" stroke="#cbd5e1" stroke-width="2"/>
+  <path d="M 24 24 H 936 M 24 48 H 936 M 24 72 H 936 M 24 96 H 936 M 24 120 H 936 M 24 144 H 936 M 24 168 H 936 M 24 192 H 936 M 24 216 H 936 M 24 240 H 936 M 24 264 H 936 M 24 288 H 936 M 24 312 H 936 M 24 336 H 936 M 24 360 H 936 M 24 384 H 936 M 24 408 H 936" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.2 23.8" opacity="0.45"/>
+
+  <!-- Header -->
+  <text x="30" y="40" class="sans" font-size="19" font-weight="700" fill="#0f172a">Why Visionary Moved Preprocessing Onto the GPU</text>
+  <path d="M 30 48 Q 220 52 470 47" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>
+  <text x="30" y="68" class="sans" font-size="12" fill="#475569">1920×1080 BGR camera frame → 640×640 FP32 NCHW tensor · Cutting host stalls &amp; 4× PCIe bloat</text>
+
+  <rect x="752" y="22" width="180" height="26" rx="13" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+  <text x="842" y="39" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#1e293b">CUDA // ZERO-COPY</text>
+
+  <!-- ==================== TOP LANE: LEGACY CPU ==================== -->
+  <g>
+    <rect x="32" y="90" width="904" height="114" rx="12" fill="#e2e8f0"/>
+    <rect x="28" y="86" width="904" height="114" rx="12" fill="#fff5f5" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+
+    <!-- Lane Badges -->
+    <rect x="42" y="95" width="212" height="22" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="148" y="110" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#991b1b">BEFORE // CPU PREPROCESSING</text>
+
+    <rect x="744" y="95" width="174" height="22" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+    <text x="831" y="110" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#991b1b">~3–8 ms CPU Stall</text>
+
+    <!-- 6 Boxes -->
+    <!-- 1: 1080p Camera -->
+    <rect x="45" y="131" width="122" height="54" rx="9" fill="#e2e8f0"/>
+    <rect x="42" y="128" width="122" height="54" rx="9" fill="#ffffff" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+    <text x="103" y="151" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#0f172a">1080p Camera</text>
+    <text x="103" y="168" text-anchor="middle" class="mono" font-size="10" fill="#475569">BGR uint8</text>
+    <path d="M 164 155 L 178 155 M 173 150 L 179 155 L 173 160" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 2: CPU cv::resize -->
+    <rect x="185" y="131" width="128" height="54" rx="9" fill="#e2e8f0"/>
+    <rect x="182" y="128" width="128" height="54" rx="9" fill="#fee2e2" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+    <text x="246" y="151" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0f172a">CPU cv::resize</text>
+    <text x="246" y="168" text-anchor="middle" class="sans" font-size="10" fill="#7f1d1d">Host CPU loop</text>
+    <path d="M 310 155 L 323 155 M 318 150 L 324 155 L 318 160" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 3: cvtColor -->
+    <rect x="330" y="131" width="114" height="54" rx="9" fill="#e2e8f0"/>
+    <rect x="327" y="128" width="114" height="54" rx="9" fill="#fee2e2" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+    <text x="384" y="151" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#0f172a">cvtColor</text>
+    <text x="384" y="168" text-anchor="middle" class="sans" font-size="10" fill="#7f1d1d">BGR → RGB</text>
+    <path d="M 441 155 L 454 155 M 449 150 L 455 155 L 449 160" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 4: FP32 split -->
+    <rect x="461" y="131" width="116" height="54" rx="9" fill="#e2e8f0"/>
+    <rect x="458" y="128" width="116" height="54" rx="9" fill="#fee2e2" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+    <text x="516" y="151" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#0f172a">FP32 split</text>
+    <text x="516" y="168" text-anchor="middle" class="sans" font-size="10" fill="#7f1d1d">HWC → NCHW</text>
+    <path d="M 574 155 L 587 155 M 582 150 L 588 155 L 582 160" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 5: Pageable H2D Copy (23.7 MB) -->
+    <rect x="594" y="131" width="168" height="54" rx="9" fill="#e2e8f0"/>
+    <rect x="591" y="128" width="168" height="54" rx="9" fill="#fee2e2" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+    <text x="675" y="150" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#0f172a">Pageable H2D Copy</text>
+    <text x="675" y="168" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#991b1b">23.7 MB (4× bloat)</text>
+    <path d="M 759 155 L 773 155 M 768 150 L 774 155 L 768 160" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 6: TRT -->
+    <rect x="780" y="131" width="138" height="54" rx="9" fill="#e2e8f0"/>
+    <rect x="777" y="128" width="138" height="54" rx="9" fill="#ffffff" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+    <text x="846" y="151" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#0f172a">TRT</text>
+    <text x="846" y="168" text-anchor="middle" class="sans" font-size="10" fill="#475569">Waits on CPU</text>
+
+    <!-- Crisp Red Diagonal Strikethrough across CPU bottleneck stages (boxes 2..5) -->
+    <path d="M 180 184 Q 470 156 760 126" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" opacity="0.5"/>
+  </g>
+
+  <!-- ==================== MIDDLE DELTA BADGE ==================== -->
+  <rect x="235" y="212" width="490" height="24" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+  <text x="480" y="228" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#92400e">4× smaller PCIe payload (23.7 MB → 5.93 MB) + zero CPU pixel work</text>
+
+  <!-- ==================== BOTTOM LANE: ZERO-COPY GPU ==================== -->
+  <g>
+    <rect x="32" y="250" width="904" height="136" rx="12" fill="#e2e8f0"/>
+    <rect x="28" y="246" width="904" height="136" rx="12" fill="#f0fdf4" stroke="#059669" stroke-width="2.2" stroke-linejoin="round"/>
+
+    <!-- Lane Badges -->
+    <rect x="42" y="256" width="224" height="22" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+    <text x="154" y="271" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#065f46">AFTER // ZERO-COPY GPU LANE</text>
+
+    <rect x="734" y="256" width="184" height="22" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+    <text x="826" y="271" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#065f46">Pinned DMA + 1 Fused Kernel</text>
+
+    <!-- 5 Soft Mint Boxes -->
+    <!-- 1: 1080p uint8 (5.93 MB) -->
+    <rect x="45" y="294" width="136" height="60" rx="10" fill="#cbd5e1"/>
+    <rect x="42" y="290" width="136" height="60" rx="10" fill="#d1fae5" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="110" y="315" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0f172a">1080p uint8</text>
+    <text x="110" y="335" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#065f46">5.93 MB</text>
+    <path d="M 178 320 L 198 320 M 191 314 L 199 320 L 191 326" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 2: Pinned DMA (cudaMallocHost) -->
+    <rect x="206" y="294" width="146" height="60" rx="10" fill="#cbd5e1"/>
+    <rect x="203" y="290" width="146" height="60" rx="10" fill="#d1fae5" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="276" y="315" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0f172a">Pinned DMA</text>
+    <text x="276" y="335" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#065f46">cudaMallocHost</text>
+    <path d="M 349 320 L 369 320 M 362 314 L 370 320 L 362 326" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 3: 1 Fused CUDA Letterbox Kernel (d_input) -->
+    <rect x="377" y="294" width="212" height="60" rx="10" fill="#cbd5e1"/>
+    <rect x="374" y="290" width="212" height="60" rx="10" fill="#d1fae5" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="480" y="314" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#0f172a">1 Fused CUDA Letterbox</text>
+    <text x="480" y="334" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#065f46">Kernel (d_input)</text>
+    <path d="M 586 320 L 606 320 M 599 314 L 607 320 L 599 326" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 4: TensorRT enqueueV3 -->
+    <rect x="614" y="294" width="144" height="60" rx="10" fill="#cbd5e1"/>
+    <rect x="611" y="290" width="144" height="60" rx="10" fill="#d1fae5" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="683" y="315" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0f172a">TensorRT</text>
+    <text x="683" y="335" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#065f46">enqueueV3</text>
+    <path d="M 755 320 L 775 320 M 768 314 L 776 320 L 768 326" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 5: ByteTrack -->
+    <rect x="783" y="294" width="136" height="60" rx="10" fill="#cbd5e1"/>
+    <rect x="780" y="290" width="136" height="60" rx="10" fill="#d1fae5" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="848" y="315" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#0f172a">ByteTrack</text>
+    <text x="848" y="335" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#065f46">Boxes + Track IDs</text>
+
+    <!-- 2-stream overlap bracket -->
+    <path d="M 208 358 L 208 366 L 750 366 L 750 358" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="355" y="357" width="248" height="18" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2"/>
+    <text x="479" y="370" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#065f46">Stream A (H2D) || Stream B (Kernel + TRT)</text>
+  </g>
+
+  <!-- Bottom Margin Note -->
+  <text x="480" y="416" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#1e293b">Zero intermediate host round-trips · 2-stream overlap hides H2D latency</text>
+  <path d="M 238 422 Q 480 426 722 422" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+</svg>

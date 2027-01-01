@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="wb3-title wb3-desc">
+  <title id="wb3-title">OpenUSD Non-Destructive Layering (Git / Docker for 3D Worlds)</title>
+  <desc id="wb3-desc">Excalidraw-style whiteboard sketch of OpenUSD non-destructive layering. On the left, four offset layer sheets cascade from strongest to weakest: Session Layer (In-Memory) with Replicator sweeps / temp UI; sim_overrides.usda [subLayer 0] with PhysX friction, camera mounts; warehouse_layout.usda [subLayer 1] with Scene layout + LoadNone bounds; and robot_base.usd [Reference / Payload] with READ-ONLY CAD geometry. On the right, the Composed Usd.Stage resolves /World/Robot.physics:mass = 5.2 kg from sim_overrides without modifying robot_base.usd, alongside the L &gt; I &gt; V &gt; E &gt; R &gt; P &gt; S composition priority reminder.</desc>
+
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', 'Liberation Sans', 'DejaVu Sans', system-ui, -apple-system, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', 'Liberation Mono', 'DejaVu Sans Mono', ui-monospace, monospace; }
+    </style>
+  </defs>
+
+  <!-- Whiteboard Paper Card -->
+  <rect x="2" y="2" width="956" height="436" rx="14" fill="#fdfdfd" stroke="#cbd5e1" stroke-width="2"/>
+  <path d="M 24 24 H 936 M 24 48 H 936 M 24 72 H 936 M 24 96 H 936 M 24 120 H 936 M 24 144 H 936 M 24 168 H 936 M 24 192 H 936 M 24 216 H 936 M 24 240 H 936 M 24 264 H 936 M 24 288 H 936 M 24 312 H 936 M 24 336 H 936 M 24 360 H 936 M 24 384 H 936 M 24 408 H 936" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.2 23.8" opacity="0.45"/>
+
+  <!-- Header -->
+  <text x="30" y="40" class="sans" font-size="18.5" font-weight="700" fill="#0f172a">OpenUSD Non-Destructive Layering (Git / Docker for 3D Worlds)</text>
+  <path d="M 30 48 Q 260 52 580 48" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>
+  <text x="30" y="68" class="sans" font-size="12" fill="#475569">Stronger layers override weaker ones in memory — base CAD assets stay untouched &amp; read-only on disk</text>
+
+  <rect x="758" y="22" width="174" height="26" rx="13" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+  <text x="845" y="39" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#1e293b">OPENUSD // LAYER STACK</text>
+
+  <!-- ==================== LEFT STRENGTH RAIL ==================== -->
+  <text x="48" y="106" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#b45309">STRONGEST</text>
+  <path d="M 48 116 L 48 372" stroke="#475569" stroke-width="2" stroke-dasharray="4 4"/>
+  <path d="M 43 366 L 48 374 L 53 366" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="48" y="394" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#475569">WEAKEST</text>
+
+  <!-- ==================== 4 OFFSET LAYER SHEETS ==================== -->
+  <!-- Sheet 1: Session Layer (In-Memory) -->
+  <g>
+    <rect x="86" y="96" width="398" height="66" rx="10" fill="#e2e8f0"/>
+    <rect x="82" y="92" width="398" height="66" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="98" y="116" class="sans" font-size="13" font-weight="700" fill="#0f172a">Session Layer (In-Memory)</text>
+    <rect x="98" y="125" width="218" height="22" rx="11" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="207" y="140" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#92400e">Replicator sweeps / temp UI</text>
+    <rect x="386" y="103" width="78" height="20" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+    <text x="425" y="117" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#92400e">EPHEMERAL</text>
+  </g>
+
+  <!-- Sheet 2: sim_overrides.usda [subLayer 0] -->
+  <g>
+    <rect x="94" y="174" width="398" height="66" rx="10" fill="#e2e8f0"/>
+    <rect x="90" y="170" width="398" height="66" rx="10" fill="#f0fdf4" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>
+    <text x="106" y="194" class="mono" font-size="12" font-weight="700" fill="#0f172a">sim_overrides.usda [subLayer 0]</text>
+    <rect x="106" y="203" width="224" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+    <text x="218" y="218" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#065f46">PhysX friction, camera mounts</text>
+    <rect x="358" y="203" width="116" height="22" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+    <text x="416" y="218" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#065f46">mass = 5.2 kg</text>
+  </g>
+
+  <!-- Sheet 3: warehouse_layout.usda [subLayer 1] -->
+  <g>
+    <rect x="102" y="252" width="398" height="66" rx="10" fill="#e2e8f0"/>
+    <rect x="98" y="248" width="398" height="66" rx="10" fill="#f8fbff" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="114" y="272" class="mono" font-size="12" font-weight="700" fill="#0f172a">warehouse_layout.usda [subLayer 1]</text>
+    <rect x="114" y="281" width="234" height="22" rx="11" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="231" y="296" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#1e40af">Scene layout + LoadNone bounds</text>
+  </g>
+
+  <!-- Sheet 4: robot_base.usd [Reference / Payload] -->
+  <g>
+    <rect x="110" y="330" width="398" height="66" rx="10" fill="#e2e8f0"/>
+    <rect x="106" y="326" width="398" height="66" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="122" y="350" class="mono" font-size="12" font-weight="700" fill="#0f172a">robot_base.usd [Reference / Payload]</text>
+    <rect x="122" y="359" width="194" height="22" rx="11" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+    <text x="219" y="374" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#334155">READ-ONLY CAD geometry</text>
+    <rect x="366" y="359" width="124" height="22" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <text x="428" y="374" text-anchor="middle" class="mono" font-size="9.5" fill="#64748b">mass = 4.8 kg</text>
+  </g>
+
+  <!-- ==================== MERGING COMPOSITION ARROWS ==================== -->
+  <path d="M 480 125 Q 520 125 546 155" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <path d="M 538 153 L 547 156 L 544 147" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M 488 203 Q 518 203 546 196" fill="none" stroke="#059669" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 538 192 L 547 196 L 540 202" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M 496 281 Q 524 265 546 232" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <path d="M 539 235 L 547 231 L 547 240" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M 504 359 Q 530 310 546 252" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <path d="M 540 257 L 547 251 L 549 260" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- ==================== RIGHT BOX: COMPOSED USD.STAGE ==================== -->
+  <g>
+    <rect x="556" y="96" width="376" height="190" rx="12" fill="#e2e8f0"/>
+    <rect x="552" y="92" width="376" height="190" rx="12" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+
+    <!-- Header bar -->
+    <rect x="554" y="94" width="372" height="40" rx="10" fill="#f1f5f9"/>
+    <line x1="552" y1="134" x2="928" y2="134" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="570" y="120" class="mono" font-size="14" font-weight="700" fill="#0f172a">Composed Usd.Stage</text>
+    <rect x="822" y="103" width="90" height="22" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="867" y="118" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#1e40af">FLATTENED</text>
+
+    <!-- Prim resolution snippet -->
+    <rect x="570" y="148" width="340" height="66" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+    <text x="586" y="169" class="mono" font-size="12" font-weight="700" fill="#0f172a">/World/Robot</text>
+    <rect x="586" y="178" width="246" height="26" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+    <text x="709" y="195" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#065f46">physics:mass = 5.2 kg</text>
+    <text x="844" y="195" class="sans" font-size="10.5" font-weight="700" fill="#059669">WINS!</text>
+
+    <!-- Callout below snippet -->
+    <rect x="570" y="224" width="340" height="44" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text x="740" y="243" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#92400e">Resolved from sim_overrides without</text>
+    <text x="740" y="259" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#92400e">touching robot_base.usd</text>
+  </g>
+
+  <!-- ==================== LIVRPS PRIORITY REMINDER ==================== -->
+  <g>
+    <rect x="556" y="302" width="376" height="94" rx="12" fill="#e2e8f0"/>
+    <rect x="552" y="298" width="376" height="94" rx="12" fill="#ffffff" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+    <text x="570" y="320" class="sans" font-size="12" font-weight="700" fill="#0f172a">LIVRPS Composition Priority Reminder</text>
+    <text x="890" y="320" text-anchor="end" class="mono" font-size="10" font-weight="700" fill="#475569">STRONG → WEAK</text>
+
+    <!-- 7 tiles: centers 584, 636, 688, 740, 792, 844, 896 (step 52) -> tile w=32 -->
+    <rect x="568" y="332" width="32" height="28" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+    <text x="584" y="351" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#92400e">L</text>
+    <text x="584" y="375" text-anchor="middle" class="sans" font-size="9" font-weight="600" fill="#475569">Local</text>
+    <text x="610" y="350" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#475569">&gt;</text>
+
+    <rect x="620" y="332" width="32" height="28" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+    <text x="636" y="351" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#065f46">I</text>
+    <text x="636" y="375" text-anchor="middle" class="sans" font-size="9" font-weight="600" fill="#475569">Inherits</text>
+    <text x="662" y="350" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#475569">&gt;</text>
+
+    <rect x="672" y="332" width="32" height="28" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/>
+    <text x="688" y="351" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#065f46">V</text>
+    <text x="688" y="375" text-anchor="middle" class="sans" font-size="9" font-weight="600" fill="#475569">Variants</text>
+    <text x="714" y="350" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#475569">&gt;</text>
+
+    <rect x="724" y="332" width="32" height="28" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="740" y="351" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#1e40af">E</text>
+    <text x="740" y="375" text-anchor="middle" class="sans" font-size="9" font-weight="600" fill="#475569">Relocates</text>
+    <text x="766" y="350" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#475569">&gt;</text>
+
+    <rect x="776" y="332" width="32" height="28" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="792" y="351" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#1e40af">R</text>
+    <text x="792" y="375" text-anchor="middle" class="sans" font-size="9" font-weight="600" fill="#475569">Refs</text>
+    <text x="818" y="350" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#475569">&gt;</text>
+
+    <rect x="828" y="332" width="32" height="28" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+    <text x="844" y="351" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#334155">P</text>
+    <text x="844" y="375" text-anchor="middle" class="sans" font-size="9" font-weight="600" fill="#475569">Payloads</text>
+    <text x="870" y="350" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#475569">&gt;</text>
+
+    <rect x="880" y="332" width="32" height="28" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.6"/>
+    <text x="896" y="351" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#334155">S</text>
+    <text x="896" y="375" text-anchor="middle" class="sans" font-size="9" font-weight="600" fill="#475569">Special.</text>
+  </g>
+
+  <!-- Footer Margin Note -->
+  <text x="480" y="420" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#475569">Each team works in its own .usda layer — zero merge conflicts on shared 3D geometry.</text>
+</svg>

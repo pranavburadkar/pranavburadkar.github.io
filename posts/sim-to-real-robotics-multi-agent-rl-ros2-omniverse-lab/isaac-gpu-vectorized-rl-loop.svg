@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="fig5-title fig5-desc">
+  <title id="fig5-title">Legacy CPU-Sim RL Loop vs. Isaac Lab GPU-Vectorized Zero-Copy Loop</title>
+  <desc id="fig5-desc">Comparison diagram contrasting the legacy CPU-Sim RL loop with Isaac Lab's GPU-vectorized zero-copy loop. Top panel highlights the rose PCIe bottleneck where PhysX CPU steps 1 to 64 environments, copies states to host RAM, performs PyTorch host-to-device copy to GPU PPO, and copies actions back over PCIe. Bottom panel shows Isaac Lab running 2,048 to 4,096 parallel environments in PhysX 5 TGS completely inside GPU VRAM, exposing live CUDA tensor views (root_state_w [N,13], joint_pos [N,J]) via omni.physics.tensors directly to DirectMARLEnv (IPPO/MAPPO) and GPU EventTerm domain randomization with zero CPU round-trips.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="558" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 05 // ISAAC LAB ZERO-COPY RL ARCHITECTURE</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">Legacy CPU-Sim Loop vs. Isaac Lab GPU-Vectorized Loop</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Eliminating PCIe round-trips via omni.physics.tensors CUDA views across 2,048–4,096 envs</text>
+
+  <rect x="716" y="24" width="216" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="733" cy="40" r="3.5" fill="#10b981"/>
+  <text x="745" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">PHYSX 5 TGS · CUDA</text>
+
+  <!-- ===================================================================== -->
+  <!-- TOP PANEL: LEGACY CPU-SIM LOOP (y=92..242, h=150)                     -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="904" height="150" rx="12" fill="#131924" stroke="#f43f5e" stroke-opacity="0.65" stroke-width="1.3"/>
+  <path d="M 28 104 Q 28 92 40 92 L 920 92 Q 932 92 932 104 L 932 122 L 28 122 Z" fill="#21131b"/>
+  <line x1="28" y1="122" x2="932" y2="122" stroke="#f43f5e" stroke-opacity="0.35"/>
+  <circle cx="45" cy="107" r="3.8" fill="#f43f5e"/>
+  <text x="57" y="111" class="mono" font-size="10" font-weight="700" fill="#ffe4e6">LEGACY CPU-SIM LOOP (SERIAL + PCIE BOTTLENECK)</text>
+  <rect x="708" y="97" width="210" height="19" rx="4" fill="#2c131c" stroke="#f43f5e" stroke-opacity="0.6"/>
+  <text x="813" y="110" class="mono" font-size="8.6" font-weight="700" fill="#fda4af" text-anchor="middle">HOST COPY + SYNC TAX</text>
+
+  <!-- Box 1: PhysX CPU -->
+  <rect x="46" y="134" width="186" height="60" rx="7" fill="#1a2232" stroke="#475569"/>
+  <text x="139" y="155" class="mono" font-size="9.8" font-weight="700" fill="#eef2f7" text-anchor="middle">PhysX CPU Step</text>
+  <text x="139" y="172" class="mono" font-size="8.4" fill="#9aa7bc" text-anchor="middle">1–64 envs (Host RAM)</text>
+  <text x="139" y="186" class="mono" font-size="8" fill="#fda4af" text-anchor="middle">CPU threadpool bound</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="232" y1="164" x2="262" y2="164" stroke="#f43f5e" stroke-width="1.8"/>
+  <polygon points="260,159.5 260,168.5 268,164" fill="#f43f5e"/>
+
+  <!-- Box 2: Copy to Host -->
+  <rect x="268" y="134" width="186" height="60" rx="7" fill="#28111a" stroke="#f43f5e" stroke-opacity="0.7"/>
+  <text x="361" y="155" class="mono" font-size="9.8" font-weight="700" fill="#ffe4e6" text-anchor="middle">Copy to Host Buffer</text>
+  <text x="361" y="172" class="mono" font-size="8.4" fill="#fda4af" text-anchor="middle">Python / NumPy marshal</text>
+  <text x="361" y="186" class="mono" font-size="8" fill="#f43f5e" text-anchor="middle">Stalls sim loop</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="454" y1="164" x2="484" y2="164" stroke="#f43f5e" stroke-width="1.8"/>
+  <polygon points="482,159.5 482,168.5 490,164" fill="#f43f5e"/>
+
+  <!-- Box 3: PyTorch H2D -->
+  <rect x="490" y="134" width="186" height="60" rx="7" fill="#28111a" stroke="#f43f5e" stroke-opacity="0.7"/>
+  <text x="583" y="155" class="mono" font-size="9.8" font-weight="700" fill="#ffe4e6" text-anchor="middle">PyTorch H2D Copy</text>
+  <text x="583" y="172" class="mono" font-size="8.4" fill="#fda4af" text-anchor="middle">obs.to("cuda:0")</text>
+  <text x="583" y="186" class="mono" font-size="8" fill="#f43f5e" text-anchor="middle">PCIe bus transfer</text>
+
+  <!-- Arrow 3->4 -->
+  <line x1="676" y1="164" x2="706" y2="164" stroke="#f43f5e" stroke-width="1.8"/>
+  <polygon points="704,159.5 704,168.5 712,164" fill="#f43f5e"/>
+
+  <!-- Box 4: PPO Update -->
+  <rect x="712" y="134" width="202" height="60" rx="7" fill="#1a2232" stroke="#475569"/>
+  <text x="813" y="155" class="mono" font-size="9.8" font-weight="700" fill="#eef2f7" text-anchor="middle">PPO Policy (GPU)</text>
+  <text x="813" y="172" class="mono" font-size="8.4" fill="#9aa7bc" text-anchor="middle">Forward + rollout step</text>
+  <text x="813" y="186" class="mono" font-size="8" fill="#fda4af" text-anchor="middle">Under-utilized GPU</text>
+
+  <!-- Return Bottleneck Path -->
+  <path d="M 813 194 L 813 222 L 139 222 L 139 202" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <polygon points="134.5,204 143.5,204 139,196" fill="#f43f5e"/>
+  <rect x="330" y="210" width="300" height="22" rx="4" fill="#21131b" stroke="#f43f5e" stroke-opacity="0.5"/>
+  <text x="480" y="224.5" class="mono" font-size="8.6" font-weight="700" fill="#fda4af" text-anchor="middle">D2H Copy Actions Back to CPU (PCIe Stall)</text>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM PANEL: ISAAC LAB GPU-VECTORIZED LOOP (y=256..538, h=282)       -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="256" width="904" height="282" rx="12" fill="#131924" stroke="#10b981" stroke-opacity="0.7" stroke-width="1.4"/>
+  <path d="M 28 268 Q 28 256 40 256 L 920 256 Q 932 256 932 268 L 932 286 L 28 286 Z" fill="#0b2822"/>
+  <line x1="28" y1="286" x2="932" y2="286" stroke="#10b981" stroke-opacity="0.4"/>
+  <circle cx="45" cy="271" r="3.8" fill="#10b981"/>
+  <text x="57" y="275" class="mono" font-size="10" font-weight="700" fill="#ecfdf5">ISAAC LAB GPU-VECTORIZED ZERO-COPY LOOP (100% GPU VRAM)</text>
+  <rect x="676" y="261" width="242" height="19" rx="4" fill="#064e3b" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="797" y="274" class="mono" font-size="8.6" font-weight="700" fill="#a7f3d0" text-anchor="middle">ZERO CPU COPY · 2,048–4,096 ENVS</text>
+
+  <!-- VRAM Boundary Box -->
+  <rect x="44" y="298" width="872" height="226" rx="10" fill="#0d141c" stroke="#10b981" stroke-opacity="0.45" stroke-dasharray="6 3" stroke-width="1.2"/>
+  <text x="58" y="314" class="mono" font-size="8.5" font-weight="700" fill="#34d399" letter-spacing="0.6">GPU DEVICE MEMORY (VRAM) — ZERO HOST-DEVICE TRANSFERS</text>
+
+  <!-- VRAM Stage 1: PhysX 5 TGS -->
+  <rect x="60" y="326" width="256" height="114" rx="8" fill="#0b2822" stroke="#10b981" stroke-width="1.3"/>
+  <text x="188" y="346" class="mono" font-size="10.2" font-weight="700" fill="#ecfdf5" text-anchor="middle">PhysX 5 GPU TGS Solver</text>
+  <text x="188" y="363" class="mono" font-size="8.5" fill="#6ee7b7" text-anchor="middle">PhysxCfg(solver_type=1)</text>
+  <rect x="74" y="374" width="228" height="54" rx="5" fill="#071d18" stroke="#10b981" stroke-opacity="0.45"/>
+  <text x="188" y="391" class="mono" font-size="8.8" font-weight="700" fill="#a7f3d0" text-anchor="middle">2,048–4,096 Parallel Envs</text>
+  <text x="188" y="407" class="mono" font-size="8.1" fill="#6ee7b7" text-anchor="middle">ArticulationView · RigidBodyView</text>
+  <text x="188" y="420" class="mono" font-size="8.1" fill="#6ee7b7" text-anchor="middle">RigidContactView (GPU buffers)</text>
+
+  <!-- Arrow 1 -> 2 (Zero-Copy Pointer) -->
+  <line x1="316" y1="383" x2="352" y2="383" stroke="#22d3ee" stroke-width="2"/>
+  <polygon points="350,378 350,388 358,383" fill="#22d3ee"/>
+
+  <!-- VRAM Stage 2: omni.physics.tensors -->
+  <rect x="358" y="326" width="244" height="114" rx="8" fill="#0a2530" stroke="#22d3ee" stroke-width="1.4"/>
+  <text x="480" y="346" class="mono" font-size="10.2" font-weight="700" fill="#e0f2fe" text-anchor="middle">omni.physics.tensors</text>
+  <text x="480" y="363" class="mono" font-size="8.4" fill="#67e8f9" text-anchor="middle">Live CUDA Tensor Views (Zero-Copy)</text>
+  <rect x="372" y="374" width="216" height="54" rx="5" fill="#081b24" stroke="#22d3ee" stroke-opacity="0.45"/>
+  <text x="480" y="392" class="mono" font-size="8.6" font-weight="700" fill="#a5f3fc" text-anchor="middle">root_state_w   [N, 13]</text>
+  <text x="480" y="407" class="mono" font-size="8.6" font-weight="700" fill="#a5f3fc" text-anchor="middle">joint_pos / vel [N, J]</text>
+  <text x="480" y="421" class="mono" font-size="7.9" fill="#67e8f9" text-anchor="middle">Direct PyTorch GPU tensor alias</text>
+
+  <!-- Arrow 2 -> 3 (Obs/Reward) -->
+  <line x1="602" y1="383" x2="638" y2="383" stroke="#10b981" stroke-width="2"/>
+  <polygon points="636,378 636,388 644,383" fill="#10b981"/>
+
+  <!-- VRAM Stage 3: DirectMARLEnv + RL Runner -->
+  <rect x="644" y="326" width="256" height="114" rx="8" fill="#0b2822" stroke="#34d399" stroke-width="1.3"/>
+  <text x="772" y="346" class="mono" font-size="10.2" font-weight="700" fill="#ecfdf5" text-anchor="middle">DirectMARLEnv + RL</text>
+  <text x="772" y="363" class="mono" font-size="8.4" fill="#6ee7b7" text-anchor="middle">RSL-RL / SKRL (IPPO · MAPPO)</text>
+  <rect x="658" y="374" width="228" height="54" rx="5" fill="#071d18" stroke="#34d399" stroke-opacity="0.45"/>
+  <text x="772" y="391" class="mono" font-size="8.5" font-weight="700" fill="#a7f3d0" text-anchor="middle">policy(obs) → actions [N, A]</text>
+  <text x="772" y="407" class="mono" font-size="8.1" fill="#6ee7b7" text-anchor="middle">MAPPO shared state_space</text>
+  <text x="772" y="420" class="mono" font-size="8.1" fill="#6ee7b7" text-anchor="middle">IPPO decentralized policies</text>
+
+  <!-- Zero-Copy Return Loop Arrow (y=440..464) -->
+  <path d="M 772 440 L 772 464 L 188 464 L 188 448" fill="none" stroke="#34d399" stroke-width="2"/>
+  <polygon points="183.5,450 192.5,450 188,442" fill="#34d399"/>
+  <rect x="330" y="452" width="300" height="22" rx="4" fill="#0b3124" stroke="#34d399" stroke-opacity="0.7"/>
+  <text x="480" y="466.5" class="mono" font-size="8.6" font-weight="700" fill="#ecfdf5" text-anchor="middle">Action Tensor [N, A] Written Directly to PhysX VRAM</text>
+
+  <!-- EventTerm Domain Randomization Strip (y=482..514) -->
+  <rect x="60" y="482" width="840" height="32" rx="6" fill="#18202f" stroke="#f59e0b" stroke-opacity="0.55"/>
+  <circle cx="76" cy="498" r="3.5" fill="#f59e0b"/>
+  <text x="88" y="501.5" class="mono" font-size="8.6" font-weight="700" fill="#fef3c7">EventTerm DR (GPU):</text>
+  <text x="206" y="501.5" class="mono" font-size="8.4" fill="#fcd34d">mdp.randomize_rigid_body_mass(recompute_inertia=True) · friction · actuator latency · obs noise</text>
+</svg>

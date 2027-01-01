@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="fig6-title fig6-desc">
+  <title id="fig6-title">2-Stream Double-Buffered GPU Timeline and ByteTrack Two-Stage Association</title>
+  <desc id="fig6-desc">Top panel illustrates Visionary's 2-stream double-buffered GPU execution timeline across Stream A (d_input[0]) and Stream B (d_input[1]) synchronized with cudaEventRecord and cudaStreamWaitEvent: Frame t executes TensorRT enqueueV3 and D2H on Stream A simultaneously while Frame t+1 executes async H2D copy and the fused CUDA letterbox kernel on Stream B, eliminating GPU idle bubbles. Bottom panel traces post-inference inverse un-letterboxing from 640x640 back to 1080p and ByteTrack two-stage association using an 8D Kalman state [x, y, a, h, vx, vy, va, vh], matching high-score detections (>= tau_high) via IoU and Hungarian assignment first, then matching low-score detections (tau_low &lt;= s &lt; tau_high) to recover occluded objects with zero Re-ID CNN cost.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="558" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">FIG 06 // ASYNC PIPELINE &amp; MULTI-OBJECT TRACKING</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">2-Stream Double Buffering &amp; ByteTrack Two-Stage Association</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">Overlapping H2D + CUDA preprocessing with TRT inference, followed by zero-ReID Kalman tracking</text>
+
+  <rect x="702" y="24" width="230" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="719" cy="40" r="3.5" fill="#22d3ee"/>
+  <text x="731" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">CUDA STREAMS · BYTETRACK</text>
+
+  <!-- ===================================================================== -->
+  <!-- TOP PANEL: 2-STREAM DOUBLE-BUFFERED GPU TIMELINE (y=92..326, h=234)   -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="904" height="234" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.3"/>
+  <path d="M 28 104 Q 28 92 40 92 L 920 92 Q 932 92 932 104 L 932 124 L 28 124 Z" fill="#1a2232"/>
+  <line x1="28" y1="124" x2="932" y2="124" stroke="#2b3648"/>
+  <circle cx="45" cy="108" r="3.8" fill="#22d3ee"/>
+  <text x="57" y="112.5" class="mono" font-size="10.5" font-weight="700" fill="#eef2f7" letter-spacing="0.4">2-STREAM DOUBLE-BUFFERED GPU TIMELINE (D_INPUT[0] / D_INPUT[1])</text>
+  <rect x="716" y="98" width="202" height="19" rx="4" fill="#0b2822" stroke="#10b981" stroke-opacity="0.6"/>
+  <text x="817" y="111" class="mono" font-size="9" font-weight="700" fill="#6ee7b7" text-anchor="middle">ZERO GPU IDLE BUBBLES</text>
+
+  <!-- Timeline Axis -->
+  <line x1="170" y1="142" x2="906" y2="142" stroke="#364257" stroke-width="1.4"/>
+  <polygon points="904,138.5 904,145.5 911,142" fill="#364257"/>
+  <text x="874" y="136" class="mono" font-size="8.6" fill="#9aa7bc">Time →</text>
+
+  <!-- Vertical Phase Guide Lines -->
+  <g stroke="#232d3f" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="318" y1="146" x2="318" y2="282"/>
+    <line x1="462" y1="146" x2="462" y2="282"/>
+    <line x1="524" y1="146" x2="524" y2="282"/>
+    <line x1="668" y1="146" x2="668" y2="282"/>
+  </g>
+
+  <!-- STREAM A (y=156..208) -->
+  <rect x="44" y="158" width="118" height="48" rx="7" fill="#18202f" stroke="#364257"/>
+  <text x="103" y="179" class="mono" font-size="9.5" font-weight="700" fill="#eef2f7" text-anchor="middle">Stream A</text>
+  <text x="103" y="195" class="mono" font-size="8.5" fill="#67e8f9" text-anchor="middle">d_input[0]</text>
+
+  <!-- Frame t H2D + Fused Kernel (x=172..314) -->
+  <rect x="172" y="158" width="142" height="48" rx="6" fill="#0a2530" stroke="#22d3ee" stroke-width="1.3"/>
+  <text x="243" y="178" class="mono" font-size="9.2" font-weight="700" fill="#e0f2fe" text-anchor="middle">Frame t</text>
+  <text x="243" y="194" class="mono" font-size="8.4" fill="#67e8f9" text-anchor="middle">H2D + Fused Kernel</text>
+
+  <!-- Frame t TRT enqueueV3 + D2H (x=320..520) -->
+  <rect x="320" y="158" width="200" height="48" rx="6" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+  <text x="420" y="178" class="mono" font-size="9.5" font-weight="700" fill="#ecfdf5" text-anchor="middle">Frame t · TRT enqueueV3</text>
+  <text x="420" y="194" class="mono" font-size="8.4" fill="#6ee7b7" text-anchor="middle">Inference + D2H Detections</text>
+
+  <!-- cudaEventRecord marker at end of Frame t H2D -> triggers Stream B H2D -->
+  <circle cx="317" cy="182" r="4.8" fill="#f59e0b" stroke="#0d1118" stroke-width="1.4"/>
+
+  <!-- Frame t+2 H2D + Fused Kernel (x=532..674) -->
+  <rect x="532" y="158" width="142" height="48" rx="6" fill="#0a2530" stroke="#22d3ee" stroke-width="1.3"/>
+  <text x="603" y="178" class="mono" font-size="9.2" font-weight="700" fill="#e0f2fe" text-anchor="middle">Frame t+2</text>
+  <text x="603" y="194" class="mono" font-size="8.4" fill="#67e8f9" text-anchor="middle">H2D + Fused Kernel</text>
+
+  <!-- Frame t+2 TRT enqueueV3 + D2H (x=680..880) -->
+  <rect x="680" y="158" width="200" height="48" rx="6" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+  <text x="780" y="178" class="mono" font-size="9.5" font-weight="700" fill="#ecfdf5" text-anchor="middle">Frame t+2 · TRT enqueueV3</text>
+  <text x="780" y="194" class="mono" font-size="8.4" fill="#6ee7b7" text-anchor="middle">Inference + D2H Detections</text>
+
+  <!-- STREAM B (y=222..274) -->
+  <rect x="44" y="222" width="118" height="48" rx="7" fill="#18202f" stroke="#364257"/>
+  <text x="103" y="243" class="mono" font-size="9.5" font-weight="700" fill="#eef2f7" text-anchor="middle">Stream B</text>
+  <text x="103" y="259" class="mono" font-size="8.5" fill="#6ee7b7" text-anchor="middle">d_input[1]</text>
+
+  <!-- Stream B initial prime -->
+  <rect x="172" y="222" width="142" height="48" rx="6" fill="#131924" stroke="#2b3648" stroke-dasharray="4 3"/>
+  <text x="243" y="243" class="mono" font-size="8.5" fill="#64748b" text-anchor="middle">Prime / Wait Event</text>
+  <text x="243" y="257" class="mono" font-size="8" fill="#64748b" text-anchor="middle">cudaStreamWaitEvent</text>
+
+  <!-- Frame t+1 H2D + Fused Kernel (x=320..462) — OVERLAPS Frame t TRT! -->
+  <rect x="320" y="222" width="142" height="48" rx="6" fill="#0a2530" stroke="#22d3ee" stroke-width="1.3"/>
+  <text x="391" y="242" class="mono" font-size="9.2" font-weight="700" fill="#e0f2fe" text-anchor="middle">Frame t+1</text>
+  <text x="391" y="258" class="mono" font-size="8.4" fill="#67e8f9" text-anchor="middle">H2D + Fused Kernel</text>
+
+  <!-- Event sync arrow from Stream A Frame t H2D to Stream B Frame t+1 H2D -->
+  <line x1="317" y1="187" x2="317" y2="219" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="2 2"/>
+  <polygon points="313.5,217 320.5,217 317,223" fill="#f59e0b"/>
+
+  <!-- Frame t+1 TRT enqueueV3 + D2H (x=468..668) — OVERLAPS Frame t+2 H2D! -->
+  <rect x="468" y="222" width="200" height="48" rx="6" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+  <text x="568" y="242" class="mono" font-size="9.5" font-weight="700" fill="#ecfdf5" text-anchor="middle">Frame t+1 · TRT enqueueV3</text>
+  <text x="568" y="258" class="mono" font-size="8.4" fill="#6ee7b7" text-anchor="middle">Inference + D2H Detections</text>
+
+  <!-- Frame t+3 H2D + Fused Kernel (x=680..822) -->
+  <rect x="680" y="222" width="142" height="48" rx="6" fill="#0a2530" stroke="#22d3ee" stroke-width="1.3"/>
+  <text x="751" y="242" class="mono" font-size="9.2" font-weight="700" fill="#e0f2fe" text-anchor="middle">Frame t+3</text>
+  <text x="751" y="258" class="mono" font-size="8.4" fill="#67e8f9" text-anchor="middle">H2D + Fused Kernel</text>
+
+  <!-- Frame t+3 TRT start (x=828..916) -->
+  <rect x="828" y="222" width="88" height="48" rx="6" fill="#0b3124" stroke="#34d399" stroke-width="1.4"/>
+  <text x="872" y="243" class="mono" font-size="9" font-weight="700" fill="#ecfdf5" text-anchor="middle">Frame t+3</text>
+  <text x="872" y="258" class="mono" font-size="8.2" fill="#6ee7b7" text-anchor="middle">TRT enqueueV3</text>
+
+  <!-- Overlap Highlight Bracket & Banner (y=282..314) -->
+  <rect x="320" y="280" width="200" height="5" rx="2" fill="#f59e0b" fill-opacity="0.75"/>
+  <rect x="44" y="290" width="872" height="24" rx="5" fill="#0d1118" stroke="#10b981" stroke-opacity="0.45"/>
+  <text x="480" y="305.5" class="mono" font-size="9" font-weight="600" fill="#a7f3d0" text-anchor="middle">Overlap Window: Frame t+1 H2D + Letterbox runs concurrently with Frame t TRT enqueueV3 (cudaEventRecord sync)</text>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM PANEL: UN-LETTERBOX & BYTETRACK (y=342..540, h=198)            -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="342" width="904" height="198" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.3"/>
+  <path d="M 28 354 Q 28 342 40 342 L 920 342 Q 932 342 932 354 L 932 374 L 28 374 Z" fill="#1a2232"/>
+  <line x1="28" y1="374" x2="932" y2="374" stroke="#2b3648"/>
+  <circle cx="45" cy="358" r="3.8" fill="#34d399"/>
+  <text x="57" y="362.5" class="mono" font-size="10.5" font-weight="700" fill="#eef2f7" letter-spacing="0.4">INVERSE UN-LETTERBOX &amp; BYTETRACK TWO-STAGE ASSOCIATION</text>
+  <rect x="716" y="348" width="202" height="19" rx="4" fill="#0b2822" stroke="#10b981" stroke-opacity="0.6"/>
+  <text x="817" y="361" class="mono" font-size="9" font-weight="700" fill="#6ee7b7" text-anchor="middle">ZERO RE-ID CNN COST</text>
+
+  <!-- Step 1: Un-Letterbox (x=44..198, w=154, y=388..496) -->
+  <rect x="44" y="388" width="154" height="108" rx="8" fill="#111d29" stroke="#22d3ee" stroke-opacity="0.75"/>
+  <text x="121" y="407" class="mono" font-size="9.2" font-weight="700" fill="#67e8f9" text-anchor="middle">1 · Un-Letterbox</text>
+  <rect x="54" y="416" width="134" height="44" rx="5" fill="#0a2530" stroke="#22d3ee" stroke-opacity="0.45"/>
+  <text x="121" y="434" class="mono" font-size="8.4" fill="#e0f2fe" text-anchor="middle">x_0 = (x − pad_x)/r</text>
+  <text x="121" y="450" class="mono" font-size="8.4" fill="#e0f2fe" text-anchor="middle">y_0 = (y − 140) · 3</text>
+  <text x="121" y="481" class="sans" font-size="9.5" fill="#9aa7bc" text-anchor="middle">640×640 → 1080p coords</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="198" y1="442" x2="212" y2="442" stroke="#f59e0b" stroke-width="1.7"/>
+  <polygon points="210,438.5 210,445.5 217,442" fill="#f59e0b"/>
+
+  <!-- Step 2: 8D Kalman Predict (x=218..388, w=170, y=388..496) -->
+  <rect x="218" y="388" width="170" height="108" rx="8" fill="#1c1914" stroke="#f59e0b" stroke-opacity="0.75"/>
+  <text x="303" y="407" class="mono" font-size="9.2" font-weight="700" fill="#fcd34d" text-anchor="middle">2 · Kalman Predict</text>
+  <rect x="228" y="416" width="150" height="44" rx="5" fill="#2b2110" stroke="#f59e0b" stroke-opacity="0.5"/>
+  <text x="303" y="434" class="mono" font-size="8.6" font-weight="700" fill="#fef3c7" text-anchor="middle">8D State Vector:</text>
+  <text x="303" y="450" class="mono" font-size="8.2" fill="#fde68a" text-anchor="middle">[x,y,a,h, vx,vy,va,vh]ᵀ</text>
+  <text x="303" y="481" class="sans" font-size="9.5" fill="#9aa7bc" text-anchor="middle">Predicts tracklet priors</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="388" y1="442" x2="402" y2="442" stroke="#34d399" stroke-width="1.7"/>
+  <polygon points="400,438.5 400,445.5 407,442" fill="#34d399"/>
+
+  <!-- Step 3: Stage 1 High-Score (x=408..582, w=174, y=388..496) -->
+  <rect x="408" y="388" width="174" height="108" rx="8" fill="#0b2822" stroke="#10b981"/>
+  <text x="495" y="407" class="mono" font-size="9.2" font-weight="700" fill="#34d399" text-anchor="middle">3 · Stage 1 (High)</text>
+  <rect x="418" y="416" width="154" height="44" rx="5" fill="#063729" stroke="#34d399" stroke-opacity="0.55"/>
+  <text x="495" y="434" class="mono" font-size="8.8" font-weight="700" fill="#ecfdf5" text-anchor="middle">Score s ≥ τ_high</text>
+  <text x="495" y="450" class="mono" font-size="8.4" fill="#a7f3d0" text-anchor="middle">IoU + Hungarian match</text>
+  <text x="495" y="481" class="sans" font-size="9.5" fill="#6ee7b7" text-anchor="middle">Primary confident tracks</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="582" y1="442" x2="596" y2="442" stroke="#22d3ee" stroke-width="1.7"/>
+  <polygon points="594,438.5 594,445.5 601,442" fill="#22d3ee"/>
+
+  <!-- Step 4: Stage 2 Low-Score Occlusion (x=602..784, w=182, y=388..496) -->
+  <rect x="602" y="388" width="182" height="108" rx="8" fill="#111d29" stroke="#22d3ee" stroke-opacity="0.8"/>
+  <text x="693" y="407" class="mono" font-size="9.2" font-weight="700" fill="#67e8f9" text-anchor="middle">4 · Stage 2 (Low)</text>
+  <rect x="612" y="416" width="162" height="44" rx="5" fill="#0a2530" stroke="#22d3ee" stroke-opacity="0.55"/>
+  <text x="693" y="434" class="mono" font-size="8.6" font-weight="700" fill="#e0f2fe" text-anchor="middle">τ_low ≤ s &lt; τ_high</text>
+  <text x="693" y="450" class="mono" font-size="8.4" fill="#67e8f9" text-anchor="middle">Matches leftover tracks</text>
+  <text x="693" y="481" class="sans" font-size="9.5" fill="#a5f3fc" text-anchor="middle">Occlusion recovery</text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="784" y1="442" x2="798" y2="442" stroke="#34d399" stroke-width="1.7"/>
+  <polygon points="796,438.5 796,445.5 803,442" fill="#34d399"/>
+
+  <!-- Step 5: Tracked IDs Output (x=804..916, w=112, y=388..496) -->
+  <rect x="804" y="388" width="112" height="108" rx="8" fill="#0b3124" stroke="#34d399" stroke-width="1.5"/>
+  <text x="860" y="412" class="mono" font-size="9.2" font-weight="700" fill="#ecfdf5" text-anchor="middle">Tracked IDs</text>
+  <rect x="814" y="424" width="92" height="26" rx="4" fill="#063729" stroke="#34d399"/>
+  <text x="860" y="440.5" class="mono" font-size="8.8" font-weight="700" fill="#6ee7b7" text-anchor="middle">ID #1..#N</text>
+  <text x="860" y="468" class="mono" font-size="8.2" fill="#a7f3d0" text-anchor="middle">0 Re-ID FLOPs</text>
+  <text x="860" y="483" class="mono" font-size="8.2" fill="#6ee7b7" text-anchor="middle">~0.2 ms CPU</text>
+
+  <!-- Bottom note -->
+  <rect x="44" y="506" width="872" height="22" rx="4" fill="#0d1118" stroke="#232d3f"/>
+  <text x="480" y="521" class="mono" font-size="8.8" fill="#9aa7bc" text-anchor="middle">arXiv:2110.06864 · Unmatched high-score detections spawn new tracks; unmatched low-score detections are discarded</text>
+</svg>

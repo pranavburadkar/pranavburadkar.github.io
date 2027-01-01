@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="fig6-title fig6-desc">
+  <title id="fig6-title">TheBulletin AI End-to-End Traceability and Human-Override Regression Loop</title>
+  <desc id="fig6-desc">End-to-end observability and golden-dataset feedback loop grounded in TheBulletin AI architecture. Top production path propagates a UUID v4 trace_id from RSS Scraper (news-scrapers-service) through Redis Stream (article.ingested) to news-ai-worker (Ollama phi3:mini or Groq Llama 3.3 70B), writing ai_truth_score and ai_bias_leaning to PostgreSQL news_events where COALESCE(admin_*_override, ai_*) feeds FastAPI and Flutter. Bottom feedback loop turns Retool human overrides (WHERE admin_truth_score_override IS NOT NULL) into a Golden Regression Dataset and calibration labels evaluated by a CI Eval Runner (Tier 1, Tier 2, and Cohen's kappa Judge) before any prompt or model swap deploys to production.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Obsidian Card -->
+  <rect x="1" y="1" width="958" height="558" rx="16" fill="#0d1118" stroke="#232d3f" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <line x1="24" y1="78" x2="936" y2="78" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="28" class="mono" font-size="10.5" font-weight="600" fill="#34d399" letter-spacing="1.4">PRODUCTION OBSERVABILITY // THEBULLETIN AI TRACE LOOP</text>
+  <text x="28" y="51" class="sans" font-size="19.5" font-weight="700" fill="#eef2f7">End-to-End Traceability &amp; Human-Override Regression Loop</text>
+  <text x="28" y="69" class="sans" font-size="12" fill="#9aa7bc">UUID v4 trace_id links RSS ingest to PostgreSQL admin overrides, golden datasets, and CI swap gates</text>
+
+  <rect x="742" y="24" width="190" height="32" rx="8" fill="#131924" stroke="#2b3648"/>
+  <circle cx="759" cy="40" r="3.5" fill="#22d3ee"/>
+  <text x="771" y="44" class="mono" font-size="10.5" font-weight="600" fill="#cbd5e1">UUID V4 TRACE_ID</text>
+
+  <!-- ===================================================================== -->
+  <!-- TOP BAND: PRODUCTION FORWARD PATH (x=28..932, y=92..282, h=190)       -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="92" width="904" height="190" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <text x="44" y="114" class="mono" font-size="10.2" font-weight="700" fill="#eef2f7" letter-spacing="0.7">1. PRODUCTION FORWARD PATH (TRACE_ID PROPAGATED END-TO-END)</text>
+  <text x="916" y="114" class="mono" font-size="9.5" fill="#34d399" text-anchor="end">ONLINE INFERENCE</text>
+
+  <!-- Node 1: RSS Scraper -->
+  <rect x="42" y="128" width="144" height="136" rx="9" fill="#0d222e" stroke="#22d3ee" stroke-width="1.2"/>
+  <rect x="52" y="138" width="124" height="18" rx="4" fill="#093040" stroke="#22d3ee" stroke-opacity="0.6"/>
+  <text x="114" y="150.5" class="mono" font-size="8.8" font-weight="700" fill="#67e8f9" text-anchor="middle">RSS SCRAPER</text>
+  <text x="114" y="174" class="mono" font-size="9.2" font-weight="600" fill="#eef2f7" text-anchor="middle">news-scrapers-</text>
+  <text x="114" y="187" class="mono" font-size="9.2" font-weight="600" fill="#eef2f7" text-anchor="middle">service</text>
+  <rect x="52" y="200" width="124" height="32" rx="5" fill="#081620" stroke="#1e3a4c"/>
+  <text x="114" y="214" class="mono" font-size="8.6" font-weight="700" fill="#22d3ee" text-anchor="middle">UUID v4 trace_id</text>
+  <text x="114" y="226" class="mono" font-size="8" fill="#9aa7bc" text-anchor="middle">minted at ingest</text>
+  <text x="114" y="250" class="sans" font-size="9.2" fill="#9aa7bc" text-anchor="middle">Multi-wire cluster</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="186" y1="196" x2="205" y2="196" stroke="#22d3ee" stroke-width="2"/>
+  <polygon points="204,191 211,196 204,201" fill="#22d3ee"/>
+
+  <!-- Node 2: Redis Stream -->
+  <rect x="212" y="138" width="124" height="116" rx="9" fill="#1d170f" stroke="#f59e0b" stroke-width="1.2"/>
+  <rect x="222" y="148" width="104" height="18" rx="4" fill="#2b2110" stroke="#f59e0b" stroke-opacity="0.6"/>
+  <text x="274" y="160.5" class="mono" font-size="8.8" font-weight="700" fill="#fcd34d" text-anchor="middle">REDIS STREAM</text>
+  <text x="274" y="184" class="mono" font-size="9.5" font-weight="700" fill="#fffbeb" text-anchor="middle">article.ingested</text>
+  <text x="274" y="204" class="mono" font-size="8.8" fill="#fde68a" text-anchor="middle">carries trace_id</text>
+  <text x="274" y="222" class="mono" font-size="8.5" fill="#9aa7bc" text-anchor="middle">2,000-char text cap</text>
+  <text x="274" y="238" class="sans" font-size="9.2" fill="#cbd5e1" text-anchor="middle">Async queue decoupling</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="336" y1="196" x2="355" y2="196" stroke="#f59e0b" stroke-width="2"/>
+  <polygon points="354,191 361,196 354,201" fill="#f59e0b"/>
+
+  <!-- Node 3: news-ai-worker -->
+  <rect x="362" y="128" width="176" height="136" rx="9" fill="#0b2822" stroke="#10b981" stroke-width="1.4"/>
+  <rect x="374" y="138" width="152" height="18" rx="4" fill="#063729" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="450" y="150.5" class="mono" font-size="8.8" font-weight="700" fill="#6ee7b7" text-anchor="middle">NEWS-AI-WORKER</text>
+  <text x="450" y="173" class="sans" font-size="10.2" font-weight="700" fill="#ecfdf5" text-anchor="middle">Ollama phi3:mini (Dev)</text>
+  <text x="450" y="189" class="sans" font-size="10.2" font-weight="700" fill="#34d399" text-anchor="middle">Groq Llama 3.3 70B (Prod)</text>
+  <rect x="374" y="200" width="152" height="32" rx="5" fill="#071f1a" stroke="#10b981" stroke-opacity="0.5"/>
+  <text x="450" y="214" class="mono" font-size="8.5" fill="#a7f3d0" text-anchor="middle">Tier 1 Pydantic v2 Guard</text>
+  <text x="450" y="226" class="mono" font-size="8" fill="#6ee7b7" text-anchor="middle">summary, bias, truth JSON</text>
+  <text x="450" y="250" class="mono" font-size="8.5" fill="#9aa7bc" text-anchor="middle">Logs latency + trace_id</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="538" y1="196" x2="557" y2="196" stroke="#34d399" stroke-width="2"/>
+  <polygon points="556,191 563,196 556,201" fill="#34d399"/>
+
+  <!-- Node 4: PostgreSQL news_events -->
+  <rect x="564" y="128" width="194" height="136" rx="9" fill="#0d222e" stroke="#22d3ee" stroke-width="1.3"/>
+  <rect x="574" y="138" width="174" height="18" rx="4" fill="#093040" stroke="#22d3ee" stroke-opacity="0.6"/>
+  <text x="661" y="150.5" class="mono" font-size="8.8" font-weight="700" fill="#67e8f9" text-anchor="middle">POSTGRESQL news_events</text>
+  <text x="576" y="173" class="mono" font-size="9" fill="#cbd5e1">• ai_truth_score</text>
+  <text x="576" y="188" class="mono" font-size="9" fill="#cbd5e1">• ai_bias_leaning</text>
+  <text x="576" y="203" class="mono" font-size="9" fill="#fda4af">• admin_*_override</text>
+  <rect x="574" y="214" width="174" height="38" rx="5" fill="#081620" stroke="#22d3ee" stroke-opacity="0.45"/>
+  <text x="661" y="229" class="mono" font-size="8.4" font-weight="700" fill="#22d3ee" text-anchor="middle">COALESCE(</text>
+  <text x="661" y="242" class="mono" font-size="8.4" font-weight="700" fill="#a5f3fc" text-anchor="middle">admin_*_override, ai_*)</text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="758" y1="196" x2="777" y2="196" stroke="#22d3ee" stroke-width="2"/>
+  <polygon points="776,191 783,196 776,201" fill="#22d3ee"/>
+
+  <!-- Node 5: FastAPI / Flutter -->
+  <rect x="784" y="138" width="134" height="116" rx="9" fill="#0b2822" stroke="#10b981" stroke-width="1.2"/>
+  <rect x="794" y="148" width="114" height="18" rx="4" fill="#065f46" stroke="#34d399"/>
+  <text x="851" y="160.5" class="mono" font-size="8.8" font-weight="700" fill="#ecfdf5" text-anchor="middle">FASTAPI / FLUTTER</text>
+  <text x="851" y="186" class="sans" font-size="10.5" font-weight="700" fill="#ecfdf5" text-anchor="middle">Serving Layer</text>
+  <text x="851" y="206" class="sans" font-size="9.5" fill="#a7f3d0" text-anchor="middle">Reads verified</text>
+  <text x="851" y="220" class="sans" font-size="9.5" fill="#a7f3d0" text-anchor="middle">COALESCE view</text>
+  <text x="851" y="240" class="mono" font-size="8.5" fill="#6ee7b7" text-anchor="middle">Instant hotfix</text>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM BAND: FEEDBACK & CI REGRESSION LOOP (x=28..932, y=318..542)    -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="318" width="904" height="224" rx="12" fill="#131924" stroke="#2b3648" stroke-width="1.2"/>
+  <text x="480" y="338" class="mono" font-size="10.2" font-weight="700" fill="#eef2f7" text-anchor="middle" letter-spacing="0.7">2. GOLDEN-DATASET &amp; CI REGRESSION FEEDBACK LOOP</text>
+
+  <!-- ===================================================================== -->
+  <!-- VERTICAL CYCLE CONNECTORS (PAINTED ABOVE BAND FRAMES)               -->
+  <!-- ===================================================================== -->
+  <!-- Right Downward: news_events -> Retool Human Overrides -->
+  <path d="M 730 264 L 730 300 L 812 300 L 812 341" fill="none" stroke="#fb7185" stroke-width="2"/>
+  <polygon points="807,340 817,340 812,347" fill="#fb7185"/>
+  <rect x="694" y="286" width="152" height="18" rx="4" fill="#2c131c" stroke="#f43f5e" stroke-opacity="0.75"/>
+  <text x="770" y="298.5" class="mono" font-size="8.5" font-weight="700" fill="#fda4af" text-anchor="middle">MISPREDICTION AUDIT</text>
+
+  <!-- Left Upward: Swap Gate -> news-ai-worker -->
+  <path d="M 136 348 L 136 300 L 450 300 L 450 271" fill="none" stroke="#34d399" stroke-width="2"/>
+  <polygon points="445,272 455,272 450,265" fill="#34d399"/>
+  <rect x="206" y="286" width="188" height="18" rx="4" fill="#063729" stroke="#34d399" stroke-opacity="0.75"/>
+  <text x="300" y="298.5" class="mono" font-size="8.5" font-weight="700" fill="#6ee7b7" text-anchor="middle">APPROVED PROMPT / MODEL DEPLOY</text>
+
+  <!-- Bottom Right: Retool Human Overrides (x=706..918, w=212) -->
+  <rect x="706" y="348" width="212" height="176" rx="10" fill="#18141c" stroke="#f43f5e" stroke-width="1.3"/>
+  <rect x="718" y="360" width="188" height="20" rx="4" fill="#2c131c" stroke="#f43f5e" stroke-opacity="0.65"/>
+  <text x="812" y="373.5" class="mono" font-size="9" font-weight="700" fill="#fda4af" text-anchor="middle">RETOOL HUMAN OVERRIDES</text>
+  <text x="812" y="399" class="sans" font-size="10.5" font-weight="700" fill="#ffe4e6" text-anchor="middle">Living Human-Labeled Set</text>
+  <rect x="718" y="410" width="188" height="44" rx="6" fill="#0f1520" stroke="#334155"/>
+  <text x="812" y="427" class="mono" font-size="8.6" fill="#fda4af" text-anchor="middle">WHERE admin_truth_score</text>
+  <text x="812" y="441" class="mono" font-size="8.6" fill="#fda4af" text-anchor="middle">_override IS NOT NULL</text>
+  <text x="812" y="474" class="sans" font-size="9.6" fill="#cbd5e1" text-anchor="middle">Exports trace_id + raw article +</text>
+  <text x="812" y="489" class="sans" font-size="9.6" fill="#cbd5e1" text-anchor="middle">admin truth &amp; bias correction</text>
+  <text x="812" y="510" class="mono" font-size="8.5" fill="#fb7185" text-anchor="middle">Zero synthetic-only drift</text>
+
+  <!-- Arrow Right -> Center-Right -->
+  <line x1="706" y1="436" x2="685" y2="436" stroke="#fb7185" stroke-width="2"/>
+  <polygon points="686,431 679,436 686,441" fill="#fb7185"/>
+
+  <!-- Bottom Center-Right: Golden Regression Dataset (x=482..678, w=196) -->
+  <rect x="482" y="348" width="196" height="176" rx="10" fill="#1d170f" stroke="#f59e0b" stroke-width="1.3"/>
+  <rect x="494" y="360" width="172" height="20" rx="4" fill="#2b2110" stroke="#f59e0b" stroke-opacity="0.65"/>
+  <text x="580" y="373.5" class="mono" font-size="9" font-weight="700" fill="#fcd34d" text-anchor="middle">GOLDEN DATASET</text>
+  <text x="580" y="399" class="sans" font-size="10.5" font-weight="700" fill="#fffbeb" text-anchor="middle">Regression + Calibration</text>
+  <text x="496" y="422" class="sans" font-size="9.8" fill="#fde68a">• Versioned JSONL by trace_id</text>
+  <text x="496" y="440" class="sans" font-size="9.8" fill="#cbd5e1">• Multi-wire corroboration</text>
+  <text x="504" y="454" class="sans" font-size="9.8" fill="#cbd5e1">and edge-case wire slices</text>
+  <text x="496" y="474" class="sans" font-size="9.8" fill="#cbd5e1">• Calibration labels for</text>
+  <text x="504" y="488" class="sans" font-size="9.8" fill="#cbd5e1">Judge kappa alignment</text>
+  <text x="580" y="510" class="mono" font-size="8.6" fill="#fcd34d" text-anchor="middle">Grows from real prod failures</text>
+
+  <!-- Arrow Center-Right -> Center-Left -->
+  <line x1="482" y1="436" x2="461" y2="436" stroke="#f59e0b" stroke-width="2"/>
+  <polygon points="462,431 455,436 462,441" fill="#f59e0b"/>
+
+  <!-- Bottom Center-Left: CI Eval Runner (x=258..454, w=196) -->
+  <rect x="258" y="348" width="196" height="176" rx="10" fill="#0d222e" stroke="#22d3ee" stroke-width="1.3"/>
+  <rect x="270" y="360" width="172" height="20" rx="4" fill="#093040" stroke="#22d3ee" stroke-opacity="0.65"/>
+  <text x="356" y="373.5" class="mono" font-size="9" font-weight="700" fill="#67e8f9" text-anchor="middle">CI EVAL RUNNER</text>
+  <text x="356" y="399" class="sans" font-size="10.5" font-weight="700" fill="#ecfeff" text-anchor="middle">3-Tier Automated Suite</text>
+  <rect x="270" y="410" width="172" height="24" rx="4" fill="#081620" stroke="#22d3ee" stroke-opacity="0.4"/>
+  <text x="356" y="425.5" class="mono" font-size="8.8" fill="#a5f3fc" text-anchor="middle">Tier 1: Pydantic + bounds</text>
+  <rect x="270" y="440" width="172" height="24" rx="4" fill="#081620" stroke="#f59e0b" stroke-opacity="0.4"/>
+  <text x="356" y="455.5" class="mono" font-size="8.8" fill="#fde68a" text-anchor="middle">Tier 2: Invariants + parity</text>
+  <rect x="270" y="470" width="172" height="24" rx="4" fill="#081620" stroke="#34d399" stroke-opacity="0.4"/>
+  <text x="356" y="485.5" class="mono" font-size="8.8" fill="#6ee7b7" text-anchor="middle">Tier 3: Cohen's kappa Judge</text>
+  <text x="356" y="512" class="mono" font-size="8.5" fill="#9aa7bc" text-anchor="middle">Runs on every prompt/model PR</text>
+
+  <!-- Arrow Center-Left -> Left -->
+  <line x1="258" y1="436" x2="237" y2="436" stroke="#22d3ee" stroke-width="2"/>
+  <polygon points="238,431 231,436 238,441" fill="#22d3ee"/>
+
+  <!-- Bottom Left: Prompt / Model Swap Gate (x=42..230, w=188) -->
+  <rect x="42" y="348" width="188" height="176" rx="10" fill="#0b2822" stroke="#10b981" stroke-width="1.5"/>
+  <rect x="54" y="360" width="164" height="20" rx="4" fill="#065f46" stroke="#34d399"/>
+  <text x="136" y="373.5" class="mono" font-size="8.8" font-weight="700" fill="#ecfdf5" text-anchor="middle">PROMPT / MODEL SWAP GATE</text>
+  <text x="136" y="399" class="sans" font-size="10.5" font-weight="700" fill="#ecfdf5" text-anchor="middle">Pre-Deploy Release Gate</text>
+
+  <rect x="54" y="410" width="164" height="58" rx="6" fill="#071f1a" stroke="#10b981" stroke-opacity="0.6"/>
+  <text x="136" y="427" class="mono" font-size="9" font-weight="700" fill="#34d399" text-anchor="middle">PASS CRITERIA:</text>
+  <text x="136" y="443" class="mono" font-size="8.8" fill="#d1fae5" text-anchor="middle">Tier 1 fails = 0%</text>
+  <text x="136" y="458" class="mono" font-size="8.8" fill="#d1fae5" text-anchor="middle">Judge kappa &gt;= 0.75-0.80</text>
+
+  <rect x="54" y="478" width="164" height="34" rx="6" fill="#065f46" stroke="#34d399"/>
+  <text x="136" y="494" class="mono" font-size="8.8" font-weight="700" fill="#ecfdf5" text-anchor="middle">GREEN -&gt; PROMOTE TO PROD</text>
+  <text x="136" y="506" class="mono" font-size="8" fill="#a7f3d0" text-anchor="middle">Blocks regressions pre-ship</text>
+</svg>
